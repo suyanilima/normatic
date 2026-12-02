@@ -99,11 +99,13 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     assert.equal(d.getElementById('title').textContent,'Dashboard');
     assert.ok(d.querySelector('.dash-unificado'));
     assert.equal(d.querySelectorAll('.dash-sidebar-filtros .dash-filtro-card').length,2,'Filtros de Módulos e Status');
-    assert.equal(d.querySelectorAll('.dash-graficos-grid .dash-grafico-card').length,2,'Dois gráficos no topo');
+    assert.equal(d.querySelectorAll('.dash-kpis-grid .dash-kpi-card').length,4,'Quatro indicadores de resumo no topo');
+    assert.equal(d.querySelectorAll('.dash-graficos-grid .dash-grafico-card').length,2,'Dois gráficos principais lado a lado');
     assert.ok(d.querySelector('.dash-donut-svg'),'Gráfico de rosca renderizado');
-    assert.ok(d.querySelectorAll('.dash-tabela tbody tr').length>0,'Tabela de registros preenchida');
+    assert.equal(d.querySelector('.dash-tabela'),null,'Tabela Registros e Atividades removida do Dashboard');
+    assert.equal(d.querySelectorAll('.dash-modulo-card').length,7,'Panorama visual exibido para todos os 7 módulos');
     w.alternarFiltroModuloDashboard('normativos');
-    assert.equal(d.querySelectorAll('.dash-tabela tbody tr').length,1,'Filtro por módulo Normativos funciona');
+    assert.equal(d.querySelectorAll('.dash-modulo-card').length,1,'Filtro por módulo Normativos filtra o panorama visual');
     w.limparFiltrosDashboard();
     assert.equal(w.localStorage.getItem('igov:documentos'),JSON.stringify(documentSeed),'Integração não regrava os dados originais');
     w.go('auditorias');
