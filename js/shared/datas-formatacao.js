@@ -156,19 +156,3 @@ function fmtData(dataStr){
   const [y,m,d] = dataStr.split('-');
   return `${d}/${m}/${y}`;
 }
-
-function fmtDias(dataStr){
-  const d = diffDias(dataStr);
-  if(d < 0) return `venceu há ${Math.abs(d)} dia${Math.abs(d)===1?'':'s'}`;
-  if(d === 0) return 'vence hoje';
-  return `em ${d} dia${d===1?'':'s'}`;
-}
-
-// Total de dias de validade do documento (da data de vigência até o vencimento calculado)
-function fmtValidoPor(doc){
-  if(!doc.dataVigencia && !doc.dataCriacao) return '';
-  const inicio = doc.dataVigencia || doc.dataCriacao;
-  const dias = Math.round((new Date(doc.data+'T00:00:00') - new Date(inicio+'T00:00:00')) / 86400000);
-  if(dias <= 0) return '';
-  return `Válido por ${dias} dia${dias===1?'':'s'}`;
-}

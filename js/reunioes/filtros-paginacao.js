@@ -24,54 +24,6 @@ function popularFiltroAnoReunioes(){
   if(anos.includes(atual)) seletor.value = atual;
 }
 
-function exportarRelatorioReunioes(){
-  const filtradas=obterReunioesFiltradas();
-  if(!filtradas.length){
-    toast('Não há reuniões para exportar com os filtros selecionados.', 'alerta');
-    return;
-  }
-  const cabecalho=['Data','Horário','Número do Evento no SEI','Unidade','Periodicidade','Formato','Situação','Link','Pauta','Membros','Convidados','Resumo','Situação da ata'];
-  const linhas=filtradas.map(reuniao=>{
-    const membros=normalizarMembros(reuniao.membros,reuniao.frequencia)
-      .filter(membro=>membro.nome)
-      .map(membro=>`${membro.nome} — ${membro.cargo}`)
-      .join('\n');
-    const convidados=normalizarParticipantes(reuniao.convidados ?? reuniao.participantes).join('\n');
-    const unidade=unidadesPersonalizadas.find(item=>item.codigo===reuniao.frequencia)?.nome || reuniao.frequencia;
-    const possuiMinuta=minutasHistorico.some(registro=>registro.reuniao?.id===reuniao.id);
-    return [
-      fmtData(reuniao.data),
-      reuniao.horario || '',
-      reuniao.numeroEventoSei || 'Não informado',
-      unidade,
-      reuniao.origemPontual ? 'Pontual' : (FREQUENCIAS_REUNIAO[reuniao.frequencia] || 'Pontual'),
-      rotuloFormatoReuniao(reuniao.formato),
-      obterSituacaoReuniao(reuniao),
-      reuniao.link || '',
-      reuniao.pauta || '',
-      membros,
-      convidados,
-      reuniao.resumo || '',
-      possuiMinuta ? 'Ata gerada' : 'Sem ata'
-    ];
-  });
-  const escaparCsv=valor=>{
-    let texto=String(valor ?? '');
-    if(/^[=+@]/.test(texto)) texto=`'${texto}`;
-    return `"${texto.replace(/"/g,'""')}"`;
-  };
-  const csv=[cabecalho,...linhas].map(linha=>linha.map(escaparCsv).join(';')).join('\r\n');
-  const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));
-  const link=document.createElement('a');
-  link.href=url;
-  link.download=`relatorio_reunioes_igov_${todayStr()}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-  toast(`<b>Relatório exportado</b> — ${filtradas.length} reunião${filtradas.length===1?'':'ões'}.`, 'valido');
-}
-
 function filtrarReunioes(){
   paginaReunioes = 1;
   renderReunioes();

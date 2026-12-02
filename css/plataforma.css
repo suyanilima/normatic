@@ -5,20 +5,16 @@
   background: #fff; color: var(--ink); border-right: 1px solid var(--border); z-index: 90;
   overflow-y: auto;
 }
-.modulo-identidade { color: var(--gov-blue); font-size: 20px; font-weight: 750; margin: 0 8px 28px; }
-.modulo-identidade small { display: block; color: var(--ink-soft); font-size: 12px; font-weight: 500; margin-top: 4px; }
 .plataforma-sidebar nav, .plataforma-sidebar .navbar { display: flex; flex-direction: column; gap: 5px; padding: 0; margin: 0; border: 0; }
-.plataforma-sidebar nav button, .plataforma-sidebar .tabbtn, .modulo-link {
+.plataforma-sidebar nav button {
   display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left;
   border: 0; padding: 12px 14px; margin: 0; border-radius: 8px; background: transparent;
   color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; text-decoration: none;
 }
-.plataforma-sidebar nav button:hover, .plataforma-sidebar nav button.active, .plataforma-sidebar .tabbtn.active, .modulo-link:hover {
+.plataforma-sidebar nav button:hover, .plataforma-sidebar nav button.active {
   background: var(--gov-blue-bg); color: var(--gov-blue);
 }
-.modulo-link { margin-top: 24px; border-top: 1px solid var(--border); }
 .modulo-normatic .wrap { margin-left: 220px; width: calc(100% - 220px); max-width: 1600px; }
-.modulo-normatic .header-inner { max-width: none; grid-template-columns: 1fr auto; }
 .modulo-normatic .dashboard-indicadores { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .modulo-normatic .dashboard-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .modulo-normatic .dashboard-documentos-atencao-card { grid-column: auto; grid-row: auto; height: auto; min-height: 0; }
@@ -59,7 +55,6 @@
 .modulo-farol :is(input,select,textarea) { border-color: var(--border); border-radius: 8px; }
 .modulo-farol :is(input[type=checkbox],input[type=radio]) { width: auto; }
 .modulo-farol label { color: var(--ink); }
-.modulo-farol .status-tabs button.active { color: var(--gov-blue); border-color: var(--gov-blue); background: var(--gov-blue-bg); }
 .modulo-farol .calendar-side { position: static; inset: auto; width: auto; height: auto; background: var(--bg); color: var(--ink); padding: 16px; border: 1px solid var(--border); }
 .modulo-farol #notice { background: var(--gov-blue-dark); z-index: 1200; }
 .modulo-farol .calendar-main { min-width: 0; }
@@ -70,17 +65,13 @@
 .farol-reunioes .view { padding: 0; }
 .farol-reunioes #cadastro-reuniao-form { display: block; }
 .farol-reunioes .reunioes-blocos { margin: 0; }
-.modulo-farol .module-meeting-summary { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
-.modulo-farol .module-meeting-summary a { color: var(--gov-blue); }
 .modulo-farol dialog { max-height: 90vh; overflow-y: auto; }
 @media (max-width: 850px) {
   .modulo-normatic { padding-top: 73px; }
   .modulo-normatic .header-inner { min-height: 72px; grid-template-rows: auto; padding: 12px 16px; gap: 12px; }
   .plataforma-sidebar, .modulo-farol > .plataforma-sidebar { position: static; inset: auto; width: 100%; padding: 16px; border-right: 0; border-bottom: 1px solid var(--border); }
   .plataforma-sidebar nav, .plataforma-sidebar .navbar { flex-direction: row; flex-wrap: wrap; gap: 4px; overflow: visible; }
-  .plataforma-sidebar nav button, .plataforma-sidebar .tabbtn { width: auto; min-height: 44px; }
-  .modulo-identidade { margin: 0 8px 12px; }
-  .modulo-link { width: auto; margin: 12px 0 0; }
+  .plataforma-sidebar nav button { width: auto; min-height: 44px; }
   .modulo-normatic .wrap, .modulo-farol > main, .farol-reunioes { width: 100%; margin-left: 0; padding: 20px 16px; }
   .modulo-farol .farol-reunioes { padding: 0 0 24px; }
   .modulo-normatic .dashboard-grid { grid-template-columns: 1fr; }

@@ -26,44 +26,6 @@
   color: #ffffff;
 }
 
-.auditoria-kpis {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.auditoria-kpi {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 18px 20px;
-  margin: 0;
-  border-left: 4px solid var(--gov-blue);
-}
-
-.auditoria-kpi span {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-soft);
-  text-transform: uppercase;
-  letter-spacing: .03em;
-}
-
-.auditoria-kpi strong {
-  font-size: 28px;
-  line-height: 1.1;
-  color: var(--gov-blue-dark);
-}
-
-.auditoria-kpi.kpi-nao-implementada { border-left-color: #DC2626; }
-.auditoria-kpi.kpi-nao-implementada strong { color: #B91C1C; }
-
-.auditoria-kpi.kpi-em-implementacao { border-left-color: #D97706; }
-.auditoria-kpi.kpi-em-implementacao strong { color: #B45309; }
-
-.auditoria-kpi.kpi-implementada { border-left-color: #16A34A; }
-.auditoria-kpi.kpi-implementada strong { color: #15803D; }
-
 .auditoria-filtros-card {
   padding: 18px 20px;
   margin: 0;

@@ -15,9 +15,9 @@ const APRESENTACAO_NORMATIC_ETAPAS=[
   },
   {
     numero:'03',
-    kicker:'FAROL',
-    titulo:'Acesse a gestão de atividades',
-    texto:'Use o botão FAROL no menu para gerenciar projetos, tarefas, reuniões, pautas, atas e agenda.'
+    kicker:'Governança',
+    titulo:'Acesse a gestão integrada',
+    texto:'Use o menu lateral do Normatic para gerenciar projetos, tarefas, reuniões, atas, auditorias e inventário de software.'
   }
 ];
 

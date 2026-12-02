@@ -5,7 +5,7 @@ function leiturasNotificacoes(){try{return JSON.parse(localStorage.getItem(CHAVE
 function idNotificacao(item){return `${item.tipo}:${item.id}:${item.texto}`;}
 const textoControle=value=>String(value??'').toLocaleLowerCase('pt-BR');
 function dadosControle(nome){ try{if(window.NormaticCloud?.enabled)return window.NormaticCloud.readCollection(nome);const local={documentos:typeof docs==='undefined'?[]:docs,reunioes:typeof reunioes==='undefined'?[]:reunioes,atas:typeof minutasHistorico==='undefined'?[]:minutasHistorico,projetos:typeof DATA==='undefined'?[]:DATA.projetos,tarefas:typeof DATA==='undefined'?[]:DATA.tarefas,responsaveis:typeof DATA==='undefined'?[]:DATA.responsaveis,compromissos:typeof DATA==='undefined'?[]:DATA.agenda};return local[nome]||[];}catch(_){return [];} }
-function hojeControle(){return new Date().toISOString().slice(0,10);}
+function hojeControle(){return typeof todayStr==='function'?todayStr():new Date().toISOString().slice(0,10);}
 function statusDocumentoControle(doc){try{return calcularStatus(doc);}catch(_){return '';}}
 function notificacoesAtuais(){
  const docs=dadosControle('documentos'), reunioes=dadosControle('reunioes'), atas=dadosControle('atas'), hoje=hojeControle();

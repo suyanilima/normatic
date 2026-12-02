@@ -135,28 +135,3 @@ async function gerarMinutaReuniao(){
   if(minutaHistoricoIdAtivo) await salvarEdicaoMinutaHistorico();
   else await registrarMinutaHistorico(reuniao);
 }
-
-async function copiarMinutaReuniao(){
-  const texto = obterTextoEditorMinuta('minuta-reuniao-texto');
-  try{
-    await navigator.clipboard.writeText(texto);
-    toast('Ata copiada para a área de transferência.', 'valido');
-  }catch(e){
-    document.getElementById('minuta-reuniao-texto')?.focus();
-    toast('Selecione e copie o texto da ata.', 'alerta');
-  }
-}
-
-function baixarMinutaReuniao(){
-  const reuniao = obterReuniaoMinutaAtual();
-  const texto = obterTextoEditorMinuta('minuta-reuniao-texto');
-  if(!reuniao || !texto) return;
-  const url = URL.createObjectURL(new Blob([texto], {type:'text/plain;charset=utf-8'}));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `ata-${reuniao.frequencia.toLowerCase()}-${reuniao.data}.txt`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
