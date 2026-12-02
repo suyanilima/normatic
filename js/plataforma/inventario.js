@@ -71,8 +71,9 @@ const INVENTARIO_POR_PAGINA = 10;
 let filtroInvHistBusca = '';
 let filtroInvHistSoftware = '';
 let filtroInvHistAcao = '';
+let inventarioHistAbertoId = null;
 let paginaInvHistorico = 1;
-const INVENTARIO_HIST_POR_PAGINA = 15;
+const INVENTARIO_HIST_POR_PAGINA = 10;
 
 function normalizarSoftwareInventario(item, idx = 0) {
   const s = (v, max = 300) => String(v ?? '').trim().slice(0, max);
@@ -268,10 +269,16 @@ function editarSoftwareInventario(id) {
 function abrirHistoricoDoSoftware(id) {
   fecharFichaSoftwareInventario();
   filtroInvHistSoftware = id || '';
+  inventarioHistAbertoId = id || null;
   filtroInvHistAcao = '';
   filtroInvHistBusca = '';
   paginaInvHistorico = 1;
   abaInventario = 'historico';
+  render();
+}
+
+function alternarGrupoHistoricoInventario(softwareId) {
+  inventarioHistAbertoId = inventarioHistAbertoId === softwareId ? null : softwareId;
   render();
 }
 
@@ -316,6 +323,7 @@ function limparFiltrosInvHistorico() {
   filtroInvHistBusca = '';
   filtroInvHistSoftware = '';
   filtroInvHistAcao = '';
+  inventarioHistAbertoId = null;
   paginaInvHistorico = 1;
   render();
 }
@@ -1102,13 +1110,33 @@ function renderAbaHistoricoInventario() {
     return true;
   });
 
-  const totalPaginas = Math.max(1, Math.ceil(filtrados.length / INVENTARIO_HIST_POR_PAGINA));
+  const mapaGrupos = new Map();
+  filtrados.forEach(h => {
+    const chave = h.softwareId || `${h.softwareCodigo}:${h.softwareNome}` || h.id;
+    const swAtivo = inventarioSoftwareLista.find(s => s.id === h.softwareId);
+    if (!mapaGrupos.has(chave)) {
+      mapaGrupos.set(chave, {
+        softwareId: chave,
+        codigo: swAtivo?.codigo || h.softwareCodigo || '',
+        nome: swAtivo ? (swAtivo.sigla ? `${swAtivo.nome} (${swAtivo.sigla})` : swAtivo.nome) : (h.softwareNome || 'Software'),
+        excluido: !swAtivo,
+        ultimaData: h.data,
+        ultimoResponsavel: h.responsavel || 'Usuário',
+        ultimaAcao: h.acao,
+        eventos: []
+      });
+    }
+    mapaGrupos.get(chave).eventos.push(h);
+  });
+
+  const grupos = [...mapaGrupos.values()].sort((a, b) => String(b.ultimaData || '').localeCompare(String(a.ultimaData || '')));
+  const totalPaginas = Math.max(1, Math.ceil(grupos.length / INVENTARIO_HIST_POR_PAGINA));
   if (paginaInvHistorico > totalPaginas) paginaInvHistorico = totalPaginas;
   const inicio = (paginaInvHistorico - 1) * INVENTARIO_HIST_POR_PAGINA;
-  const visiveis = filtrados.slice(inicio, inicio + INVENTARIO_HIST_POR_PAGINA);
-  const faixaTexto = filtrados.length
-    ? `Exibindo ${inicio + 1}–${inicio + visiveis.length} de ${filtrados.length} ${filtrados.length === 1 ? 'registro' : 'registros'}`
-    : '0 alterações registradas';
+  const visiveis = grupos.slice(inicio, inicio + INVENTARIO_HIST_POR_PAGINA);
+  const faixaTexto = grupos.length
+    ? `Exibindo ${inicio + 1}–${inicio + visiveis.length} de ${grupos.length} ${grupos.length === 1 ? 'software' : 'softwares'} (${filtrados.length} ${filtrados.length === 1 ? 'movimentação' : 'movimentações'})`
+    : '0 softwares com alterações registradas';
 
   const botoesPaginacao = totalPaginas > 1 ? `
     <div class="paginacao" role="navigation" aria-label="Paginação do histórico de mudanças do inventário">
@@ -1121,6 +1149,8 @@ function renderAbaHistoricoInventario() {
     </div>
   ` : '';
 
+  const fmtDataHora = (iso) => (typeof formatarDataHistorico === 'function' ? formatarDataHistorico(iso) : iso);
+
   return `
     <section class="card auditoria-filtros-card">
       <div class="inventario-hist-filtros-grid">
@@ -1130,7 +1160,7 @@ function renderAbaHistoricoInventario() {
         </div>
         <div class="auditoria-field">
           <label for="inv-hist-filtro-software">Software</label>
-          <select id="inv-hist-filtro-software" onchange="filtroInvHistSoftware=this.value;paginaInvHistorico=1;render()">
+          <select id="inv-hist-filtro-software" onchange="filtroInvHistSoftware=this.value;inventarioHistAbertoId=this.value||null;paginaInvHistorico=1;render()">
             <option value="">Todos os softwares</option>
             ${softwaresFiltro.map(([id, rotulo]) => `<option value="${escapeHtml(id)}" ${filtroInvHistSoftware === id ? 'selected' : ''}>${escapeHtml(rotulo)}</option>`).join('')}
           </select>
@@ -1153,43 +1183,58 @@ function renderAbaHistoricoInventario() {
     <section class="card projetos-tabela-card">
       <div class="projetos-tabela-topo">
         <div>
-          <h3>Histórico de mudanças do inventário</h3>
-          <p class="muted">${faixaTexto} · Registro permanente de cadastros, edições (antes → depois) e exclusões</p>
+          <h3>Histórico de mudanças por software</h3>
+          <p class="muted">${faixaTexto} · Clique em um software para visualizar todas as alterações realizadas</p>
         </div>
       </div>
       ${visiveis.length ? `
-        <div class="projetos-tabela-wrap">
-          <table class="projetos-tabela inventario-hist-tabela">
-            <thead>
-              <tr>
-                <th>Data / Hora</th>
-                <th>Software</th>
-                <th>Ação</th>
-                <th>Informação alterada</th>
-                <th>Descrição</th>
-                <th>Responsável</th>
-                <th>Referência SEI</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${visiveis.map(h => `
-                <tr>
-                  <td class="proj-col-prazo">${escapeHtml(typeof formatarDataHistorico === 'function' ? formatarDataHistorico(h.data) : h.data)}</td>
-                  <td>
-                    <div class="proj-titulo-cel">
-                      <strong>${escapeHtml(h.softwareNome || '—')}</strong>
-                      ${h.softwareCodigo ? `<span>${escapeHtml(h.softwareCodigo)}</span>` : ''}
+        <div class="inventario-hist-grupos">
+          ${visiveis.map(grupo => {
+            const aberto = inventarioHistAbertoId === grupo.softwareId || (Boolean(filtroInvHistSoftware) && visiveis.length === 1);
+            const qtd = grupo.eventos.length;
+            return `
+              <article class="inventario-hist-grupo ${aberto ? 'is-open' : ''}">
+                <button type="button" class="inventario-hist-grupo-head" aria-expanded="${aberto}" onclick="alternarGrupoHistoricoInventario(${argumentoJsHtml(grupo.softwareId)})">
+                  <div class="inventario-hist-grupo-info">
+                    <div class="inventario-hist-grupo-titulo">
+                      ${grupo.codigo ? `<span class="inventario-codigo-pill">${escapeHtml(grupo.codigo)}</span>` : ''}
+                      <strong>${escapeHtml(grupo.nome)}</strong>
+                      ${grupo.excluido ? '<span class="dash-status-pill status-vermelho">Excluído</span>' : ''}
                     </div>
-                  </td>
-                  <td><span class="dash-status-pill ${classeAcaoInvHistorico(h.acao)}">${escapeHtml(h.acao)}</span></td>
-                  <td class="inventario-hist-campos">${escapeHtml(h.informacaoAlterada || '—')}</td>
-                  <td class="inventario-hist-desc">${escapeHtml(h.descricao || '—')}</td>
-                  <td class="proj-col-resp">${escapeHtml(h.responsavel || '—')}</td>
-                  <td>${escapeHtml(h.referencia || '—')}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
+                    <span class="inventario-hist-grupo-meta">
+                      ${qtd} ${qtd === 1 ? 'movimentação' : 'movimentações'} · Última alteração em ${escapeHtml(fmtDataHora(grupo.ultimaData))} por ${escapeHtml(grupo.ultimoResponsavel)}
+                    </span>
+                  </div>
+                  <div class="inventario-hist-grupo-direita">
+                    <span class="dash-status-pill ${classeAcaoInvHistorico(grupo.ultimaAcao)}">${escapeHtml(grupo.ultimaAcao)}</span>
+                    <span class="inventario-hist-chevron" aria-hidden="true">${aberto ? 'Ocultar ▴' : 'Ver mudanças ▾'}</span>
+                  </div>
+                </button>
+                ${aberto ? `
+                  <div class="inventario-hist-grupo-corpo">
+                    <div class="inventario-hist-timeline">
+                      ${grupo.eventos.map(h => `
+                        <div class="inventario-hist-evento">
+                          <div class="inventario-hist-evento-topo">
+                            <div class="inventario-hist-evento-esq">
+                              <span class="dash-status-pill ${classeAcaoInvHistorico(h.acao)}">${escapeHtml(h.acao)}</span>
+                              <strong class="inventario-hist-campos">${escapeHtml(h.informacaoAlterada || 'Alteração registrada')}</strong>
+                            </div>
+                            <span class="inventario-hist-evento-data">${escapeHtml(fmtDataHora(h.data))}</span>
+                          </div>
+                          <div class="inventario-hist-desc">${escapeHtml(h.descricao || '—')}</div>
+                          <div class="inventario-hist-evento-rodape">
+                            <span><strong>Responsável:</strong> ${escapeHtml(h.responsavel || 'Usuário')}</span>
+                            ${h.referencia ? `<span><strong>Referência SEI:</strong> ${escapeHtml(h.referencia)}</span>` : ''}
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </article>
+            `;
+          }).join('')}
         </div>
         ${totalPaginas > 1 ? `
           <div class="paginacao-rodape">
@@ -1200,7 +1245,7 @@ function renderAbaHistoricoInventario() {
       ` : `
         <div class="tarefas-vazio">
           <h3>Nenhuma mudança registrada</h3>
-          <p>${inventarioHistoricoLista.length ? 'Ajuste os filtros acima para visualizar outros registros.' : 'Todo cadastro, edição ou exclusão feito no inventário aparecerá aqui automaticamente.'}</p>
+          <p>${inventarioHistoricoLista.length ? 'Ajuste os filtros acima para visualizar outros registros.' : 'Todo cadastro, edição ou exclusão feito no inventário aparecerá aqui agrupado por software.'}</p>
         </div>
       `}
     </section>

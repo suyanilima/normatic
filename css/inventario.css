@@ -92,20 +92,162 @@
 }
 
 .inventario-hist-desc {
-  max-width: 420px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: #334155;
-  line-height: 1.45;
+  line-height: 1.5;
   white-space: pre-line;
   word-break: break-word;
 }
 
 .inventario-hist-campos {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: #0F172A;
-  max-width: 220px;
   word-break: break-word;
+}
+
+.inventario-hist-grupos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.inventario-hist-grupo {
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.inventario-hist-grupo:hover,
+.inventario-hist-grupo.is-open {
+  border-color: #BFD5F6;
+  box-shadow: 0 4px 14px rgba(19, 81, 180, 0.06);
+}
+
+.inventario-hist-grupo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 18px;
+  margin: 0;
+  border: 0;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: background .14s ease;
+}
+
+.inventario-hist-grupo-head:hover {
+  background: #F8FAFC;
+}
+
+.inventario-hist-grupo.is-open .inventario-hist-grupo-head {
+  background: #F5F9FF;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.inventario-hist-grupo-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.inventario-hist-grupo-titulo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.inventario-hist-grupo-titulo strong {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.inventario-hist-grupo-meta {
+  font-size: 12.5px;
+  color: #64748B;
+}
+
+.inventario-hist-grupo-direita {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.inventario-hist-chevron {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--gov-blue);
+  white-space: nowrap;
+}
+
+.inventario-hist-grupo-corpo {
+  padding: 14px 18px 16px;
+  background: #FAFBFD;
+}
+
+.inventario-hist-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 14px;
+  border-left: 2px solid #CBD5E1;
+}
+
+.inventario-hist-evento {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid #E5ECF5;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.inventario-hist-evento-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.inventario-hist-evento-esq {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.inventario-hist-evento-data {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748B;
+  white-space: nowrap;
+}
+
+.inventario-hist-evento-rodape {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding-top: 8px;
+  border-top: 1px solid #F1F5F9;
+  font-size: 12px;
+  color: #64748B;
+}
+
+.inventario-hist-evento-rodape strong {
+  color: #334155;
 }
 
 /* Modal Ficha Completa do Software */

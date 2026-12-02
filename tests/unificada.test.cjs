@@ -166,8 +166,9 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     set(w,'#inv-hist-referencia','SEI 0001234-56.2026.6.01.8000');
     await w.salvarFormularioInventario();
     w.abrirHistoricoDoSoftware(swId);
-    assert.equal(d.querySelectorAll('.inventario-hist-tabela tbody tr').length,2,'Histórico registra Cadastro e Edição');
-    assert.ok(d.querySelector('.inventario-hist-tabela tbody').textContent.includes('Em desenvolvimento → Produção'),'Histórico detalha exatamente o campo alterado');
+    assert.equal(d.querySelectorAll('.inventario-hist-grupo').length,1,'Histórico agrupa todas as mudanças em um único item por software');
+    assert.equal(d.querySelectorAll('.inventario-hist-evento').length,2,'Dentro do software expandido aparecem Cadastro e Edição');
+    assert.ok(d.querySelector('.inventario-hist-timeline').textContent.includes('Em desenvolvimento → Produção'),'Histórico detalha exatamente o campo alterado');
     const exclSwPromise=w.excluirSoftwareInventario(swId);
     await wait();
     w.confirmarConfirmacaoExclusao();
