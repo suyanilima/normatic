@@ -475,10 +475,57 @@ function obterAuditoriasFiltradas() {
   });
 }
 
+const AUDITORIA_ROTULOS_CAMPOS = {
+  processoSei: 'Processo SEI',
+  assunto: 'Assunto',
+  numeroAchado: 'Nº Achado',
+  descricaoAchado: 'Descrição do Achado',
+  numeroRecomendacao: 'Nº Recomendação',
+  descricaoRecomendacao: 'Descrição da Recomendação',
+  unidadeResponsavel: 'Unidade Responsável',
+  status: 'Status',
+  inicioAcompanhamento: 'Início do Acompanhamento'
+};
+
+function detectarAlteracoesAuditoria(anterior, novo) {
+  const campos = [];
+  const linhas = [];
+  const fmt = (k, v) => {
+    if (!v) return '(vazio)';
+    if (k === 'inicioAcompanhamento') return formatarDataAuditoria(v);
+    return v.length > 90 ? `${v.slice(0, 87)}...` : v;
+  };
+  Object.entries(AUDITORIA_ROTULOS_CAMPOS).forEach(([chave, rotulo]) => {
+    const a = String(anterior?.[chave] || '').trim();
+    const b = String(novo?.[chave] || '').trim();
+    if (a !== b) {
+      campos.push(rotulo);
+      linhas.push(`${rotulo}: ${fmt(chave, a)} → ${fmt(chave, b)}`);
+    }
+  });
+  return { campos, linhas };
+}
+
 function trocarAbaAuditoria(aba) {
-  abaAuditoria = aba === 'cadastro' ? 'cadastro' : 'visualizacao';
-  if (abaAuditoria === 'visualizacao') auditoriaEditandoId = null;
+  abaAuditoria = aba === 'cadastro' ? 'cadastro' : aba === 'historico' ? 'historico' : 'visualizacao';
+  if (abaAuditoria !== 'cadastro') auditoriaEditandoId = null;
+  if (abaAuditoria === 'historico' && typeof carregarMudancasModulo === 'function') {
+    carregarMudancasModulo('auditorias').then(() => {
+      if (typeof page !== 'undefined' && page === 'auditorias') render();
+    });
+  }
   render();
+}
+
+function abrirHistoricoAuditoria(id) {
+  if (typeof filtrarRegistroMudancasModulo === 'function') {
+    window._mudancasModuloEstado.auditorias.registroId = id || '';
+    window._mudancasModuloEstado.auditorias.abertoId = id || null;
+    window._mudancasModuloEstado.auditorias.acao = '';
+    window._mudancasModuloEstado.auditorias.busca = '';
+    window._mudancasModuloEstado.auditorias.pagina = 1;
+  }
+  trocarAbaAuditoria('historico');
 }
 
 function abrirCadastroAuditoria() {
@@ -516,6 +563,17 @@ async function excluirAuditoria(id) {
     auditoriasLista = anterior;
     render();
     return;
+  }
+  if (typeof registrarMudancaModulo === 'function') {
+    registrarMudancaModulo('auditorias', {
+      registroId: item.id,
+      registroCodigo: `Rec. ${item.numeroRecomendacao}`,
+      registroNome: `${item.processoSei} — ${item.assunto}`,
+      acao: 'Exclusão',
+      informacaoAlterada: 'Recomendação excluída',
+      descricao: `Recomendação ${item.numeroRecomendacao} (Achado ${item.numeroAchado}) removida do acompanhamento. Último status: ${item.status}.`,
+      referencia: item.processoSei
+    });
   }
   if (typeof toast === 'function') toast('Recomendação excluída.', 'valido');
 }
@@ -655,6 +713,7 @@ async function salvarFormularioAuditoria(event) {
   }
 
   const anterior = [...auditoriasLista];
+  const itemAnterior = auditoriaEditandoId ? auditoriasLista.find(a => a.id === auditoriaEditandoId) || null : null;
   const eraEdicao = !!auditoriaEditandoId;
   if (auditoriaEditandoId) {
     const idx = auditoriasLista.findIndex(a => a.id === auditoriaEditandoId);
@@ -673,6 +732,30 @@ async function salvarFormularioAuditoria(event) {
     auditoriasLista = anterior;
     render();
     return;
+  }
+  if (typeof registrarMudancaModulo === 'function') {
+    if (!eraEdicao) {
+      registrarMudancaModulo('auditorias', {
+        registroId: registro.id,
+        registroCodigo: `Rec. ${registro.numeroRecomendacao}`,
+        registroNome: `${registro.processoSei} — ${registro.assunto}`,
+        acao: 'Cadastro',
+        informacaoAlterada: 'Cadastro inicial',
+        descricao: `Achado ${registro.numeroAchado} · Recomendação ${registro.numeroRecomendacao} · Unidade: ${registro.unidadeResponsavel} · Status inicial: ${registro.status}.`,
+        referencia: registro.processoSei
+      });
+    } else {
+      const { campos, linhas } = detectarAlteracoesAuditoria(itemAnterior, registro);
+      registrarMudancaModulo('auditorias', {
+        registroId: registro.id,
+        registroCodigo: `Rec. ${registro.numeroRecomendacao}`,
+        registroNome: `${registro.processoSei} — ${registro.assunto}`,
+        acao: 'Edição',
+        informacaoAlterada: campos.length ? campos.join(', ') : 'Revisão cadastral',
+        descricao: linhas.length ? linhas.join('\n') : 'Registro revisado sem alteração de campos.',
+        referencia: registro.processoSei
+      });
+    }
   }
   if (typeof toast === 'function') toast(eraEdicao ? 'Auditoria atualizada com sucesso.' : 'Auditoria cadastrada com sucesso.', 'valido');
 }
@@ -874,6 +957,7 @@ function renderVisualizacaoAuditorias() {
                   <td class="col-acoes">
                     <div class="auditoria-row-actions">
                       <button type="button" class="secondary" onclick="visualizarDetalhesAuditoria(${argumentoJsHtml(item.id)})">Ver</button>
+                      <button type="button" class="secondary" onclick="abrirHistoricoAuditoria(${argumentoJsHtml(item.id)})">Histórico</button>
                       <button type="button" class="secondary" onclick="editarAuditoria(${argumentoJsHtml(item.id)})">Editar</button>
                       <button type="button" class="secondary danger" onclick="excluirAuditoria(${argumentoJsHtml(item.id)})">Excluir</button>
                     </div>
@@ -892,6 +976,23 @@ function renderVisualizacaoAuditorias() {
   `;
 }
 
+function renderHistoricoAuditorias() {
+  if (typeof renderPainelMudancasModulo !== 'function') return '';
+  const ativos = auditoriasLista.map(a => ({
+    id: a.id,
+    codigo: `Rec. ${a.numeroRecomendacao}`,
+    nome: `${a.processoSei} — ${a.assunto}`
+  }));
+  return renderPainelMudancasModulo('auditorias', {
+    titulo: 'Histórico de mudanças — Acompanhamento de Auditoria',
+    singular: 'recomendação',
+    plural: 'recomendações',
+    rotuloSelect: 'Recomendação / Processo',
+    acoes: ['Cadastro', 'Edição', 'Exclusão'],
+    registrosAtivos: ativos
+  });
+}
+
 function painelAcompanhamentoAuditoria() {
   if (!auditoriasCarregadas) {
     auditoriasLista = carregarAuditoriasLocal();
@@ -900,13 +1001,15 @@ function painelAcompanhamentoAuditoria() {
       if (typeof page !== 'undefined' && page === 'auditorias') render();
     });
   }
+  const qtdHist = typeof lerMudancasLocal === 'function' ? lerMudancasLocal('auditorias').length : 0;
   return `
     <div class="auditoria-modulo">
       <div class="auditoria-tabs" role="tablist" aria-label="Seções do acompanhamento de auditoria">
         <button type="button" role="tab" aria-selected="${abaAuditoria === 'visualizacao'}" class="secondary ${abaAuditoria === 'visualizacao' ? 'active' : ''}" onclick="trocarAbaAuditoria('visualizacao')">Visualização</button>
         <button type="button" role="tab" aria-selected="${abaAuditoria === 'cadastro'}" class="secondary ${abaAuditoria === 'cadastro' ? 'active' : ''}" onclick="trocarAbaAuditoria('cadastro')">${auditoriaEditandoId ? 'Editar auditoria' : 'Cadastrar auditoria'}</button>
+        <button type="button" role="tab" aria-selected="${abaAuditoria === 'historico'}" class="secondary ${abaAuditoria === 'historico' ? 'active' : ''}" onclick="trocarAbaAuditoria('historico')">Histórico de mudanças${qtdHist ? ` (${qtdHist})` : ''}</button>
       </div>
-      ${abaAuditoria === 'cadastro' ? renderFormularioAuditoria() : renderVisualizacaoAuditorias()}
+      ${abaAuditoria === 'cadastro' ? renderFormularioAuditoria() : abaAuditoria === 'historico' ? renderHistoricoAuditorias() : renderVisualizacaoAuditorias()}
     </div>
   `;
 }

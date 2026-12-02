@@ -125,6 +125,11 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     set(w,'#aud-desc-rec','Recomendação de teste');
     await w.salvarFormularioAuditoria();
     assert.ok(d.getElementById('auditoria-total-texto').textContent.includes('28 registros'),'Nova auditoria cadastrada atualiza o total');
+    w.trocarAbaAuditoria('historico');
+    assert.equal(d.querySelectorAll('.mudancas-modulo[data-mudancas-modulo="auditorias"] .inventario-hist-grupo').length,1,'Aba Histórico de mudanças em Auditoria agrupa alterações do item cadastrado');
+    for(let i=0;i<5;i++) await w.registrarMudancaModulo('normativos',{registroId:'norm-antigo',registroCodigo:'0000000-00.0000.6.01.8000',registroNome:'Normativo preservado',acao:'Edição',informacaoAlterada:'Descrição',descricao:`Alteração ${i+1}`});
+    w.abrirHistoricoNormativos('norm-antigo');
+    assert.ok(d.querySelector('.mudancas-modulo[data-mudancas-modulo="normativos"] .inventario-hist-grupo-corpo.com-rolagem'),'Rolagem discreta ativa automaticamente a partir de 5 alterações');
     w.go('responsaveis');
     assert.equal(d.querySelectorAll('.responsaveis-tabs > button').length,3,'Três abas em Responsáveis e acessos');
     d.querySelectorAll('.responsaveis-tabs > button')[1].click();

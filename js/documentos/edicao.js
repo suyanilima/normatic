@@ -155,6 +155,53 @@ async function confirmarEdicao(){
   if(typeof registrarServidorNoSistema === 'function'){
     registrarServidorNoSistema({ nome: doc.gestorNome, setor: doc.gestorSetor, email: doc.gestorEmail, whatsapp: doc.gestorWhatsapp });
   }
+  if(typeof registrarMudancaModulo === 'function'){
+    const rotulosDoc = {
+      nome: 'Nome',
+      tipo: 'Tipo',
+      sei: 'Nº SEI',
+      dataVigencia: 'Data de vigência',
+      validade: 'Validade',
+      data: semNormativo ? 'Prazo para regularização' : 'Vencimento',
+      baseLegal: 'Referencial normativo',
+      baseLegalNumero: 'Nº do referencial',
+      gestorNome: 'Gestor responsável',
+      gestorSetor: 'Setor',
+      gestorEmail: 'E-mail do gestor',
+      gestorWhatsapp: 'WhatsApp/Telefone',
+      areaTematica: 'Área temática',
+      tema: 'Tema',
+      descricao: 'Descrição'
+    };
+    const camposMudados = [];
+    const linhasDiff = [];
+    const fmtValDoc = (k, v) => {
+      if(!v) return '(vazio)';
+      if(['dataVigencia', 'data'].includes(k)) return fmtData(v);
+      if(k === 'validade') return VALIDADE_LABELS[v] || v;
+      if(k === 'sei' && typeof formatarNumeroSei === 'function') return formatarNumeroSei(v);
+      return String(v).length > 90 ? `${String(v).slice(0, 87)}...` : String(v);
+    };
+    Object.entries(rotulosDoc).forEach(([k, rotulo]) => {
+      const a = String(estadoAnterior?.[k] || '').trim();
+      const b = String(doc?.[k] || '').trim();
+      if(a !== b){
+        camposMudados.push(rotulo);
+        linhasDiff.push(`${rotulo}: ${fmtValDoc(k, a)} → ${fmtValDoc(k, b)}`);
+      }
+    });
+    const seiFmt = doc.sei && typeof formatarNumeroSei === 'function' ? formatarNumeroSei(doc.sei) : (doc.sei || '');
+    registrarMudancaModulo('normativos', {
+      registroId: doc.id,
+      registroCodigo: seiFmt || doc.tipo,
+      registroNome: doc.nome,
+      acao: 'Edição',
+      informacaoAlterada: camposMudados.length ? camposMudados.join(', ') : 'Revisão cadastral',
+      descricao: linhasDiff.length ? linhasDiff.join('\n') : texto,
+      responsavel: doc.gestorNome,
+      referencia: seiFmt
+    });
+  }
   render();
   renderSetoresDocumentos();
   fecharModalEditar();

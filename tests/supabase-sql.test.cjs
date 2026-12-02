@@ -73,6 +73,15 @@ const {setup,IDS,empty}=require('./helpers/supabase-db.cjs');
     assert.equal((await db.query("select public.normatic_inventario_delete('sw-001',$1::jsonb) as ok",[JSON.stringify({id:'invh-2',softwareId:'sw-001',softwareCodigo:'SW-001',softwareNome:'AGRECOM',acao:'Exclusão',informacaoAlterada:'Exclusão',descricao:'Removido'})])).rows[0].ok,true);
     assert.equal((await db.query('select public.normatic_inventario_list() as rows')).rows[0].rows.length,0);
     assert.equal((await db.query('select public.normatic_inventario_history_list(50) as rows')).rows[0].rows.length,2,'Histórico permanece salvo mesmo após exclusão do software');
+    await db.exec('reset role');
+    await db.exec(require('node:fs').readFileSync('supabase/migrations/202612020010_historico_mudancas.sql','utf8'));
+    await asUser(IDS.admin);
+    await db.query('select public.normatic_mudancas_add($1::jsonb)',[JSON.stringify({id:'mud-doc-1',modulo:'normativos',registroId:'doc-1',registroCodigo:'0001',registroNome:'Normativo A',acao:'Cadastro',informacaoAlterada:'Cadastro inicial',descricao:'Criado',referencia:'0001'})]);
+    await db.query('select public.normatic_mudancas_add($1::jsonb)',[JSON.stringify({id:'mud-aud-1',modulo:'auditorias',registroId:'aud-1',registroCodigo:'Rec. 1.1',registroNome:'Auditoria A',acao:'Edição',informacaoAlterada:'Status',descricao:'Não implementada → Implementada',referencia:'0002'})]);
+    assert.equal((await db.query("select public.normatic_mudancas_list('normativos',50) as rows")).rows[0].rows[0].responsavel,'admin@example.test');
+    assert.equal((await db.query("select public.normatic_mudancas_list('auditorias',50) as rows")).rows[0].rows.length,1);
+    await asUser(IDS.viewer);
+    await assert.rejects(()=>db.query('select public.normatic_mudancas_add($1::jsonb)',[JSON.stringify({id:'mud-fail',modulo:'auditorias',registroId:'aud-1',acao:'Exclusão'})]),e=>e.code==='42501');
     console.log('SQL Supabase: RLS, membros, leitura, escrita, FK, ordem, transação e conflitos verificados em PostgreSQL local.');
   } finally {await db.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

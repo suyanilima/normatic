@@ -91,6 +91,19 @@ async function confirmarRenovacao(){
     Object.assign(doc, estadoAnterior);
     return;
   }
+  if(typeof registrarMudancaModulo === 'function'){
+    const seiFmt = doc.sei && typeof formatarNumeroSei === 'function' ? formatarNumeroSei(doc.sei) : (doc.sei || '');
+    registrarMudancaModulo('normativos', {
+      registroId: doc.id,
+      registroCodigo: seiFmt || doc.tipo,
+      registroNome: doc.nome,
+      acao: 'Renovação',
+      informacaoAlterada: 'Vigência e vencimento',
+      descricao: texto,
+      responsavel,
+      referencia: seiFmt
+    });
+  }
   render();
   fecharModal();
   verificarVencimento(doc);

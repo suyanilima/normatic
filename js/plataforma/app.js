@@ -299,7 +299,7 @@ function cabecalho(titulo) {
 }
 render = function() {
   fecharMenusAcoes();
-  const nomeDaAba=MENU.find(item=>item[0]===page)?.[1] || ({'novo-normativo':'Novo normativo','cadastro-reuniao':'Nova reunião'})[page] || 'Painel';
+  const nomeDaAba=MENU.find(item=>item[0]===page)?.[1] || ({'novo-normativo':'Novo normativo','historico-normativos':'Normativos','cadastro-reuniao':'Nova reunião'})[page] || 'Painel';
   document.getElementById('topbar-pagina').textContent=nomeDaAba;
   const atualizadoTopo=document.getElementById('topbar-atualizacao');
   if(atualizadoTopo) atualizadoTopo.textContent=['dashboard','acompanhamento'].includes(page)?`Atualizado em ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`:'';
@@ -308,16 +308,17 @@ render = function() {
   document.getElementById('subtitle').hidden = !['novo-normativo','tarefas'].includes(page);
   const reuniao = ['reunioes','minutas','cadastro-reuniao'].includes(page);
   const documental = ['normativos','novo-normativo'].includes(page);
+  const historicoNormativos = page === 'historico-normativos';
   const gestao = ['reunioes','cadastro-reuniao'].includes(page);
   areaReunioes.hidden = !reuniao;
   areaDocumentos.hidden = !documental;
   document.getElementById('documental-titulo').hidden = true;
   content.hidden = reuniao || documental;
-  const temAbasPadrao = documental || page === 'projetos' || page === 'tarefas' || reuniao;
+  const temAbasPadrao = documental || historicoNormativos || page === 'projetos' || page === 'tarefas' || reuniao;
   subnav.hidden = !temAbasPadrao;
-  if(documental) {
+  if(documental || historicoNormativos) {
     subnav.setAttribute('aria-label', 'Normativos');
-    subnav.innerHTML = `<button type="button" class="secondary ${page==='normativos'?'active':''}" ${page==='normativos'?'aria-current="page"':''} onclick="go('normativos')">Visualização</button><button type="button" class="secondary ${page==='novo-normativo'?'active':''}" ${page==='novo-normativo'?'aria-current="page"':''} onclick="go('novo-normativo')">Cadastrar normativo</button>${page==='normativos'?'<button type="button" class="primary gestao-acao-direita" onclick="frameDocumentos?.contentWindow?.prepararRelatorioDocumentosFiltrados?.()">Exportar relatório</button>':''}`;
+    subnav.innerHTML = `<button type="button" class="secondary ${page==='normativos'?'active':''}" ${page==='normativos'?'aria-current="page"':''} onclick="go('normativos')">Visualização</button><button type="button" class="secondary ${page==='novo-normativo'?'active':''}" ${page==='novo-normativo'?'aria-current="page"':''} onclick="go('novo-normativo')">Cadastrar normativo</button><button type="button" class="secondary ${historicoNormativos?'active':''}" ${historicoNormativos?'aria-current="page"':''} onclick="abrirHistoricoNormativos()">Histórico de mudanças</button>${page==='normativos'?'<button type="button" class="primary gestao-acao-direita" onclick="frameDocumentos?.contentWindow?.prepararRelatorioDocumentosFiltrados?.()">Exportar relatório</button>':''}`;
   } else if(page === 'projetos') {
     subnav.setAttribute('aria-label', 'Projetos');
     subnav.innerHTML = `<button type="button" class="secondary ${abaProjetos==='visualizacao'?'active':''}" ${abaProjetos==='visualizacao'?'aria-current="page"':''} onclick="trocarAbaProjetos('visualizacao')">Visualização</button><button type="button" class="secondary ${abaProjetos==='cadastro'?'active':''}" ${abaProjetos==='cadastro'?'aria-current="page"':''} onclick="trocarAbaProjetos('cadastro')">Cadastrar projeto</button>`;
@@ -343,6 +344,11 @@ render = function() {
       document.getElementById('subtitle').textContent = 'Escolha a categoria e preencha as informações para concluir o cadastro.';
     }
     abrirDocumentos(page === 'novo-normativo' ? 'cadastro' : 'acompanhamento');
+  }
+  else if(historicoNormativos) {
+    cabecalho('Normativos');
+    document.getElementById('crumb').textContent = 'Normativos › Histórico de mudanças';
+    content.innerHTML = painelHistoricoNormativos();
   }
   else if(reuniao) {
     cabecalho(page === 'minutas' ? 'Atas' : page === 'cadastro-reuniao' ? 'Reunião de unidade demandante' : 'Reuniões');
@@ -397,23 +403,53 @@ render = function() {
       content.innerHTML = `<div class="responsaveis-tabs"><button type="button" class="secondary ${abaResponsaveis==='responsaveis'?'active':''}" onclick="abaResponsaveis='responsaveis';render()">Responsáveis</button><button type="button" class="secondary ${abaResponsaveis==='servidores'?'active':''}" onclick="abaResponsaveis='servidores';carregarServidoresSistema().then(render)">Servidores e membros</button><button type="button" class="secondary ${abaResponsaveis==='auditoria'?'active':''}" onclick="abaResponsaveis='auditoria';carregarAuditoria().then(render)">Histórico de atividades</button></div>${corpo}`;
     }
   }
-  document.getElementById('add').style.display = (['dashboard','agenda','normativos','novo-normativo','projetos','tarefas','reunioes','cadastro-reuniao','minutas','auditorias','inventario'].includes(page) || (page === 'responsaveis' && abaResponsaveis !== 'responsaveis')) ? 'none' : '';
+  document.getElementById('add').style.display = (['dashboard','agenda','normativos','novo-normativo','historico-normativos','projetos','tarefas','reunioes','cadastro-reuniao','minutas','auditorias','inventario'].includes(page) || (page === 'responsaveis' && abaResponsaveis !== 'responsaveis')) ? 'none' : '';
   document.getElementById('add').textContent = documental ? '+ Novo normativo' : gestao || page==='minutas' ? '+ Cadastrar reunião' : document.getElementById('add').textContent;
   document.getElementById('nav').innerHTML = NAV_SECTIONS.map(([grupo,ids])=>`<div class="nav-grupo">${grupo}</div>${ids.map(id=>{
     const label=MENU.find(item=>item[0]===id)?.[1]||id;
-    const current = page===id || (id==='normativos' && documental) || (id==='reunioes' && gestao);
+    const current = page===id || (id==='normativos' && (documental || historicoNormativos)) || (id==='reunioes' && gestao);
     return `<button type="button" ${current?'class="active" aria-current="page"':''} onclick="go(${argumentoJsHtml(id)})">${label}</button>`;
   }).join('')}`).join('');
   renderizarNotificacoes();
   if(typeof inicializarSeletoresToolbar === 'function') inicializarSeletoresToolbar();
 };
+function abrirHistoricoNormativos(registroId = '') {
+  if (registroId && window._mudancasModuloEstado?.normativos) {
+    window._mudancasModuloEstado.normativos.registroId = registroId;
+    window._mudancasModuloEstado.normativos.abertoId = registroId;
+    window._mudancasModuloEstado.normativos.pagina = 1;
+  }
+  go('historico-normativos');
+  if (typeof carregarMudancasModulo === 'function') {
+    carregarMudancasModulo('normativos').then(() => {
+      if (page === 'historico-normativos') render();
+    });
+  }
+}
+function painelHistoricoNormativos() {
+  if (typeof renderPainelMudancasModulo !== 'function') return '';
+  const docsAtuais = typeof dadosControle === 'function' ? dadosControle('documentos') : [];
+  const ativos = docsAtuais.map(d => ({
+    id: d.id,
+    codigo: d.sei && typeof formatarNumeroSei === 'function' ? formatarNumeroSei(d.sei) : (d.sei || d.tipo || ''),
+    nome: d.nome || 'Normativo'
+  }));
+  return renderPainelMudancasModulo('normativos', {
+    titulo: 'Histórico de mudanças — Normativos',
+    singular: 'normativo',
+    plural: 'normativos',
+    rotuloSelect: 'Normativo',
+    acoes: ['Cadastro', 'Edição', 'Renovação', 'Exclusão'],
+    registrosAtivos: ativos
+  });
+}
 go = function(target,options={}) {
   frameDocumentos?.contentWindow?.fecharMenusAcoes?.();
   document.documentElement.classList.remove('iframe-modal-aberto');
   document.body.classList.remove('iframe-modal-aberto');
   const aliases={acompanhamento:'normativos',cadastro:'novo-normativo',sobre:'dashboard'};
   target=aliases[target] || target;
-  page=[...MENU.map(([id])=>id),'cadastro-reuniao','novo-normativo'].includes(target)?target:'dashboard';
+  page=[...MENU.map(([id])=>id),'cadastro-reuniao','novo-normativo','historico-normativos'].includes(target)?target:'dashboard';
   openProject=null;
   abaProjetos='visualizacao';
   abaTarefas='visualizacao';

@@ -1211,7 +1211,7 @@ function renderAbaHistoricoInventario() {
                   </div>
                 </button>
                 ${aberto ? `
-                  <div class="inventario-hist-grupo-corpo">
+                  <div class="inventario-hist-grupo-corpo ${qtd >= 5 ? 'com-rolagem' : ''}">
                     <div class="inventario-hist-timeline">
                       ${grupo.eventos.map(h => `
                         <div class="inventario-hist-evento">

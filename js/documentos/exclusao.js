@@ -32,6 +32,19 @@ async function confirmarExclusao(){
     docs = anteriores;
     return;
   }
+  if(typeof registrarMudancaModulo === 'function'){
+    const seiFmt = doc.sei && typeof formatarNumeroSei === 'function' ? formatarNumeroSei(doc.sei) : (doc.sei || '');
+    registrarMudancaModulo('normativos', {
+      registroId: doc.id,
+      registroCodigo: seiFmt || doc.tipo,
+      registroNome: doc.nome,
+      acao: 'Exclusão',
+      informacaoAlterada: 'Documento excluído',
+      descricao: `Documento "${doc.nome}" (${doc.tipo || 'Normativo'}) removido do controle.${doc.gestorSetor ? ` Setor: ${doc.gestorSetor}.` : ''}`,
+      responsavel: doc.gestorNome || 'Usuário',
+      referencia: seiFmt
+    });
+  }
   render();
   fecharModalExcluir();
   toast(`<b>${escapeHtml(doc.nome)}</b> foi excluído.`, 'vencido');

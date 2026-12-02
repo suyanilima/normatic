@@ -188,6 +188,19 @@ async function cadastrar(){
   if(typeof registrarServidorNoSistema === 'function'){
     registrarServidorNoSistema({ nome: gestorNome, setor: gestorSetor, email: gestorEmail, whatsapp: gestorWhatsapp });
   }
+  if(typeof registrarMudancaModulo === 'function'){
+    const seiFmt = doc.sei && typeof formatarNumeroSei === 'function' ? formatarNumeroSei(doc.sei) : (doc.sei || '');
+    registrarMudancaModulo('normativos', {
+      registroId: doc.id,
+      registroCodigo: seiFmt || doc.tipo,
+      registroNome: doc.nome,
+      acao: 'Cadastro',
+      informacaoAlterada: 'Cadastro inicial',
+      descricao: textoCriacao,
+      responsavel: gestorNome,
+      referencia: seiFmt
+    });
+  }
 
   definirTemaDocumento('f');
   document.getElementById('f-nome').value='';
