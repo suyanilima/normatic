@@ -98,7 +98,8 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     assert.ok(d.body.classList.contains('painel-ativo'));
     assert.equal(d.getElementById('title').textContent,'Dashboard');
     assert.ok(d.querySelector('.dash-unificado'));
-    assert.equal(d.querySelectorAll('.dash-filtros-topo .dash-filtro-linha').length,2,'Filtros horizontais de Módulos e Status no topo');
+    assert.equal(d.querySelectorAll('.dash-filtros-topo .dash-mod-pill').length,8,'Barra única no topo com Visão Geral + 7 módulos');
+    assert.ok(d.querySelector('.dash-status-dropdown .dash-status-trigger'),'Menu suspenso de Status na barra do topo');
     assert.equal(d.querySelectorAll('.dash-exec-card').length,2,'Visão geral inicial exibe 2 gráficos lado a lado de todo o sistema');
     assert.ok(d.querySelector('.dash-donut-svg'),'Gráfico de rosca renderizado nos cards');
     assert.equal(d.querySelector('.dash-tabela'),null,'Tabela Registros e Atividades removida do Dashboard');

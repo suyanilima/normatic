@@ -1,17 +1,28 @@
-/* ===== DASHBOARD UNIFICADO POR MÓDULO (FILTROS NO TOPO + VISÃO GERAL + CARDS POR MÓDULO) ===== */
+/* ===== DASHBOARD UNIFICADO (BARRA LIMPA NO TOPO + VISÃO GERAL ALINHADA + CARDS POR MÓDULO) ===== */
 
 const DASHBOARD_MODULOS = [
-  { id: 'normativos', nome: 'Normativos', cor: '#1351B4', rota: 'normativos' },
-  { id: 'atas', nome: 'Atas', cor: '#16A34A', rota: 'minutas' },
-  { id: 'tarefas', nome: 'Tarefas', cor: '#059669', rota: 'tarefas' },
-  { id: 'projetos', nome: 'Projetos', cor: '#D97706', rota: 'projetos' },
-  { id: 'reunioes', nome: 'Reuniões', cor: '#0EA5E9', rota: 'reunioes' },
-  { id: 'auditorias', nome: 'Auditoria', cor: '#DC2626', rota: 'auditorias' },
-  { id: 'inventario', nome: 'Inventário de Software', cor: '#0891B2', rota: 'inventario' }
+  { id: 'normativos', nome: 'Normativos', nomeCurto: 'Normativos', cor: '#1351B4', rota: 'normativos' },
+  { id: 'atas', nome: 'Atas', nomeCurto: 'Atas', cor: '#16A34A', rota: 'minutas' },
+  { id: 'tarefas', nome: 'Tarefas', nomeCurto: 'Tarefas', cor: '#059669', rota: 'tarefas' },
+  { id: 'projetos', nome: 'Projetos', nomeCurto: 'Projetos', cor: '#D97706', rota: 'projetos' },
+  { id: 'reunioes', nome: 'Reuniões', nomeCurto: 'Reuniões', cor: '#0EA5E9', rota: 'reunioes' },
+  { id: 'auditorias', nome: 'Auditoria', nomeCurto: 'Auditoria', cor: '#DC2626', rota: 'auditorias' },
+  { id: 'inventario', nome: 'Inventário de Software', nomeCurto: 'Inventário', cor: '#0891B2', rota: 'inventario' }
 ];
 
 const dashboardFiltroModulos = new Set();
 const dashboardFiltroStatus = new Set();
+let dashboardStatusMenuAberto = false;
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (ev) => {
+    if (!dashboardStatusMenuAberto) return;
+    if (ev.target && ev.target.closest && ev.target.closest('.dash-status-dropdown')) return;
+    dashboardStatusMenuAberto = false;
+    const menu = document.querySelector('.dash-status-dropdown');
+    if (menu) menu.classList.remove('aberto');
+  });
+}
 
 function corStatusDashboard(status) {
   const s = String(status || '').toLocaleLowerCase('pt-BR');
@@ -157,6 +168,17 @@ function alternarFiltroModuloDashboard(moduloId) {
   render();
 }
 
+function selecionarVisaoGeralDashboard() {
+  dashboardFiltroModulos.clear();
+  render();
+}
+
+function alternarMenuStatusDashboard() {
+  dashboardStatusMenuAberto = !dashboardStatusMenuAberto;
+  const menu = document.querySelector('.dash-status-dropdown');
+  if (menu) menu.classList.toggle('aberto', dashboardStatusMenuAberto);
+}
+
 function alternarFiltroStatusDashboard(status) {
   if (dashboardFiltroStatus.has(status)) dashboardFiltroStatus.delete(status);
   else dashboardFiltroStatus.add(status);
@@ -166,10 +188,11 @@ function alternarFiltroStatusDashboard(status) {
 function limparFiltrosDashboard() {
   dashboardFiltroModulos.clear();
   dashboardFiltroStatus.clear();
+  dashboardStatusMenuAberto = false;
   render();
 }
 
-function renderAnelExecutivoDashboard(series, total, valorCentro, rotuloPrincipal) {
+function renderAnelExecutivoDashboard(series, total, valorCentro, rotuloPrincipal, grande = false) {
   const raio = 50;
   const circ = 2 * Math.PI * raio;
   let acumulado = 0;
@@ -184,7 +207,7 @@ function renderAnelExecutivoDashboard(series, total, valorCentro, rotuloPrincipa
     : '';
 
   return `
-    <div class="dash-exec-anel-box">
+    <div class="dash-exec-anel-box ${grande ? 'is-grande' : ''}">
       <svg viewBox="0 0 128 128" class="dash-donut-svg dash-exec-svg" role="img" aria-label="${escapeHtml(String(valorCentro))} ${escapeHtml(rotuloPrincipal)}">
         <circle cx="64" cy="64" r="${raio}" fill="none" stroke="#E5ECF5" stroke-width="15"></circle>
         ${fatias}
@@ -203,49 +226,33 @@ function montarCardModuloExecutivo(config) {
     ? config.valorCentro
     : `${total > 0 ? Math.round((config.principalQtd / total) * 100) : 0}%`;
 
-  const linhasHtml = config.series.map(s => {
-    const clicavel = Boolean(s.acaoModulo);
-    const tag = clicavel ? 'button' : 'div';
-    const attrs = clicavel
-      ? `type="button" class="dash-exec-linha is-clicavel" onclick="alternarFiltroModuloDashboard(${argumentoJsHtml(s.acaoModulo)})" title="Filtrar por ${escapeHtml(s.rotulo)}"`
-      : 'class="dash-exec-linha"';
-    return `
-      <${tag} ${attrs}>
-        <span class="dash-exec-linha-esq">
-          <i class="dash-exec-dot" style="background:${s.cor}"></i>
-          <span>${escapeHtml(s.rotulo)}</span>
-        </span>
-        <strong class="dash-exec-linha-val">${s.qtd}</strong>
-      </${tag}>
-    `;
-  }).join('');
+  const linhasHtml = config.series.map(s => `
+    <div class="dash-exec-linha">
+      <span class="dash-exec-linha-esq">
+        <i class="dash-exec-dot" style="background:${s.cor}"></i>
+        <span>${escapeHtml(s.rotulo)}</span>
+      </span>
+      <strong class="dash-exec-linha-val">${s.qtd}</strong>
+    </div>
+  `).join('');
 
   const barrasHtml = config.grupos.length
     ? `<div class="dash-exec-grupos-lista ${config.grupos.length > 4 ? 'com-rolagem' : ''}">
         ${config.grupos.map(g => {
           const pct = g.total > 0 ? Math.round((g.destaque / g.total) * 100) : 0;
           const largura = g.destaque > 0 ? Math.max(8, pct) : 0;
-          const clicavel = Boolean(g.acaoModulo);
-          const tag = clicavel ? 'button' : 'div';
-          const attrs = clicavel
-            ? `type="button" class="dash-exec-grupo-row is-clicavel" onclick="alternarFiltroModuloDashboard(${argumentoJsHtml(g.acaoModulo)})" title="Ver gráfico de ${escapeHtml(g.nome)}"`
-            : 'class="dash-exec-grupo-row"';
           return `
-            <${tag} ${attrs}>
+            <div class="dash-exec-grupo-row">
               <strong class="dash-exec-grupo-nome" title="${escapeHtml(g.nome)}">${escapeHtml(g.nome)}</strong>
               <div class="dash-exec-grupo-trilha">
                 <div class="dash-exec-grupo-fill" style="width:${largura}%;background:${g.cor || '#1351B4'}"></div>
               </div>
               <span class="dash-exec-grupo-texto">${escapeHtml(g.texto)}</span>
-            </${tag}>
+            </div>
           `;
         }).join('')}
       </div>`
     : `<div class="dash-exec-vazio-box">${escapeHtml(config.textoVazio)}</div>`;
-
-  const acaoTopoHtml = config.rota
-    ? `<button type="button" class="dash-exec-btn" onclick="go(${argumentoJsHtml(config.rota)})">${escapeHtml(config.textoBotao)}</button>`
-    : (config.badgeTopo ? `<span class="dash-exec-badge">${escapeHtml(config.badgeTopo)}</span>` : '');
 
   return `
     <section class="card dash-exec-card" data-dash-modulo="${escapeHtml(config.id)}">
@@ -254,7 +261,7 @@ function montarCardModuloExecutivo(config) {
           <h3>${escapeHtml(config.titulo)}</h3>
           <p>${escapeHtml(config.subtitulo)}</p>
         </div>
-        ${acaoTopoHtml}
+        <button type="button" class="dash-exec-btn" onclick="go(${argumentoJsHtml(config.rota)})">${escapeHtml(config.textoBotao)}</button>
       </header>
 
       <div class="dash-exec-corpo">
@@ -268,6 +275,117 @@ function montarCardModuloExecutivo(config) {
       </div>
     </section>
   `;
+}
+
+function renderVisaoGeralSistemaDashboard(exibidos) {
+  let emDia = 0;
+  let andamento = 0;
+  let pendentes = 0;
+  let criticos = 0;
+
+  exibidos.forEach(item => {
+    const cat = classificarSituacaoGeralDashboard(item.status);
+    if (cat === 'em_dia') emDia += 1;
+    else if (cat === 'andamento') andamento += 1;
+    else if (cat === 'critico') criticos += 1;
+    else pendentes += 1;
+  });
+
+  const total = exibidos.length;
+  const pctEmDia = total > 0 ? Math.round((emDia / total) * 100) : 0;
+  const seriesGeral = [
+    { rotulo: 'Em dia / Concluídos', qtd: emDia, cor: '#168821' },
+    { rotulo: 'Em andamento', qtd: andamento, cor: '#C57B00' },
+    { rotulo: 'Pendentes / Agendados', qtd: pendentes, cor: '#2563EB' },
+    { rotulo: 'Atenção / Críticos', qtd: criticos, cor: '#C51A1A' }
+  ];
+
+  const barraProporcaoHtml = total > 0
+    ? seriesGeral
+        .filter(s => s.qtd > 0)
+        .map(s => `<span class="dash-geral-seg" style="width:${(s.qtd / total * 100).toFixed(2)}%;background:${s.cor}" title="${escapeHtml(s.rotulo)}: ${s.qtd}"></span>`)
+        .join('')
+    : '<span class="dash-geral-seg-vazio"></span>';
+
+  const cardSituacao = `
+    <section class="card dash-exec-card dash-geral-card" data-dash-modulo="geral-status">
+      <header class="dash-exec-head">
+        <div>
+          <h3>Situação Geral do Sistema</h3>
+          <p>Panorama consolidado de todos os módulos</p>
+        </div>
+        <span class="dash-exec-badge">${total} ${total === 1 ? 'registro' : 'registros'}</span>
+      </header>
+
+      <div class="dash-exec-corpo dash-geral-corpo">
+        ${renderAnelExecutivoDashboard(seriesGeral, total, `${pctEmDia}%`, 'em dia', true)}
+        <div class="dash-exec-legenda">
+          ${seriesGeral.map(s => {
+            const pct = total > 0 ? Math.round((s.qtd / total) * 100) : 0;
+            return `
+              <div class="dash-exec-linha">
+                <span class="dash-exec-linha-esq">
+                  <i class="dash-exec-dot" style="background:${s.cor}"></i>
+                  <span>${escapeHtml(s.rotulo)}</span>
+                </span>
+                <span class="dash-exec-linha-direita">
+                  <strong class="dash-exec-linha-val">${s.qtd}</strong>
+                  <small class="dash-exec-linha-pct">${pct}%</small>
+                </span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="dash-exec-rodape">
+        <span class="dash-exec-kicker">Proporção geral das situações</span>
+        <div class="dash-geral-barra-total" aria-hidden="true">${barraProporcaoHtml}</div>
+      </div>
+    </section>
+  `;
+
+  const linhasModulos = DASHBOARD_MODULOS.map(m => {
+    const itensMod = exibidos.filter(i => i.modulo === m.id);
+    const totalMod = itensMod.length;
+    const okMod = itensMod.filter(i => classificarSituacaoGeralDashboard(i.status) === 'em_dia').length;
+    const pctMod = totalMod > 0 ? Math.round((okMod / totalMod) * 100) : 0;
+    const largura = okMod > 0 ? Math.max(8, pctMod) : 0;
+    const textoResumo = totalMod > 0 ? `${okMod} de ${totalMod} em dia` : 'Sem registros';
+
+    return `
+      <button type="button" class="dash-geral-mod-row" onclick="alternarFiltroModuloDashboard(${argumentoJsHtml(m.id)})" title="Abrir gráfico detalhado de ${escapeHtml(m.nome)}">
+        <span class="dash-geral-mod-nome">
+          <i class="dash-exec-dot" style="background:${m.cor}"></i>
+          <span>${escapeHtml(m.nome)}</span>
+        </span>
+        <div class="dash-exec-grupo-trilha">
+          <div class="dash-exec-grupo-fill" style="width:${largura}%;background:${m.cor}"></div>
+        </div>
+        <span class="dash-geral-mod-nums">
+          <strong>${escapeHtml(textoResumo)}</strong>
+        </span>
+      </button>
+    `;
+  }).join('');
+
+  const cardModulos = `
+    <section class="card dash-exec-card dash-geral-card" data-dash-modulo="geral-modulos">
+      <header class="dash-exec-head">
+        <div>
+          <h3>Andamento por Módulo</h3>
+          <p>Clique em um módulo para abrir o gráfico detalhado</p>
+        </div>
+        <span class="dash-exec-badge">${DASHBOARD_MODULOS.length} módulos</span>
+      </header>
+
+      <div class="dash-geral-mod-lista">
+        ${linhasModulos}
+      </div>
+    </section>
+  `;
+
+  return cardSituacao + cardModulos;
 }
 
 function agruparProgressoDashboard(itens, ehDestaque, rotuloItem, corBarra = '#1351B4') {
@@ -288,89 +406,6 @@ function agruparProgressoDashboard(itens, ehDestaque, rotuloItem, corBarra = '#1
       cor: corBarra,
       texto: `${g.destaque} de ${g.total} ${rotuloItem}`
     }));
-}
-
-function construirCardsVisaoGeralDashboard(exibidos) {
-  let emDia = 0;
-  let andamento = 0;
-  let pendentes = 0;
-  let criticos = 0;
-
-  exibidos.forEach(item => {
-    const cat = classificarSituacaoGeralDashboard(item.status);
-    if (cat === 'em_dia') emDia += 1;
-    else if (cat === 'andamento') andamento += 1;
-    else if (cat === 'critico') criticos += 1;
-    else pendentes += 1;
-  });
-
-  const gruposProgressoModulos = DASHBOARD_MODULOS.map(m => {
-    const itensMod = exibidos.filter(i => i.modulo === m.id);
-    const qtdOk = itensMod.filter(i => classificarSituacaoGeralDashboard(i.status) === 'em_dia').length;
-    return {
-      nome: m.nome,
-      destaque: qtdOk,
-      total: itensMod.length,
-      cor: m.cor,
-      acaoModulo: m.id,
-      texto: `${qtdOk} de ${itensMod.length} em dia`
-    };
-  }).filter(g => g.total > 0);
-
-  const cardSituacaoGeral = {
-    id: 'geral-status',
-    titulo: 'Situação Geral do Sistema',
-    subtitulo: 'Panorama consolidado de todos os módulos',
-    badgeTopo: `${exibidos.length} ${exibidos.length === 1 ? 'registro' : 'registros'}`,
-    rotuloCentro: 'em dia',
-    principalQtd: emDia,
-    series: [
-      { rotulo: 'Em dia / Concluídos', qtd: emDia, cor: '#168821' },
-      { rotulo: 'Em andamento', qtd: andamento, cor: '#C57B00' },
-      { rotulo: 'Pendentes / Agendados', qtd: pendentes, cor: '#2563EB' },
-      { rotulo: 'Atenção / Críticos', qtd: criticos, cor: '#C51A1A' }
-    ],
-    tituloRodape: 'Conclusão por módulo (clique para filtrar)',
-    grupos: gruposProgressoModulos,
-    textoVazio: 'Nenhum registro encontrado com os filtros selecionados.'
-  };
-
-  const contagemModulos = DASHBOARD_MODULOS.map(m => ({
-    ...m,
-    qtd: exibidos.filter(i => i.modulo === m.id).length
-  }));
-  const maxMod = Math.max(1, ...contagemModulos.map(m => m.qtd));
-
-  const cardDistribuicaoModulos = {
-    id: 'geral-modulos',
-    titulo: 'Distribuição por Módulo',
-    subtitulo: 'Volume de registros por área do sistema',
-    badgeTopo: `${DASHBOARD_MODULOS.length} módulos`,
-    valorCentro: exibidos.length,
-    rotuloCentro: exibidos.length === 1 ? 'registro' : 'registros',
-    principalQtd: exibidos.length,
-    series: contagemModulos.map(m => ({
-      rotulo: m.nome,
-      qtd: m.qtd,
-      cor: m.cor,
-      acaoModulo: m.id
-    })),
-    tituloRodape: 'Comparativo de volume por módulo',
-    grupos: contagemModulos
-      .filter(m => m.qtd > 0)
-      .sort((a, b) => b.qtd - a.qtd || a.nome.localeCompare(b.nome, 'pt-BR'))
-      .map(m => ({
-        nome: m.nome,
-        destaque: m.qtd,
-        total: maxMod,
-        cor: m.cor,
-        acaoModulo: m.id,
-        texto: `${m.qtd} ${m.qtd === 1 ? 'item' : 'itens'}`
-      })),
-    textoVazio: 'Nenhum módulo com registros neste filtro.'
-  };
-
-  return [cardSituacaoGeral, cardDistribuicaoModulos];
 }
 
 function construirConfigCardModulo(moduloId, itensFiltrados, brutos) {
@@ -588,60 +623,82 @@ function renderDashboardUnificado() {
 
   const exibidos = filtradosPorModulo.filter(i => !dashboardFiltroStatus.size || dashboardFiltroStatus.has(i.status));
   const temFiltro = dashboardFiltroModulos.size > 0 || dashboardFiltroStatus.size > 0;
+  const visaoGeralAtiva = dashboardFiltroModulos.size === 0;
 
-  const configsCards = dashboardFiltroModulos.size
-    ? DASHBOARD_MODULOS
+  const cardsHtml = visaoGeralAtiva
+    ? renderVisaoGeralSistemaDashboard(exibidos)
+    : DASHBOARD_MODULOS
         .filter(m => dashboardFiltroModulos.has(m.id))
-        .map(m => construirConfigCardModulo(m.id, exibidos, brutos))
-    : construirCardsVisaoGeralDashboard(exibidos);
+        .map(m => montarCardModuloExecutivo(construirConfigCardModulo(m.id, exibidos, brutos)))
+        .join('');
 
-  const gridClasse = configsCards.length === 1 ? 'dash-exec-grid is-single' : 'dash-exec-grid';
+  const gridClasse = !visaoGeralAtiva && dashboardFiltroModulos.size === 1
+    ? 'dash-exec-grid is-single'
+    : 'dash-exec-grid';
+
+  const statusBtnTexto = dashboardFiltroStatus.size
+    ? `Status (${dashboardFiltroStatus.size})`
+    : 'Status';
 
   return `
     <div class="dash-unificado dash-unificado-topo">
       <section class="card dash-filtros-topo" role="region" aria-label="Filtros do painel">
-        <div class="dash-filtro-linha">
-          <span class="dash-filtro-rotulo">Módulos</span>
-          <div class="dash-chips-lista">
+        <div class="dash-barra-unica">
+          <div class="dash-mod-pills" role="group" aria-label="Módulos">
+            <button type="button" class="dash-mod-pill ${visaoGeralAtiva ? 'ativo' : ''}" onclick="selecionarVisaoGeralDashboard()">
+              <span>Visão Geral</span>
+              <small>${todos.length}</small>
+            </button>
             ${DASHBOARD_MODULOS.map(m => {
-              const checked = dashboardFiltroModulos.has(m.id);
+              const ativo = dashboardFiltroModulos.has(m.id);
               const qtd = todos.filter(i => i.modulo === m.id).length;
               return `
-                <label class="dash-chip-check ${checked ? 'checked' : ''}">
-                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="alternarFiltroModuloDashboard(${argumentoJsHtml(m.id)})">
+                <button type="button" class="dash-mod-pill ${ativo ? 'ativo' : ''}" onclick="alternarFiltroModuloDashboard(${argumentoJsHtml(m.id)})" title="${escapeHtml(m.nome)}">
                   <span class="dash-check-cor" style="background:${m.cor}"></span>
-                  <span>${escapeHtml(m.nome)}</span>
-                  <small class="dash-check-qtd">${qtd}</small>
-                </label>
+                  <span>${escapeHtml(m.nomeCurto)}</span>
+                  <small>${qtd}</small>
+                </button>
               `;
             }).join('')}
           </div>
-          ${temFiltro ? '<button type="button" class="dash-limpar-btn" onclick="limparFiltrosDashboard()">Limpar</button>' : ''}
-        </div>
 
-        <div class="dash-filtro-linha dash-filtro-linha-status">
-          <span class="dash-filtro-rotulo">Status</span>
-          <div class="dash-chips-lista">
-            ${statusDisponiveis.length ? statusDisponiveis.map(st => {
-              const checked = dashboardFiltroStatus.has(st);
-              const qtd = filtradosPorModulo.filter(i => i.status === st).length;
-              const cor = corStatusDashboard(st);
-              return `
-                <label class="dash-chip-check is-status ${checked ? 'checked' : ''}">
-                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="alternarFiltroStatusDashboard(${argumentoJsHtml(st)})">
-                  <span class="dash-check-cor" style="background:${cor}"></span>
-                  <span>${escapeHtml(st)}</span>
-                  <small class="dash-check-qtd">${qtd}</small>
-                </label>
-              `;
-            }).join('') : '<span class="muted" style="font-size:12px;">Sem status disponíveis.</span>'}
+          <div class="dash-barra-acoes">
+            <div class="dash-status-dropdown ${dashboardStatusMenuAberto ? 'aberto' : ''}">
+              <button type="button" class="dash-status-trigger ${dashboardFiltroStatus.size ? 'ativo' : ''}" onclick="alternarMenuStatusDashboard()" aria-expanded="${dashboardStatusMenuAberto ? 'true' : 'false'}">
+                <span>${escapeHtml(statusBtnTexto)}</span>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>
+              </button>
+              <div class="dash-status-menu">
+                <div class="dash-status-menu-head">
+                  <strong>Filtrar por status</strong>
+                  ${dashboardFiltroStatus.size ? '<button type="button" class="dash-limpar-btn" onclick="dashboardFiltroStatus.clear();render();">Limpar</button>' : ''}
+                </div>
+                <div class="dash-status-menu-lista">
+                  ${statusDisponiveis.length ? statusDisponiveis.map(st => {
+                    const checked = dashboardFiltroStatus.has(st);
+                    const qtd = filtradosPorModulo.filter(i => i.status === st).length;
+                    const cor = corStatusDashboard(st);
+                    return `
+                      <label class="dash-check-item ${checked ? 'checked' : ''}">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="alternarFiltroStatusDashboard(${argumentoJsHtml(st)})">
+                        <span class="dash-check-cor" style="background:${cor}"></span>
+                        <span class="dash-check-texto">${escapeHtml(st)}</span>
+                        <small class="dash-check-qtd">${qtd}</small>
+                      </label>
+                    `;
+                  }).join('') : '<p class="muted" style="margin:0;font-size:12px;">Sem status disponíveis.</p>'}
+                </div>
+              </div>
+            </div>
+
+            ${temFiltro ? '<button type="button" class="dash-limpar-btn" onclick="limparFiltrosDashboard()">Limpar</button>' : ''}
           </div>
         </div>
       </section>
 
       <div class="dash-principal dash-principal-visual">
         <div class="${gridClasse}">
-          ${configsCards.map(montarCardModuloExecutivo).join('')}
+          ${cardsHtml}
         </div>
       </div>
     </div>
