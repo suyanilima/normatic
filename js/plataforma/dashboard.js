@@ -1,41 +1,26 @@
-/* ===== DASHBOARD UNIFICADO COM FILTROS, GRÁFICOS E TABELA ===== */
+/* ===== DASHBOARD UNIFICADO POR MÓDULO (ROSCAS + ACOMPANHAMENTO POR UNIDADE/RESPONSÁVEL) ===== */
 
 const DASHBOARD_MODULOS = [
   { id: 'normativos', nome: 'Normativos', cor: '#1351B4', rota: 'normativos' },
-  { id: 'auditorias', nome: 'Auditoria', cor: '#DC2626', rota: 'auditorias' },
-  { id: 'reunioes', nome: 'Reuniões', cor: '#0EA5E9', rota: 'reunioes' },
-  { id: 'atas', nome: 'Atas', cor: '#7C3AED', rota: 'minutas' },
-  { id: 'projetos', nome: 'Projetos', cor: '#D97706', rota: 'projetos' },
+  { id: 'atas', nome: 'Atas', cor: '#16A34A', rota: 'minutas' },
   { id: 'tarefas', nome: 'Tarefas', cor: '#059669', rota: 'tarefas' },
+  { id: 'projetos', nome: 'Projetos', cor: '#D97706', rota: 'projetos' },
+  { id: 'reunioes', nome: 'Reuniões', cor: '#0EA5E9', rota: 'reunioes' },
+  { id: 'auditorias', nome: 'Auditoria', cor: '#DC2626', rota: 'auditorias' },
   { id: 'inventario', nome: 'Inventário de Software', cor: '#0891B2', rota: 'inventario' }
 ];
 
 const dashboardFiltroModulos = new Set();
 const dashboardFiltroStatus = new Set();
-const DASHBOARD_POR_PAGINA = 6;
-let dashboardPaginaAtual = 1;
-
-function corModuloDashboard(moduloId) {
-  const m = DASHBOARD_MODULOS.find(x => x.id === moduloId);
-  return m ? m.cor : '#1351B4';
-}
 
 function corStatusDashboard(status) {
   const s = String(status || '').toLocaleLowerCase('pt-BR');
-  if (s.includes('não implement') || s.includes('vencid') || s.includes('cancelad') || s.includes('sem normativo') || s.includes('descontinu')) return '#DC2626';
-  if (s.includes('em implement') || s.includes('em andamento') || s.includes('a vencer') || s.includes('alerta') || s.includes('reagend') || s.includes('revis') || s.includes('pausad') || s.includes('suspens') || s.includes('homologa')) return '#D97706';
-  if (s.includes('implementad') || s.includes('vigente') || s.includes('concluíd') || s.includes('concluid') || s.includes('produ')) return '#16A34A';
-  if (s.includes('agendad') || s.includes('ativo') || s.includes('a fazer') || s.includes('desenvolv')) return '#1351B4';
+  if (s.includes('não implement') || s.includes('vencid') || s.includes('cancelad') || s.includes('descontinu')) return '#DC2626';
+  if (s.includes('sem normativo') || s.includes('pausad')) return '#64748B';
+  if (s.includes('em implement') || s.includes('em andamento') || s.includes('a vencer') || s.includes('alerta') || s.includes('remarc') || s.includes('reagend') || s.includes('revis') || s.includes('suspens') || s.includes('homologa')) return '#D97706';
+  if (s.includes('implementad') || s.includes('vigente') || s.includes('concluíd') || s.includes('concluid') || s.includes('realizad') || s.includes('produ')) return '#16A34A';
+  if (s.includes('agendad') || s.includes('ativo') || s.includes('a fazer') || s.includes('pendente') || s.includes('desenvolv')) return '#2563EB';
   return '#64748B';
-}
-
-function classeBadgeStatusDashboard(status) {
-  const cor = corStatusDashboard(status);
-  if (cor === '#DC2626') return 'status-vermelho';
-  if (cor === '#D97706') return 'status-ambar';
-  if (cor === '#16A34A') return 'status-verde';
-  if (cor === '#1351B4') return 'status-azul';
-  return 'status-neutro';
 }
 
 function calcularStatusNormativoDashboard(doc) {
@@ -52,134 +37,100 @@ function calcularStatusNormativoDashboard(doc) {
   return 'Vigente';
 }
 
-function formatarDataCurtaDashboard(iso) {
-  const s = String(iso || '').slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return '—';
-  const [a, m, d] = s.split('-');
-  return `${d}/${m}/${a}`;
-}
-
-function coletarRegistrosDashboard() {
-  const itens = [];
-
-  // 1. Normativos
+function coletarDadosBrutosDashboard() {
   let listaDocs = [];
   try {
     if (window.NormaticCloud?.enabled) listaDocs = window.NormaticCloud.readCollection('documentos') || [];
     else listaDocs = JSON.parse(localStorage.getItem('igov:documentos') || '[]');
   } catch (_) { listaDocs = []; }
-  if (Array.isArray(listaDocs)) {
-    listaDocs.forEach(doc => {
-      itens.push({
-        id: doc.id,
-        modulo: 'normativos',
-        moduloNome: 'Normativos',
-        rota: 'normativos',
-        descricao: doc.nome || doc.titulo || 'Documento sem nome',
-        subtitulo: [doc.tipo, doc.unidade || doc.gestorSetor].filter(Boolean).join(' · '),
-        status: calcularStatusNormativoDashboard(doc),
-        data: doc.data || ''
-      });
-    });
-  }
+  if (!Array.isArray(listaDocs)) listaDocs = [];
 
-  // 2. Acompanhamento de Auditoria
   if (typeof auditoriasCarregadas !== 'undefined' && !auditoriasCarregadas && typeof carregarAuditoriasLocal === 'function') {
     auditoriasLista = carregarAuditoriasLocal();
     auditoriasCarregadas = true;
   }
   const listaAud = typeof auditoriasLista !== 'undefined' && Array.isArray(auditoriasLista) ? auditoriasLista : [];
-  listaAud.forEach(aud => {
-    itens.push({
-      id: aud.id,
-      modulo: 'auditorias',
-      moduloNome: 'Auditoria',
-      rota: 'auditorias',
-      descricao: `Rec. ${aud.numeroRecomendacao || '—'} — ${aud.descricaoRecomendacao || aud.assunto || 'Recomendação'}`,
-      subtitulo: `${aud.processoSei || ''} · ${aud.unidadeResponsavel || ''}`.replace(/^\s*·\s*|\s*·\s*$/g, ''),
-      status: aud.status || 'Não implementada',
-      data: aud.inicioAcompanhamento || ''
-    });
-  });
-
-  // 3. Reuniões
   const listaReu = typeof reunioes !== 'undefined' && Array.isArray(reunioes) ? reunioes : [];
-  listaReu.forEach(r => {
-    const sit = typeof obterSituacaoReuniao === 'function' ? obterSituacaoReuniao(r) : (r.situacao || 'Agendada');
-    itens.push({
-      id: r.id,
-      modulo: 'reunioes',
-      moduloNome: 'Reuniões',
-      rota: 'reunioes',
-      descricao: r.pauta || r.resumo || 'Reunião agendada',
-      subtitulo: [r.frequencia, r.horario].filter(Boolean).join(' · '),
-      status: sit,
-      data: r.data || ''
-    });
-  });
-
-  // 4. Atas
   const listaAtas = typeof minutasHistorico !== 'undefined' && Array.isArray(minutasHistorico) ? minutasHistorico : [];
-  listaAtas.forEach(m => {
-    itens.push({
-      id: m.id,
-      modulo: 'atas',
-      moduloNome: 'Atas',
-      rota: 'minutas',
-      descricao: m.reuniao?.pauta || m.titulo || 'Ata registrada',
-      subtitulo: m.reuniao?.frequencia || '',
-      status: m.concluida || m.status === 'Concluída' ? 'Concluída' : 'Em revisão',
-      data: m.reuniao?.data || (m.geradaEm ? String(m.geradaEm).slice(0, 10) : '')
-    });
-  });
-
-  // 5. Projetos
   const listaProj = typeof DATA !== 'undefined' && Array.isArray(DATA.projetos) ? DATA.projetos : [];
-  listaProj.forEach(p => {
-    itens.push({
-      id: p.id,
-      modulo: 'projetos',
-      moduloNome: 'Projetos',
-      rota: 'projetos',
-      descricao: p.nome || 'Projeto sem nome',
-      subtitulo: [p.responsavel, p.prioridade ? `Prioridade ${p.prioridade}` : ''].filter(Boolean).join(' · '),
-      status: p.status || 'Ativo',
-      data: p.prazo || ''
-    });
-  });
-
-  // 6. Tarefas
   const listaTar = typeof DATA !== 'undefined' && Array.isArray(DATA.tarefas) ? DATA.tarefas : [];
-  listaTar.forEach(t => {
-    const st = typeof taskStatus === 'function' ? taskStatus(t) : (t.status || 'A fazer');
-    itens.push({
-      id: t.id,
-      modulo: 'tarefas',
-      moduloNome: 'Tarefas',
-      rota: 'tarefas',
-      descricao: t.titulo || 'Tarefa sem título',
-      subtitulo: [t.responsavel, t.prioridade ? `Prioridade ${t.prioridade}` : ''].filter(Boolean).join(' · '),
-      status: st,
-      data: t.prazo || ''
-    });
-  });
 
-  // 7. Inventário de Software
   if (typeof inventarioCarregado !== 'undefined' && !inventarioCarregado && typeof carregarInventarioLocal === 'function') {
     carregarInventarioLocal();
     inventarioCarregado = true;
   }
   const listaInv = typeof inventarioSoftwareLista !== 'undefined' && Array.isArray(inventarioSoftwareLista) ? inventarioSoftwareLista : [];
+
+  return { listaDocs, listaAud, listaReu, listaAtas, listaProj, listaTar, listaInv };
+}
+
+function coletarRegistrosDashboard() {
+  const { listaDocs, listaAud, listaReu, listaAtas, listaProj, listaTar, listaInv } = coletarDadosBrutosDashboard();
+  const itens = [];
+
+  listaDocs.forEach(doc => {
+    itens.push({
+      id: doc.id,
+      modulo: 'normativos',
+      status: calcularStatusNormativoDashboard(doc),
+      grupo: doc.unidade || doc.gestorSetor || 'Sem unidade'
+    });
+  });
+
+  listaAtas.forEach(m => {
+    itens.push({
+      id: m.id,
+      modulo: 'atas',
+      status: m.concluida || m.status === 'Concluída' ? 'Concluída' : 'Em andamento',
+      grupo: m.reuniao?.frequencia || 'Geral'
+    });
+  });
+
+  listaTar.forEach(t => {
+    const st = typeof taskStatus === 'function' ? taskStatus(t) : (t.status || 'A fazer');
+    const rotulo = st === 'A fazer' ? 'Pendente' : st;
+    itens.push({
+      id: t.id,
+      modulo: 'tarefas',
+      status: rotulo,
+      grupo: t.responsavel || 'Sem responsável'
+    });
+  });
+
+  listaProj.forEach(p => {
+    itens.push({
+      id: p.id,
+      modulo: 'projetos',
+      status: p.status || 'Ativo',
+      grupo: p.responsavel || 'Sem responsável'
+    });
+  });
+
+  listaReu.forEach(r => {
+    const sit = typeof obterSituacaoReuniao === 'function' ? obterSituacaoReuniao(r) : (r.situacao || 'Agendada');
+    itens.push({
+      id: r.id,
+      modulo: 'reunioes',
+      status: sit,
+      grupo: r.frequencia || r.setor || 'Geral'
+    });
+  });
+
+  listaAud.forEach(aud => {
+    itens.push({
+      id: aud.id,
+      modulo: 'auditorias',
+      status: aud.status || 'Não implementada',
+      grupo: aud.unidadeResponsavel || 'Sem unidade'
+    });
+  });
+
   listaInv.forEach(sw => {
     itens.push({
       id: sw.id,
       modulo: 'inventario',
-      moduloNome: 'Inventário de Software',
-      rota: 'inventario',
-      descricao: sw.sigla ? `${sw.nome} (${sw.sigla})` : (sw.nome || 'Software'),
-      subtitulo: [sw.codigo, sw.categoria, sw.unidadeResponsavel].filter(Boolean).join(' · '),
       status: sw.situacao || 'Em desenvolvimento',
-      data: sw.dataImplantacao || ''
+      grupo: sw.unidadeResponsavel || 'Sem unidade'
     });
   });
 
@@ -189,207 +140,324 @@ function coletarRegistrosDashboard() {
 function alternarFiltroModuloDashboard(moduloId) {
   if (dashboardFiltroModulos.has(moduloId)) dashboardFiltroModulos.delete(moduloId);
   else dashboardFiltroModulos.add(moduloId);
-  dashboardPaginaAtual = 1;
   render();
 }
 
 function alternarFiltroStatusDashboard(status) {
   if (dashboardFiltroStatus.has(status)) dashboardFiltroStatus.delete(status);
   else dashboardFiltroStatus.add(status);
-  dashboardPaginaAtual = 1;
   render();
 }
 
 function limparFiltrosDashboard() {
   dashboardFiltroModulos.clear();
   dashboardFiltroStatus.clear();
-  dashboardPaginaAtual = 1;
   render();
 }
 
-function irPaginaDashboard(pagina) {
-  const n = Number(pagina);
-  if (!Number.isFinite(n) || n < 1) return;
-  dashboardPaginaAtual = n;
-  render();
-}
-
-function renderDonutDashboard(statusContagem, total) {
-  if (!total) {
-    return '<div class="dash-vazio">Nenhum registro para exibir com os filtros atuais.</div>';
-  }
-  const raio = 66;
-  const circunferencia = 2 * Math.PI * raio;
+function renderAnelExecutivoDashboard(series, total, pctPrincipal, rotuloPrincipal) {
+  const raio = 50;
+  const circ = 2 * Math.PI * raio;
   let acumulado = 0;
-  const fatias = statusContagem.map(([status, qtd]) => {
-    const fracao = qtd / total;
-    const comprimento = fracao * circunferencia;
-    const offset = -acumulado;
-    acumulado += comprimento;
-    const cor = corStatusDashboard(status);
-    return `<circle cx="88" cy="88" r="${raio}" fill="none" stroke="${cor}" stroke-width="22" stroke-dasharray="${comprimento.toFixed(2)} ${circunferencia.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" transform="rotate(-90 88 88)"><title>${escapeHtml(status)}: ${qtd} (${(fracao * 100).toFixed(1)}%)</title></circle>`;
-  }).join('');
 
-  const legenda = statusContagem.map(([status, qtd]) => {
-    const pct = ((qtd / total) * 100).toFixed(1).replace('.', ',');
-    const cor = corStatusDashboard(status);
-    const ativo = dashboardFiltroStatus.has(status);
-    return `
-      <button type="button" class="dash-donut-item ${ativo ? 'ativo' : ''}" onclick="alternarFiltroStatusDashboard(${argumentoJsHtml(status)})">
-        <span class="dash-donut-dot" style="background:${cor}"></span>
-        <span class="dash-donut-nome">${escapeHtml(status)}</span>
-        <strong class="dash-donut-val">${qtd}</strong>
-        <small class="dash-donut-pct">${pct}%</small>
-      </button>
-    `;
-  }).join('');
+  const fatias = total > 0
+    ? series.filter(s => s.qtd > 0).map(s => {
+        const comp = (s.qtd / total) * circ;
+        const offset = -acumulado;
+        acumulado += comp;
+        return `<circle cx="64" cy="64" r="${raio}" fill="none" stroke="${s.cor}" stroke-width="15" stroke-dasharray="${comp.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" transform="rotate(-90 64 64)"><title>${escapeHtml(s.rotulo)}: ${s.qtd}</title></circle>`;
+      }).join('')
+    : '';
 
   return `
-    <div class="dash-donut-wrap">
-      <div class="dash-donut-svg-box">
-        <svg viewBox="0 0 176 176" class="dash-donut-svg" role="img" aria-label="Distribuição por status">
-          <circle cx="88" cy="88" r="${raio}" fill="none" stroke="#EDF2F7" stroke-width="22"></circle>
-          ${fatias}
-        </svg>
-        <div class="dash-donut-centro">
-          <strong>${total}</strong>
-          <span>${total === 1 ? 'registro' : 'registros'}</span>
-        </div>
+    <div class="dash-exec-anel-box">
+      <svg viewBox="0 0 128 128" class="dash-donut-svg dash-exec-svg" role="img" aria-label="${pctPrincipal}% ${escapeHtml(rotuloPrincipal)}">
+        <circle cx="64" cy="64" r="${raio}" fill="none" stroke="#E5ECF5" stroke-width="15"></circle>
+        ${fatias}
+      </svg>
+      <div class="dash-exec-anel-centro">
+        <strong>${pctPrincipal}%</strong>
+        <span>${escapeHtml(rotuloPrincipal)}</span>
       </div>
-      <div class="dash-donut-legenda">${legenda}</div>
     </div>
   `;
 }
 
-function renderBarrasModulosDashboard(itensFiltradosPorStatus) {
-  const totalGeral = itensFiltradosPorStatus.length || 1;
-  const contagens = DASHBOARD_MODULOS.map(m => {
-    const qtd = itensFiltradosPorStatus.filter(i => i.modulo === m.id).length;
-    return { ...m, qtd };
-  });
-  const maxQtd = Math.max(1, ...contagens.map(c => c.qtd));
+function montarCardModuloExecutivo(config) {
+  const total = config.series.reduce((acc, s) => acc + s.qtd, 0);
+  const pctPrincipal = total > 0 ? Math.round((config.principalQtd / total) * 100) : 0;
 
-  return `
-    <div class="dash-barras-lista">
-      ${contagens.map(m => {
-        const largura = m.qtd ? Math.max(4, Math.round((m.qtd / maxQtd) * 100)) : 0;
-        const pct = itensFiltradosPorStatus.length ? ((m.qtd / totalGeral) * 100).toFixed(1).replace('.', ',') : '0,0';
-        const ativo = dashboardFiltroModulos.has(m.id);
-        const esmaecido = dashboardFiltroModulos.size > 0 && !ativo;
-        return `
-          <button type="button" class="dash-barra-row ${ativo ? 'ativo' : ''} ${esmaecido ? 'esmaecido' : ''}" onclick="alternarFiltroModuloDashboard(${argumentoJsHtml(m.id)})">
-            <div class="dash-barra-head">
-              <span class="dash-barra-nome"><span class="dash-barra-dot" style="background:${m.cor}"></span>${escapeHtml(m.nome)}</span>
-              <span class="dash-barra-num"><strong>${m.qtd}</strong> <small>(${pct}%)</small></span>
-            </div>
-            <div class="dash-barra-trilha">
-              <div class="dash-barra-fill" style="width:${largura}%;background:${m.cor}"></div>
-            </div>
-          </button>
-        `;
-      }).join('')}
+  const linhasHtml = config.series.map(s => `
+    <div class="dash-exec-linha">
+      <span class="dash-exec-linha-esq">
+        <i class="dash-exec-dot" style="background:${s.cor}"></i>
+        <span>${escapeHtml(s.rotulo)}</span>
+      </span>
+      <strong class="dash-exec-linha-val">${s.qtd}</strong>
     </div>
-  `;
-}
+  `).join('');
 
-function renderKpisDashboard(exibidos) {
-  const total = exibidos.length;
-  let conformes = 0;
-  let atencao = 0;
-  let criticos = 0;
-
-  exibidos.forEach(item => {
-    const cor = corStatusDashboard(item.status);
-    if (cor === '#16A34A') conformes++;
-    else if (cor === '#D97706') atencao++;
-    else if (cor === '#DC2626') criticos++;
-  });
-
-  const pct = (n) => total ? `${Math.round((n / total) * 100)}% do total` : '0% do total';
-  const cards = [
-    { titulo: 'Total monitorado', valor: total, detalhe: `${DASHBOARD_MODULOS.length} módulos integrados`, classe: 'kpi-azul' },
-    { titulo: 'Concluídos / Vigentes', valor: conformes, detalhe: pct(conformes), classe: 'kpi-verde' },
-    { titulo: 'Em andamento / Atenção', valor: atencao, detalhe: pct(atencao), classe: 'kpi-ambar' },
-    { titulo: 'Críticos / Pendências', valor: criticos, detalhe: pct(criticos), classe: 'kpi-vermelho' }
-  ];
-
-  return `
-    <div class="dash-kpis-grid" aria-label="Resumo geral de indicadores">
-      ${cards.map(c => `
-        <article class="card dash-kpi-card ${c.classe}">
-          <span class="dash-kpi-label">${escapeHtml(c.titulo)}</span>
-          <strong class="dash-kpi-valor">${c.valor}</strong>
-          <small class="dash-kpi-detalhe">${escapeHtml(c.detalhe)}</small>
-        </article>
-      `).join('')}
-    </div>
-  `;
-}
-
-function renderCardsModulosDashboard(exibidos) {
-  const modulosVisiveis = dashboardFiltroModulos.size
-    ? DASHBOARD_MODULOS.filter(m => dashboardFiltroModulos.has(m.id))
-    : DASHBOARD_MODULOS;
-
-  return `
-    <section class="card dash-modulos-secao">
-      <div class="dash-card-head">
-        <div>
-          <h3>Panorama por Módulo</h3>
-          <span class="muted">Proporção visual por situação — clique em um módulo para abrir</span>
-        </div>
-      </div>
-      <div class="dash-modulos-grid">
-        ${modulosVisiveis.map(m => {
-          const itensMod = exibidos.filter(i => i.modulo === m.id);
-          const totalMod = itensMod.length;
-          const mapaSt = new Map();
-          itensMod.forEach(i => mapaSt.set(i.status, (mapaSt.get(i.status) || 0) + 1));
-          const statusLista = [...mapaSt.entries()].sort((a, b) => b[1] - a[1]);
-
-          const segmentos = totalMod
-            ? statusLista.map(([st, qtd]) => {
-                const largura = Math.max(4, (qtd / totalMod) * 100);
-                const cor = corStatusDashboard(st);
-                return `<span class="dash-mod-seg" style="width:${largura.toFixed(1)}%;background:${cor}" title="${escapeHtml(st)}: ${qtd}"></span>`;
-              }).join('')
-            : '<span class="dash-mod-seg-vazio"></span>';
-
+  const barrasHtml = config.grupos.length
+    ? `<div class="dash-exec-grupos-lista ${config.grupos.length > 4 ? 'com-rolagem' : ''}">
+        ${config.grupos.map(g => {
+          const pct = g.total > 0 ? Math.round((g.destaque / g.total) * 100) : 0;
+          const largura = g.destaque > 0 ? Math.max(8, pct) : 0;
           return `
-            <article class="dash-modulo-card" style="--mod-cor:${m.cor}">
-              <div class="dash-modulo-card-top">
-                <div class="dash-modulo-card-id">
-                  <span class="dash-modulo-dot" style="background:${m.cor}"></span>
-                  <strong>${escapeHtml(m.nome)}</strong>
-                </div>
-                <button type="button" class="dash-modulo-abrir-btn" onclick="go(${argumentoJsHtml(m.rota)})">Abrir →</button>
+            <div class="dash-exec-grupo-row">
+              <strong class="dash-exec-grupo-nome" title="${escapeHtml(g.nome)}">${escapeHtml(g.nome)}</strong>
+              <div class="dash-exec-grupo-trilha">
+                <div class="dash-exec-grupo-fill" style="width:${largura}%;background:${g.cor || '#1351B4'}"></div>
               </div>
-              <div class="dash-modulo-card-num">
-                <strong>${totalMod}</strong>
-                <span>${totalMod === 1 ? 'registro' : 'registros'}</span>
-              </div>
-              <div class="dash-mod-barra" role="img" aria-label="Distribuição de status em ${escapeHtml(m.nome)}">
-                ${segmentos}
-              </div>
-              <div class="dash-mod-legenda">
-                ${statusLista.length
-                  ? statusLista.slice(0, 4).map(([st, qtd]) => `
-                      <span class="dash-mod-chip">
-                        <i style="background:${corStatusDashboard(st)}"></i>
-                        ${escapeHtml(st)}: <b>${qtd}</b>
-                      </span>
-                    `).join('')
-                  : '<span class="dash-mod-sem-dados">Nenhum registro neste filtro</span>'}
-              </div>
-            </article>
+              <span class="dash-exec-grupo-texto">${escapeHtml(g.texto)}</span>
+            </div>
           `;
         }).join('')}
+      </div>`
+    : `<div class="dash-exec-vazio-box">${escapeHtml(config.textoVazio)}</div>`;
+
+  return `
+    <section class="card dash-exec-card" data-dash-modulo="${escapeHtml(config.id)}">
+      <header class="dash-exec-head">
+        <div>
+          <h3>${escapeHtml(config.titulo)}</h3>
+          <p>${escapeHtml(config.subtitulo)}</p>
+        </div>
+        <button type="button" class="dash-exec-btn" onclick="go(${argumentoJsHtml(config.rota)})">${escapeHtml(config.textoBotao)}</button>
+      </header>
+
+      <div class="dash-exec-corpo">
+        ${renderAnelExecutivoDashboard(config.series, total, pctPrincipal, config.rotuloCentro)}
+        <div class="dash-exec-legenda">${linhasHtml}</div>
+      </div>
+
+      <div class="dash-exec-rodape">
+        <span class="dash-exec-kicker">${escapeHtml(config.tituloRodape)}</span>
+        ${barrasHtml}
       </div>
     </section>
   `;
 }
 
+function agruparProgressoDashboard(itens, ehDestaque, rotuloItem, corBarra = '#1351B4') {
+  const mapa = new Map();
+  itens.forEach(item => {
+    const nome = item.grupo || 'Não informado';
+    const atual = mapa.get(nome) || { nome, destaque: 0, total: 0 };
+    atual.total += 1;
+    if (ehDestaque(item)) atual.destaque += 1;
+    mapa.set(nome, atual);
+  });
+  return [...mapa.values()]
+    .sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome, 'pt-BR'))
+    .map(g => ({
+      nome: g.nome,
+      destaque: g.destaque,
+      total: g.total,
+      cor: corBarra,
+      texto: `${g.destaque} de ${g.total} ${rotuloItem}`
+    }));
+}
+
+function construirConfigCardModulo(moduloId, itensFiltrados, brutos) {
+  const itens = itensFiltrados.filter(i => i.modulo === moduloId);
+  const contar = (pred) => itens.filter(pred).length;
+
+  if (moduloId === 'normativos') {
+    const vigentes = contar(i => i.status === 'Vigente');
+    const aVencer = contar(i => i.status === 'A vencer');
+    const vencidos = contar(i => i.status === 'Vencido');
+    const semNorm = contar(i => i.status === 'Sem normativo');
+
+    const atencaoMapa = new Map();
+    itens.filter(i => i.status !== 'Vigente').forEach(i => {
+      atencaoMapa.set(i.grupo, (atencaoMapa.get(i.grupo) || 0) + 1);
+    });
+    const maxAtencao = Math.max(1, ...atencaoMapa.values());
+    const grupos = [...atencaoMapa.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR'))
+      .map(([nome, qtd]) => ({
+        nome,
+        destaque: qtd,
+        total: maxAtencao,
+        cor: '#D97706',
+        texto: `${qtd} ${qtd === 1 ? 'documento' : 'documentos'}`
+      }));
+
+    return {
+      id: 'normativos',
+      titulo: 'Situação dos documentos',
+      subtitulo: 'Distribuição por prazo de validade',
+      rota: 'normativos',
+      textoBotao: 'Ver documentos',
+      rotuloCentro: 'vigentes',
+      principalQtd: vigentes,
+      series: [
+        { rotulo: 'Vigentes', qtd: vigentes, cor: '#168821' },
+        { rotulo: 'A vencer', qtd: aVencer, cor: '#C57B00' },
+        { rotulo: 'Vencidos', qtd: vencidos, cor: '#C51A1A' },
+        { rotulo: 'Documentos sem normativos', qtd: semNorm, cor: '#64748B' }
+      ],
+      tituloRodape: 'Documentos que exigem atenção por unidade',
+      grupos,
+      textoVazio: 'Nenhuma unidade exige atenção.'
+    };
+  }
+
+  if (moduloId === 'atas') {
+    const concluidas = contar(i => i.status === 'Concluída');
+    const emAndamento = contar(i => i.status === 'Em andamento');
+    const idsComAta = new Set(brutos.listaAtas.map(a => a.reuniao?.id).filter(Boolean));
+    const pendentes = dashboardFiltroStatus.size
+      ? 0
+      : brutos.listaReu.filter(r => !r.cancelada && !idsComAta.has(r.id)).length;
+
+    const grupos = agruparProgressoDashboard(itens, i => i.status === 'Concluída', 'atas', '#1351B4');
+    return {
+      id: 'atas',
+      titulo: 'Acompanhamento das Atas',
+      subtitulo: 'Situação geral e conclusão por unidade',
+      rota: 'minutas',
+      textoBotao: 'Ver atas',
+      rotuloCentro: 'concluídas',
+      principalQtd: concluidas,
+      series: [
+        { rotulo: 'Concluídas', qtd: concluidas, cor: '#168821' },
+        { rotulo: 'Em andamento', qtd: emAndamento, cor: '#C57B00' },
+        { rotulo: 'Pendentes', qtd: pendentes, cor: '#2563EB' }
+      ],
+      tituloRodape: 'Acompanhamento por unidade',
+      grupos,
+      textoVazio: 'Nenhuma ata registrada ainda.'
+    };
+  }
+
+  if (moduloId === 'tarefas') {
+    const concluidas = contar(i => i.status === 'Concluída');
+    const andamento = contar(i => i.status === 'Em andamento');
+    const pendentes = contar(i => i.status === 'Pendente');
+    const grupos = agruparProgressoDashboard(itens, i => i.status === 'Concluída', 'concluídas', '#059669');
+    return {
+      id: 'tarefas',
+      titulo: 'Situação das Tarefas',
+      subtitulo: 'Andamento das entregas por etapa',
+      rota: 'tarefas',
+      textoBotao: 'Ver tarefas',
+      rotuloCentro: 'concluídas',
+      principalQtd: concluidas,
+      series: [
+        { rotulo: 'Concluídas', qtd: concluidas, cor: '#168821' },
+        { rotulo: 'Em andamento', qtd: andamento, cor: '#C57B00' },
+        { rotulo: 'Pendentes', qtd: pendentes, cor: '#2563EB' }
+      ],
+      tituloRodape: 'Acompanhamento por responsável',
+      grupos,
+      textoVazio: 'Nenhuma tarefa cadastrada ainda.'
+    };
+  }
+
+  if (moduloId === 'projetos') {
+    const concluidos = contar(i => i.status === 'Concluído');
+    const andamento = contar(i => i.status === 'Em andamento');
+    const ativos = contar(i => i.status === 'Ativo');
+    const pausados = contar(i => i.status === 'Pausado');
+    const grupos = agruparProgressoDashboard(itens, i => i.status === 'Concluído', 'concluídos', '#D97706');
+    return {
+      id: 'projetos',
+      titulo: 'Situação dos Projetos',
+      subtitulo: 'Distribuição por estágio de execução',
+      rota: 'projetos',
+      textoBotao: 'Ver projetos',
+      rotuloCentro: 'concluídos',
+      principalQtd: concluidos,
+      series: [
+        { rotulo: 'Concluídos', qtd: concluidos, cor: '#168821' },
+        { rotulo: 'Em andamento', qtd: andamento, cor: '#C57B00' },
+        { rotulo: 'Ativos', qtd: ativos, cor: '#2563EB' },
+        { rotulo: 'Pausados', qtd: pausados, cor: '#64748B' }
+      ],
+      tituloRodape: 'Acompanhamento por responsável',
+      grupos,
+      textoVazio: 'Nenhum projeto cadastrado ainda.'
+    };
+  }
+
+  if (moduloId === 'reunioes') {
+    const realizadas = contar(i => i.status === 'Realizada');
+    const agendadas = contar(i => i.status === 'Agendada');
+    const remarcadas = contar(i => i.status === 'Remarcada' || i.status === 'Reagendada');
+    const canceladas = contar(i => i.status === 'Cancelada');
+    const grupos = agruparProgressoDashboard(itens, i => i.status === 'Realizada', 'realizadas', '#0EA5E9');
+    return {
+      id: 'reunioes',
+      titulo: 'Acompanhamento das Reuniões',
+      subtitulo: 'Situação das pautas e agendas registradas',
+      rota: 'reunioes',
+      textoBotao: 'Ver reuniões',
+      rotuloCentro: 'realizadas',
+      principalQtd: realizadas,
+      series: [
+        { rotulo: 'Realizadas', qtd: realizadas, cor: '#168821' },
+        { rotulo: 'Agendadas', qtd: agendadas, cor: '#2563EB' },
+        { rotulo: 'Remarcadas', qtd: remarcadas, cor: '#C57B00' },
+        { rotulo: 'Canceladas', qtd: canceladas, cor: '#C51A1A' }
+      ],
+      tituloRodape: 'Reuniões por unidade / colegiado',
+      grupos,
+      textoVazio: 'Nenhuma reunião registrada ainda.'
+    };
+  }
+
+  if (moduloId === 'auditorias') {
+    const implementadas = contar(i => i.status === 'Implementada');
+    const emImpl = contar(i => i.status === 'Em implementação');
+    const naoImpl = contar(i => i.status === 'Não implementada');
+    const grupos = agruparProgressoDashboard(itens, i => i.status === 'Implementada', 'implementadas', '#1351B4');
+    return {
+      id: 'auditorias',
+      titulo: 'Acompanhamento de Auditoria',
+      subtitulo: 'Cumprimento das recomendações por unidade',
+      rota: 'auditorias',
+      textoBotao: 'Ver auditorias',
+      rotuloCentro: 'implementadas',
+      principalQtd: implementadas,
+      series: [
+        { rotulo: 'Implementadas', qtd: implementadas, cor: '#168821' },
+        { rotulo: 'Em implementação', qtd: emImpl, cor: '#C57B00' },
+        { rotulo: 'Não implementadas', qtd: naoImpl, cor: '#C51A1A' }
+      ],
+      tituloRodape: 'Acompanhamento por unidade responsável',
+      grupos,
+      textoVazio: 'Nenhuma recomendação cadastrada.'
+    };
+  }
+
+  const producao = contar(i => i.status === 'Produção');
+  const homologacao = contar(i => i.status === 'Homologação');
+  const desenvolvimento = contar(i => i.status === 'Em desenvolvimento');
+  const suspensos = contar(i => i.status === 'Suspenso' || i.status === 'Descontinuado');
+  const grupos = agruparProgressoDashboard(itens, i => i.status === 'Produção', 'em produção', '#0891B2');
+  return {
+    id: 'inventario',
+    titulo: 'Inventário de Software',
+    subtitulo: 'Situação das soluções e sistemas cadastrados',
+    rota: 'inventario',
+    textoBotao: 'Ver inventário',
+    rotuloCentro: 'em produção',
+    principalQtd: producao,
+    series: [
+      { rotulo: 'Produção', qtd: producao, cor: '#168821' },
+      { rotulo: 'Homologação', qtd: homologacao, cor: '#C57B00' },
+      { rotulo: 'Em desenvolvimento', qtd: desenvolvimento, cor: '#2563EB' },
+      { rotulo: 'Suspenso / Descontinuado', qtd: suspensos, cor: '#C51A1A' }
+    ],
+    tituloRodape: 'Soluções por unidade responsável',
+    grupos,
+    textoVazio: 'Nenhum software cadastrado ainda.'
+  };
+}
+
 function renderDashboardUnificado() {
+  const brutos = coletarDadosBrutosDashboard();
   const todos = coletarRegistrosDashboard();
 
   const filtradosPorModulo = dashboardFiltroModulos.size
@@ -399,22 +467,17 @@ function renderDashboardUnificado() {
   const statusDisponiveis = [...new Set(filtradosPorModulo.map(i => i.status).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
-  // Remove filtros de status que não existem mais nos módulos selecionados
   [...dashboardFiltroStatus].forEach(st => {
     if (!statusDisponiveis.includes(st)) dashboardFiltroStatus.delete(st);
   });
 
-  const filtradosPorStatus = dashboardFiltroStatus.size
-    ? todos.filter(i => dashboardFiltroStatus.has(i.status))
-    : todos;
-
   const exibidos = filtradosPorModulo.filter(i => !dashboardFiltroStatus.size || dashboardFiltroStatus.has(i.status));
-
-  const mapaStatus = new Map();
-  exibidos.forEach(i => mapaStatus.set(i.status, (mapaStatus.get(i.status) || 0) + 1));
-  const statusContagem = [...mapaStatus.entries()].sort((a, b) => b[1] - a[1]);
+  const modulosVisiveis = dashboardFiltroModulos.size
+    ? DASHBOARD_MODULOS.filter(m => dashboardFiltroModulos.has(m.id))
+    : DASHBOARD_MODULOS;
 
   const temFiltro = dashboardFiltroModulos.size > 0 || dashboardFiltroStatus.size > 0;
+  const gridClasse = modulosVisiveis.length === 1 ? 'dash-exec-grid is-single' : 'dash-exec-grid';
 
   return `
     <div class="dash-unificado">
@@ -463,27 +526,9 @@ function renderDashboardUnificado() {
       </div>
 
       <div class="dash-principal dash-principal-visual">
-        ${renderKpisDashboard(exibidos)}
-
-        <div class="dash-graficos-grid">
-          <section class="card dash-grafico-card">
-            <div class="dash-card-head">
-              <h3>Total por Status</h3>
-              <span class="muted">Clique para filtrar</span>
-            </div>
-            ${renderDonutDashboard(statusContagem, exibidos.length)}
-          </section>
-
-          <section class="card dash-grafico-card">
-            <div class="dash-card-head">
-              <h3>Registros por Módulo</h3>
-              <span class="muted">Clique em uma barra para filtrar</span>
-            </div>
-            ${renderBarrasModulosDashboard(filtradosPorStatus)}
-          </section>
+        <div class="${gridClasse}">
+          ${modulosVisiveis.map(m => montarCardModuloExecutivo(construirConfigCardModulo(m.id, exibidos, brutos))).join('')}
         </div>
-
-        ${renderCardsModulosDashboard(exibidos)}
       </div>
     </div>
   `;
