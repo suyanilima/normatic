@@ -1,0 +1,225 @@
+/* ===== INVENTÁRIO DE SISTEMAS E SOLUÇÕES DE SOFTWARE ===== */
+
+.inventario-modulo {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.inventario-filtros-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.inventario-hist-filtros-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1.3fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.inventario-codigo-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  color: var(--gov-blue-dark);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.inventario-sigla-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #F1F5F9;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.inventario-form-secao {
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  background: #FAFBFD;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.inventario-form-secao-titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.inventario-form-secao-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--gov-blue);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  flex: 0 0 26px;
+}
+
+.inventario-form-secao-titulo h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gov-blue-dark);
+}
+
+.inventario-form-secao-titulo small {
+  display: block;
+  font-size: 12px;
+  color: #64748B;
+  font-weight: 400;
+}
+
+.inventario-hist-desc {
+  max-width: 420px;
+  font-size: 12.5px;
+  color: #334155;
+  line-height: 1.45;
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+.inventario-hist-campos {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0F172A;
+  max-width: 220px;
+  word-break: break-word;
+}
+
+/* Modal Ficha Completa do Software */
+#inventario-ficha-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(12, 50, 111, .42);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+#inventario-ficha-modal-overlay.open {
+  display: flex;
+  animation: overlayIn .15s ease;
+}
+
+.modal.modal-inventario-ficha {
+  display: flex;
+  flex-direction: column;
+  width: min(880px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 36px);
+  padding: 24px 28px;
+  border-radius: 18px;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(15, 35, 75, 0.22);
+}
+
+.inventario-ficha-corpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #AFC3DF transparent;
+}
+
+.inventario-ficha-bloco {
+  border: 1px solid #E5ECF5;
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: #FAFBFD;
+}
+
+.inventario-ficha-bloco h4 {
+  margin: 0 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #E5ECF5;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--gov-blue);
+}
+
+.inventario-ficha-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+}
+
+.inventario-ficha-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.inventario-ficha-item.full {
+  grid-column: 1 / -1;
+}
+
+.inventario-ficha-item span {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: #64748B;
+}
+
+.inventario-ficha-item p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #0F172A;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (max-width: 1100px) {
+  .inventario-filtros-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .inventario-hist-filtros-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .inventario-filtros-grid,
+  .inventario-hist-filtros-grid,
+  .inventario-ficha-grid {
+    grid-template-columns: 1fr;
+  }
+  .modal.modal-inventario-ficha {
+    padding: 18px 16px;
+  }
+}

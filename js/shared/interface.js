@@ -79,7 +79,8 @@ document.addEventListener('keydown', event => {
     'resumo-modal-overlay': 'fecharModalResumo',
     'notificar-modal-overlay': 'fecharModalNotificar',
     'historico-modal-overlay': 'fecharModalHistorico',
-    'servidor-tre-modal-overlay': 'fecharModalServidorTre'
+    'servidor-tre-modal-overlay': 'fecharModalServidorTre',
+    'inventario-ficha-modal-overlay': 'fecharFichaSoftwareInventario'
   };
   const fechar = window[fechadores[aberto.id]];
   if(typeof fechar === 'function') fechar();

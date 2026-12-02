@@ -75,6 +75,8 @@ function rotuloModuloHistorico(modulo) {
     normatic_servidores: 'Servidores',
     auditorias: 'Auditoria',
     normatic_auditorias: 'Auditoria',
+    inventario_software: 'Inventário de Software',
+    normatic_inventario_software: 'Inventário de Software',
     compromissos: 'Agenda',
     normatic_compromissos: 'Agenda',
     acesso: 'Sistema',

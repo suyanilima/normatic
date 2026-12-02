@@ -1,6 +1,6 @@
 /* Navegação única. Os motores existentes mantêm seus próprios dados e regras. */
-MENU.splice(0,MENU.length,['dashboard','Dashboard'],['normativos','Normativos'],['projetos','Projetos'],['tarefas','Tarefas'],['agenda','Agenda'],['reunioes','Reuniões'],['minutas','Atas'],['auditorias','Acompanhamento de Auditoria'],['responsaveis','Responsáveis e acessos']);
-const NAV_SECTIONS=[['PRINCIPAL',['dashboard','normativos','projetos','tarefas']],['GOVERNANÇA',['agenda','reunioes','minutas','auditorias']],['GESTÃO',['responsaveis']]];
+MENU.splice(0,MENU.length,['dashboard','Dashboard'],['normativos','Normativos'],['projetos','Projetos'],['tarefas','Tarefas'],['agenda','Agenda'],['reunioes','Reuniões'],['minutas','Atas'],['auditorias','Acompanhamento de Auditoria'],['inventario','Inventário de Software'],['responsaveis','Responsáveis e acessos']);
+const NAV_SECTIONS=[['PRINCIPAL',['dashboard','normativos','projetos','tarefas']],['GOVERNANÇA',['agenda','reunioes','minutas','auditorias','inventario']],['GESTÃO',['responsaveis']]];
 const renderAtividades = render;
 const novoRegistroAtividade = newRecord;
 const eventosAtividades = calendarEvents;
@@ -360,6 +360,10 @@ render = function() {
     cabecalho('Acompanhamento de Auditoria');
     content.innerHTML = painelAcompanhamentoAuditoria();
   }
+  else if(page === 'inventario') {
+    cabecalho('Inventário de Sistemas e Soluções de Software');
+    content.innerHTML = painelInventarioSoftware();
+  }
   else if(page === 'acompanhamento') {
     cabecalho('Painel de acompanhamento');
     document.getElementById('subtitle').hidden=false;
@@ -393,7 +397,7 @@ render = function() {
       content.innerHTML = `<div class="responsaveis-tabs"><button type="button" class="secondary ${abaResponsaveis==='responsaveis'?'active':''}" onclick="abaResponsaveis='responsaveis';render()">Responsáveis</button><button type="button" class="secondary ${abaResponsaveis==='servidores'?'active':''}" onclick="abaResponsaveis='servidores';carregarServidoresSistema().then(render)">Servidores e membros</button><button type="button" class="secondary ${abaResponsaveis==='auditoria'?'active':''}" onclick="abaResponsaveis='auditoria';carregarAuditoria().then(render)">Histórico de atividades</button></div>${corpo}`;
     }
   }
-  document.getElementById('add').style.display = (['dashboard','agenda','normativos','novo-normativo','projetos','tarefas','reunioes','cadastro-reuniao','minutas','auditorias'].includes(page) || (page === 'responsaveis' && abaResponsaveis !== 'responsaveis')) ? 'none' : '';
+  document.getElementById('add').style.display = (['dashboard','agenda','normativos','novo-normativo','projetos','tarefas','reunioes','cadastro-reuniao','minutas','auditorias','inventario'].includes(page) || (page === 'responsaveis' && abaResponsaveis !== 'responsaveis')) ? 'none' : '';
   document.getElementById('add').textContent = documental ? '+ Novo normativo' : gestao || page==='minutas' ? '+ Cadastrar reunião' : document.getElementById('add').textContent;
   document.getElementById('nav').innerHTML = NAV_SECTIONS.map(([grupo,ids])=>`<div class="nav-grupo">${grupo}</div>${ids.map(id=>{
     const label=MENU.find(item=>item[0]===id)?.[1]||id;

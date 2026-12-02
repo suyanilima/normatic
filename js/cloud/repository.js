@@ -187,6 +187,60 @@
       return true;
     } finally {global.dispatchEvent?.(new CustomEvent('normatic:cloud-saving',{detail:false}));}
   }
-  global.NormaticCloud=Object.freeze({enabled,database,reload,readCollection,writeCollection,activities,captureLocal,importLocal,audit,registerAccess,readAuditorias,writeAuditorias,readServidores,upsertServidor,deleteServidor,
+  async function readInventarioSoftware() {
+    if(!enabled || !snapshot) return null;
+    try {
+      const {data,error}=await database().rpc('normatic_inventario_list');
+      if(error) {
+        if(error.code==='PGRST202' || /normatic_inventario_list/i.test(error.message||'')) return null;
+        throw Error(error.message || 'Não foi possível carregar o inventário de software.');
+      }
+      return Array.isArray(data)?copy(data):[];
+    } catch(error) {
+      if(error?.code==='PGRST202' || /normatic_inventario_list/i.test(error?.message||'')) return null;
+      throw error;
+    }
+  }
+  async function readInventarioHistorico(limitRows=500) {
+    if(!enabled || !snapshot) return null;
+    try {
+      const {data,error}=await database().rpc('normatic_inventario_history_list',{limit_rows:limitRows});
+      if(error) {
+        if(error.code==='PGRST202' || /normatic_inventario_history_list/i.test(error.message||'')) return null;
+        throw Error(error.message || 'Não foi possível carregar o histórico do inventário.');
+      }
+      return Array.isArray(data)?copy(data):[];
+    } catch(error) {
+      if(error?.code==='PGRST202' || /normatic_inventario_history_list/i.test(error?.message||'')) return null;
+      throw error;
+    }
+  }
+  async function upsertInventarioSoftware(item, historyEntry=null) {
+    if(!enabled || !snapshot) return null;
+    if(!['admin','editor'].includes(snapshot?.role)) throw Error('Sua conta possui acesso somente para leitura.');
+    global.dispatchEvent?.(new CustomEvent('normatic:cloud-saving',{detail:true}));
+    try {
+      const {data,error}=await database().rpc('normatic_inventario_upsert',{item:copy(item),history_entry:historyEntry?copy(historyEntry):null});
+      if(error) {
+        if(error.code==='PGRST202' || /normatic_inventario_upsert/i.test(error.message||'')) return null;
+        throw Error(error.message || 'Não foi possível salvar o registro do inventário.');
+      }
+      return data && typeof data==='object'?copy(data):copy(item);
+    } finally {global.dispatchEvent?.(new CustomEvent('normatic:cloud-saving',{detail:false}));}
+  }
+  async function deleteInventarioSoftware(id, historyEntry=null) {
+    if(!enabled || !snapshot) return null;
+    if(!['admin','editor'].includes(snapshot?.role)) throw Error('Sua conta possui acesso somente para leitura.');
+    global.dispatchEvent?.(new CustomEvent('normatic:cloud-saving',{detail:true}));
+    try {
+      const {error}=await database().rpc('normatic_inventario_delete',{target_id:String(id||''),history_entry:historyEntry?copy(historyEntry):null});
+      if(error) {
+        if(error.code==='PGRST202' || /normatic_inventario_delete/i.test(error.message||'')) return null;
+        throw Error(error.message || 'Não foi possível excluir o registro do inventário.');
+      }
+      return true;
+    } finally {global.dispatchEvent?.(new CustomEvent('normatic:cloud-saving',{detail:false}));}
+  }
+  global.NormaticCloud=Object.freeze({enabled,database,reload,readCollection,writeCollection,activities,captureLocal,importLocal,audit,registerAccess,readAuditorias,writeAuditorias,readServidores,upsertServidor,deleteServidor,readInventarioSoftware,readInventarioHistorico,upsertInventarioSoftware,deleteInventarioSoftware,
     get ready(){return !!snapshot;},get role(){return snapshot?.role;},get backup(){return backup?copy(backup):null;}});
 })(globalThis);

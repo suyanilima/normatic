@@ -20,6 +20,7 @@
  <link href="css/unificada.css" rel="stylesheet"/>
 <link href="css/controle-plataforma.css" rel="stylesheet"/>
 <link href="css/auditoria.css" rel="stylesheet"/>
+<link href="css/inventario.css" rel="stylesheet"/>
 <link href="css/dashboard-unificado.css" rel="stylesheet"/>
 <link href="css/cloud.css" rel="stylesheet"/>
 </head>
@@ -703,6 +704,23 @@
     </form>
   </div>
 </div>
+<div id="inventario-ficha-modal-overlay" aria-hidden="true">
+  <div class="modal modal-inventario-ficha" role="dialog" aria-modal="true" aria-labelledby="inventario-ficha-titulo" tabindex="-1">
+    <div class="modal-head">
+      <div>
+        <h3 id="inventario-ficha-titulo">Ficha do software</h3>
+        <p class="m-sub" id="inventario-ficha-subtitulo" style="margin-bottom:0">—</p>
+      </div>
+      <button class="modal-close" type="button" onclick="fecharFichaSoftwareInventario()" aria-label="Fechar">✕</button>
+    </div>
+    <div id="inventario-ficha-corpo" class="inventario-ficha-corpo" style="margin-top:16px"></div>
+    <div class="modal-actions">
+      <button type="button" class="secondary" onclick="fecharFichaSoftwareInventario()">Fechar</button>
+      <button type="button" class="secondary" onclick="abrirHistoricoDoSoftware(inventarioFichaAtualId)">Ver histórico</button>
+      <button type="button" class="confirm" id="btn-inv-ficha-editar" onclick="editarSoftwareInventario(inventarioFichaAtualId)">Editar ficha</button>
+    </div>
+  </div>
+</div>
 <div id="toast"></div>
   <dialog id="modal">
    <h3 id="modalTitle">
@@ -763,6 +781,7 @@
 <template id="normativos-embutidos"></template>
 <script type="text/plain" data-app-src="js/plataforma/controle.js"></script>
 <script type="text/plain" data-app-src="js/plataforma/auditoria.js"></script>
+<script type="text/plain" data-app-src="js/plataforma/inventario.js"></script>
 <script type="text/plain" data-app-src="js/plataforma/dashboard.js"></script>
 <script type="text/plain" data-app-src="js/plataforma/app.js"></script>
 <script src="js/cloud/config.js"></script>

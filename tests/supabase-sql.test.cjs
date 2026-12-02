@@ -57,6 +57,22 @@ const {setup,IDS,empty}=require('./helpers/supabase-db.cjs');
     await asUser(IDS.admin);
     assert.equal((await db.query("select public.normatic_servidores_delete('srv-tre-001') as ok")).rows[0].ok,true);
     assert.equal((await db.query('select public.normatic_servidores_list() as rows')).rows[0].rows.length,181);
+    await db.exec('reset role');
+    await db.exec(require('node:fs').readFileSync('supabase/migrations/202612020009_inventario_software.sql','utf8'));
+    await asUser(IDS.admin);
+    assert.equal((await db.query('select public.normatic_inventario_list() as rows')).rows[0].rows.length,0,'Inventário de software inicia vazio');
+    await db.query('select public.normatic_inventario_upsert($1::jsonb,$2::jsonb)',[
+      JSON.stringify({id:'sw-001',codigo:'SW-001',nome:'AGRECOM',categoria:'Sistema',origem:'Desenvolvimento próprio',situacao:'Produção',unidadeResponsavel:'STI'}),
+      JSON.stringify({id:'invh-1',softwareId:'sw-001',softwareCodigo:'SW-001',softwareNome:'AGRECOM',acao:'Cadastro',informacaoAlterada:'Cadastro inicial',descricao:'Cadastro inicial do AGRECOM',referencia:'SEI 0001'})
+    ]);
+    assert.equal((await db.query('select public.normatic_inventario_list() as rows')).rows[0].rows.length,1);
+    assert.equal((await db.query('select public.normatic_inventario_history_list(50) as rows')).rows[0].rows[0].responsavel,'admin@example.test','Histórico grava automaticamente o e-mail do usuário autenticado');
+    await asUser(IDS.viewer);
+    await assert.rejects(()=>db.query("select public.normatic_inventario_delete('sw-001',null)"),e=>e.code==='42501');
+    await asUser(IDS.admin);
+    assert.equal((await db.query("select public.normatic_inventario_delete('sw-001',$1::jsonb) as ok",[JSON.stringify({id:'invh-2',softwareId:'sw-001',softwareCodigo:'SW-001',softwareNome:'AGRECOM',acao:'Exclusão',informacaoAlterada:'Exclusão',descricao:'Removido'})])).rows[0].ok,true);
+    assert.equal((await db.query('select public.normatic_inventario_list() as rows')).rows[0].rows.length,0);
+    assert.equal((await db.query('select public.normatic_inventario_history_list(50) as rows')).rows[0].rows.length,2,'Histórico permanece salvo mesmo após exclusão do software');
     console.log('SQL Supabase: RLS, membros, leitura, escrita, FK, ordem, transação e conflitos verificados em PostgreSQL local.');
   } finally {await db.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
