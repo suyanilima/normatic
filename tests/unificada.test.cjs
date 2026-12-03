@@ -14,7 +14,8 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     const {w,d}=current;
     const original=w.localStorage.getItem('farol:dados:v1');
     assert.equal(d.querySelectorAll('#nav > button').length,10);
-    assert.deepEqual([...d.querySelectorAll('#nav > .nav-grupo')].map(item=>item.textContent),['PRINCIPAL','GOVERNANÇA','GESTÃO']);
+    assert.deepEqual([...d.querySelectorAll('#nav > .nav-grupo')].map(item=>item.textContent),['PRINCIPAL','GOVERNANÇA','EXECUÇÃO','COLEGIADOS','GESTÃO']);
+    assert.deepEqual([...d.querySelectorAll('#nav > button')].map(item=>item.textContent.trim()),['Dashboard','Normativos','Acompanhamento de Auditoria','Inventário de Software','Projetos','Tarefas','Agenda','Reuniões','Atas','Responsáveis e acessos']);
     assert.ok(d.getElementById('busca-global'));
     assert.ok(d.getElementById('painel-notificacoes'));
     assert.equal(d.querySelector('.modulo-link'),null);

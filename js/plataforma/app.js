@@ -1,6 +1,6 @@
 /* Navegação única. Os motores existentes mantêm seus próprios dados e regras. */
-MENU.splice(0,MENU.length,['dashboard','Dashboard'],['normativos','Normativos'],['projetos','Projetos'],['tarefas','Tarefas'],['agenda','Agenda'],['reunioes','Reuniões'],['minutas','Atas'],['auditorias','Acompanhamento de Auditoria'],['inventario','Inventário de Software'],['responsaveis','Responsáveis e acessos']);
-const NAV_SECTIONS=[['PRINCIPAL',['dashboard','normativos','projetos','tarefas']],['GOVERNANÇA',['agenda','reunioes','minutas','auditorias','inventario']],['GESTÃO',['responsaveis']]];
+MENU.splice(0,MENU.length,['dashboard','Dashboard'],['normativos','Normativos'],['auditorias','Acompanhamento de Auditoria'],['inventario','Inventário de Software'],['projetos','Projetos'],['tarefas','Tarefas'],['agenda','Agenda'],['reunioes','Reuniões'],['minutas','Atas'],['responsaveis','Responsáveis e acessos']);
+const NAV_SECTIONS=[['PRINCIPAL',['dashboard']],['GOVERNANÇA',['normativos','auditorias','inventario']],['EXECUÇÃO',['projetos','tarefas']],['COLEGIADOS',['agenda','reunioes','minutas']],['GESTÃO',['responsaveis']]];
 const renderAtividades = render;
 const novoRegistroAtividade = newRecord;
 const eventosAtividades = calendarEvents;

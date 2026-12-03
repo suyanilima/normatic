@@ -1048,6 +1048,22 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
   border-bottom: 1px solid #E5ECF5;
 }
 
+.plataforma-unificada #nav > .nav-grupo {
+  margin: 12px 0 4px;
+  padding: 12px 12px 0;
+  border-top: 1px solid #EEF2F7;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: #64748B;
+}
+
+.plataforma-unificada #nav > .nav-grupo:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
 .sidebar-recolher-btn {
   display: flex;
   align-items: center;
