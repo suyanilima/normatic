@@ -66,7 +66,112 @@ let filtroInvCategoria = '';
 let filtroInvOrigem = '';
 let filtroInvUnidade = '';
 let paginaInventario = 1;
+let inventarioViewMode = 'lista';
 const INVENTARIO_POR_PAGINA = 10;
+
+function definirModoInventario(modo) {
+  inventarioViewMode = modo === 'quadro' ? 'quadro' : 'lista';
+  render();
+}
+
+async function mudarSituacaoInventarioKanban(id, novaSituacao) {
+  const podeEditar = !window.NormaticCloud?.enabled || ['admin', 'editor'].includes(window.NormaticCloud?.role);
+  if (!podeEditar) return;
+  const idx = inventarioSoftwareLista.findIndex(s => s.id === id);
+  if (idx < 0 || inventarioSoftwareLista[idx].situacao === novaSituacao) return;
+
+  const anterior = { ...inventarioSoftwareLista[idx] };
+  const atualizado = normalizarSoftwareInventario({
+    ...anterior,
+    situacao: novaSituacao,
+    dataUltimaAtualizacao: typeof todayStr === 'function' ? todayStr() : new Date().toISOString().slice(0, 10)
+  }, idx);
+
+  const entradaHistorico = normalizarHistoricoInventario({
+    id: gerarIdInventario('invh'),
+    softwareId: atualizado.id,
+    softwareCodigo: atualizado.codigo,
+    softwareNome: atualizado.sigla ? `${atualizado.nome} (${atualizado.sigla})` : atualizado.nome,
+    acao: 'Edição',
+    informacaoAlterada: 'Situação',
+    descricao: `Situação: ${anterior.situacao} → ${novaSituacao}`,
+    responsavel: await obterEmailUsuarioInventario(),
+    referencia: atualizado.atoProcesso || atualizado.processoAdministrativo || '',
+    data: new Date().toISOString()
+  });
+
+  const swAntes = inventarioSoftwareLista.map(s => ({ ...s }));
+  const histAntes = inventarioHistoricoLista.map(h => ({ ...h }));
+  inventarioSoftwareLista[idx] = atualizado;
+  inventarioHistoricoLista.unshift(entradaHistorico);
+  persistirInventarioLocal();
+  render();
+
+  try {
+    if (window.NormaticCloud?.enabled && window.NormaticCloud.ready && typeof window.NormaticCloud.upsertInventarioSoftware === 'function') {
+      await window.NormaticCloud.upsertInventarioSoftware(atualizado, entradaHistorico);
+    }
+    toast(`Situação alterada para "${novaSituacao}".`, 'valido');
+  } catch (error) {
+    inventarioSoftwareLista = swAntes;
+    inventarioHistoricoLista = histAntes;
+    persistirInventarioLocal();
+    render();
+    toast(escapeHtml(error?.message || 'Não foi possível alterar a situação do software.'), 'vencido');
+  }
+}
+
+function renderKanbanInventario(lista, podeEditar) {
+  const colunas = [
+    { id: 'dev', titulo: 'Em desenvolvimento', classe: 'col-pendente', match: s => s === 'Em desenvolvimento' },
+    { id: 'homol', titulo: 'Homologação', classe: 'col-andamento', match: s => s === 'Homologação' },
+    { id: 'prod', titulo: 'Produção', classe: 'col-concluida', match: s => s === 'Produção' },
+    { id: 'inativo', titulo: 'Suspenso / Descontinuado', classe: 'col-neutra', match: s => s === 'Suspenso' || s === 'Descontinuado' }
+  ];
+  return `<div class="tarefas-kanban-grid cols-4" data-kanban-modulo="inventario">${colunas.map(col => {
+    const itens = lista.filter(item => col.match(item.situacao));
+    return `
+      <section class="tarefas-kanban-col ${col.classe}">
+        <header class="tarefas-kanban-head">
+          <h4>${col.titulo}</h4>
+          <span class="tarefas-kanban-qtd">${itens.length}</span>
+        </header>
+        <div class="tarefas-kanban-body">
+          ${itens.length ? itens.map(item => {
+            const sit = item.situacao;
+            const crit = item.criticidade || '';
+            const critClasse = crit === 'Crítica' ? 'prio-urgente' : crit === 'Alta' ? 'prio-alta' : crit === 'Média' ? 'prio-media' : 'prio-baixa';
+            const botoesAcao = !podeEditar
+              ? `<button type="button" class="tarefas-kbtn kbtn-neutro kbtn-full" onclick="abrirFichaSoftwareInventario(${argumentoJsHtml(item.id)})">Ver ficha</button>`
+              : sit === 'Em desenvolvimento'
+                ? `<button type="button" class="tarefas-kbtn kbtn-neutro" onclick="abrirFichaSoftwareInventario(${argumentoJsHtml(item.id)})">Ver ficha</button><button type="button" class="tarefas-kbtn kbtn-andamento" onclick="mudarSituacaoInventarioKanban(${argumentoJsHtml(item.id)},'Homologação')">Homologar</button>`
+                : sit === 'Homologação'
+                  ? `<button type="button" class="tarefas-kbtn kbtn-neutro" onclick="abrirFichaSoftwareInventario(${argumentoJsHtml(item.id)})">Ver ficha</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="mudarSituacaoInventarioKanban(${argumentoJsHtml(item.id)},'Produção')">Produção</button>`
+                  : sit === 'Produção'
+                    ? `<button type="button" class="tarefas-kbtn kbtn-neutro" onclick="abrirFichaSoftwareInventario(${argumentoJsHtml(item.id)})">Ver ficha</button><button type="button" class="tarefas-kbtn kbtn-critico" onclick="mudarSituacaoInventarioKanban(${argumentoJsHtml(item.id)},'Suspenso')">Suspender</button>`
+                    : `<button type="button" class="tarefas-kbtn kbtn-neutro" onclick="abrirFichaSoftwareInventario(${argumentoJsHtml(item.id)})">Ver ficha</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="mudarSituacaoInventarioKanban(${argumentoJsHtml(item.id)},'Produção')">Reativar</button>`;
+            return `
+              <article class="tarefas-kanban-card ${sit === 'Produção' ? 'is-done' : ''}">
+                <div class="tarefas-kanban-card-top">
+                  <strong onclick="abrirFichaSoftwareInventario(${argumentoJsHtml(item.id)})" style="cursor:pointer" title="Ver ficha completa">${escapeHtml(item.codigo ? `${item.codigo} · ${item.nome}` : item.nome)}${item.sigla ? ` (${escapeHtml(item.sigla)})` : ''}</strong>
+                  ${podeEditar ? `<button type="button" class="tarefas-kanban-edit-btn" onclick="editarSoftwareInventario(${argumentoJsHtml(item.id)})" title="Editar software" aria-label="Editar software">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                  </button>` : ''}
+                </div>
+                <div class="tarefas-kanban-card-sub">${escapeHtml(item.categoria)} · ${escapeHtml(item.origem)}${sit === 'Descontinuado' ? ' · Descontinuado' : ''}</div>
+                <div class="tarefas-kanban-card-info">
+                  <span class="tarefas-kanban-prio ${critClasse}">${escapeHtml(crit ? `Criticidade ${crit}` : (item.unidadeResponsavel || 'Sem unidade'))}</span>
+                  <span class="tarefas-kanban-prazo">${escapeHtml(crit ? (item.unidadeResponsavel || 'Sem unidade') : '')}</span>
+                </div>
+                <div class="tarefas-kanban-card-actions">${botoesAcao}</div>
+              </article>
+            `;
+          }).join('') : '<div class="tarefas-kanban-vazio">Nenhum software nesta etapa.</div>'}
+        </div>
+      </section>
+    `;
+  }).join('')}</div>`;
+}
 
 let filtroInvHistBusca = '';
 let filtroInvHistSoftware = '';
@@ -733,7 +838,10 @@ function renderAbaVisualizacaoInventario() {
       </div>
     </section>
 
-    <section class="card projetos-tabela-card">
+    ${inventarioViewMode === 'quadro' ? `
+      <span id="inventario-total-texto" hidden>${faixaTexto}</span>
+      ${renderKanbanInventario(filtrados, podeEditar)}
+    ` : `<section class="card projetos-tabela-card">
       <div class="projetos-tabela-topo">
         <div>
           <h3>Sistemas e soluções de software</h3>
@@ -806,7 +914,7 @@ function renderAbaVisualizacaoInventario() {
           ${podeEditar ? '<button type="button" class="primary" onclick="abrirCadastroNovoSoftware()">+ Cadastrar primeiro software</button>' : ''}
         </div>
       `}
-    </section>
+    </section>`}
   `;
 }
 
@@ -1273,6 +1381,7 @@ function painelInventarioSoftware() {
         <button type="button" class="secondary ${abaInventario === 'visualizacao' ? 'active' : ''}" onclick="trocarAbaInventario('visualizacao')">Visualização</button>
         ${podeEditar ? `<button type="button" class="secondary ${abaInventario === 'cadastro' ? 'active' : ''}" onclick="abrirCadastroNovoSoftware()">${inventarioEditandoId ? 'Editando software' : 'Cadastrar software'}</button>` : ''}
         <button type="button" class="secondary ${abaInventario === 'historico' ? 'active' : ''}" onclick="trocarAbaInventario('historico')">Histórico de mudanças${inventarioHistoricoLista.length ? ` (${inventarioHistoricoLista.length})` : ''}</button>
+        ${abaInventario === 'visualizacao' && typeof renderToggleModoVisao === 'function' ? renderToggleModoVisao(inventarioViewMode, 'definirModoInventario', 'Modo de exibição do inventário') : ''}
       </div>
       ${corpo}
     </div>

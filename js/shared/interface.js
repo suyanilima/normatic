@@ -177,3 +177,8 @@ function inicializarInterfaceCompartilhada(){
     }))).observe(document.body, {childList:true, subtree:true});
   }
 }
+
+function renderToggleModoVisao(modoAtual, fnNome, rotuloAria, classeExtra = 'gestao-acao-direita') {
+  const modo = modoAtual === 'quadro' ? 'quadro' : 'lista';
+  return `<div class="tarefas-modo-toggle ${classeExtra}" role="group" aria-label="${escapeHtml(rotuloAria || 'Modo de exibição')}"><button type="button" class="${modo === 'lista' ? 'active' : ''}" onclick="${fnNome}('lista')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Lista</button><button type="button" class="${modo === 'quadro' ? 'active' : ''}" onclick="${fnNome}('quadro')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>Quadro</button></div>`;
+}

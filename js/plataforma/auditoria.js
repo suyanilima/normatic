@@ -338,6 +338,86 @@ let filtroAuditoriaStatus = '';
 let filtroAuditoriaUnidade = '';
 let filtroAuditoriaProcesso = '';
 let paginaAuditoria = 1;
+let auditoriaViewMode = 'lista';
+
+function definirModoAuditoria(modo) {
+  auditoriaViewMode = modo === 'quadro' ? 'quadro' : 'lista';
+  render();
+}
+
+async function mudarStatusAuditoriaKanban(id, novoStatus) {
+  const idx = auditoriasLista.findIndex(a => a.id === id);
+  if (idx < 0 || auditoriasLista[idx].status === novoStatus) return;
+  const anterior = { ...auditoriasLista[idx] };
+  auditoriasLista[idx] = { ...anterior, status: novoStatus };
+  render();
+  const salvo = await salvarAuditorias();
+  if (!salvo) {
+    auditoriasLista[idx] = anterior;
+    render();
+    return;
+  }
+  if (typeof registrarMudancaModulo === 'function') {
+    await registrarMudancaModulo('auditorias', {
+      registroId: anterior.id,
+      registroCodigo: `Rec. ${anterior.numeroRecomendacao}`,
+      registroNome: `${anterior.processoSei} — ${anterior.assunto}`,
+      acao: 'Edição',
+      informacaoAlterada: 'Status',
+      descricao: `Status: ${anterior.status} → ${novoStatus}`,
+      referencia: anterior.processoSei
+    });
+  }
+  if (typeof toast === 'function') toast(`Recomendação movida para "${novoStatus}".`, 'valido');
+}
+
+function renderKanbanAuditorias(lista) {
+  const colunas = [
+    { status: 'Não implementada', titulo: 'Não implementada', classe: 'col-critica' },
+    { status: 'Em implementação', titulo: 'Em implementação', classe: 'col-andamento' },
+    { status: 'Implementada', titulo: 'Implementada', classe: 'col-concluida' }
+  ];
+  return `<div class="tarefas-kanban-grid" data-kanban-modulo="auditorias">${colunas.map(col => {
+    const itens = lista.filter(item => item.status === col.status);
+    return `
+      <section class="tarefas-kanban-col ${col.classe}">
+        <header class="tarefas-kanban-head">
+          <h4>${col.titulo}</h4>
+          <span class="tarefas-kanban-qtd">${itens.length}</span>
+        </header>
+        <div class="tarefas-kanban-body">
+          ${itens.length ? itens.map(item => {
+            const st = item.status;
+            const resumoRec = item.descricaoRecomendacao && item.descricaoRecomendacao.length > 105
+              ? `${item.descricaoRecomendacao.slice(0, 102)}...`
+              : (item.descricaoRecomendacao || item.assunto);
+            const botoesEtapa = st === 'Não implementada'
+              ? `<button type="button" class="tarefas-kbtn kbtn-andamento" onclick="mudarStatusAuditoriaKanban(${argumentoJsHtml(item.id)},'Em implementação')">Em implementação</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="mudarStatusAuditoriaKanban(${argumentoJsHtml(item.id)},'Implementada')">Implementar</button>`
+              : st === 'Em implementação'
+                ? `<button type="button" class="tarefas-kbtn kbtn-critico" onclick="mudarStatusAuditoriaKanban(${argumentoJsHtml(item.id)},'Não implementada')">Não implementada</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="mudarStatusAuditoriaKanban(${argumentoJsHtml(item.id)},'Implementada')">Implementar</button>`
+                : `<button type="button" class="tarefas-kbtn kbtn-andamento kbtn-full" onclick="mudarStatusAuditoriaKanban(${argumentoJsHtml(item.id)},'Em implementação')">Reabrir acompanhamento</button>`;
+            return `
+              <article class="tarefas-kanban-card ${st === 'Implementada' ? 'is-done' : ''}">
+                <div class="tarefas-kanban-card-top">
+                  <strong onclick="visualizarDetalhesAuditoria(${argumentoJsHtml(item.id)})" style="cursor:pointer" title="Ver detalhes">Rec. ${escapeHtml(item.numeroRecomendacao)} · Achado ${escapeHtml(item.numeroAchado)}</strong>
+                  <button type="button" class="tarefas-kanban-edit-btn" onclick="editarAuditoria(${argumentoJsHtml(item.id)})" title="Editar recomendação" aria-label="Editar recomendação">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                  </button>
+                </div>
+                <div class="tarefas-kanban-card-sub">${escapeHtml(resumoRec)}</div>
+                <div class="tarefas-kanban-card-info">
+                  <span class="tarefas-kanban-prio prio-baixa">${escapeHtml(item.unidadeResponsavel)}</span>
+                  <span class="tarefas-kanban-prazo" title="Processo SEI">${escapeHtml(item.processoSei)}</span>
+                </div>
+                <div class="tarefas-kanban-card-actions">${botoesEtapa}</div>
+              </article>
+            `;
+          }).join('') : '<div class="tarefas-kanban-vazio">Nenhuma recomendação nesta etapa.</div>'}
+        </div>
+      </section>
+    `;
+  }).join('')}</div>`;
+}
 const AUDITORIA_ITENS_POR_PAGINA = 10;
 
 function normalizarStatusAuditoria(valor) {
@@ -511,7 +591,7 @@ function trocarAbaAuditoria(aba) {
   if (abaAuditoria !== 'cadastro') auditoriaEditandoId = null;
   if (abaAuditoria === 'historico' && typeof carregarMudancasModulo === 'function') {
     carregarMudancasModulo('auditorias').then(() => {
-      if (typeof page !== 'undefined' && page === 'auditorias') render();
+      if (typeof document !== 'undefined' && document && typeof page !== 'undefined' && page === 'auditorias') render();
     });
   }
   render();
@@ -911,7 +991,10 @@ function renderVisualizacaoAuditorias() {
       </div>
     </section>
 
-    <section class="card auditoria-tabela-card">
+    ${auditoriaViewMode === 'quadro' ? `
+      <span id="auditoria-total-texto" hidden>${filtradas.length} registros</span>
+      ${renderKanbanAuditorias(filtradas)}
+    ` : `<section class="card auditoria-tabela-card">
       <div class="auditoria-tabela-topo">
         <div>
           <h3>Recomendações de Auditoria</h3>
@@ -972,7 +1055,7 @@ function renderVisualizacaoAuditorias() {
         <div class="paginacao-total-texto">Página ${paginaAuditoria} de ${totalPaginas}</div>
         ${botoesPaginacao}
       </div>
-    </section>
+    </section>`}
   `;
 }
 
@@ -1008,6 +1091,7 @@ function painelAcompanhamentoAuditoria() {
         <button type="button" role="tab" aria-selected="${abaAuditoria === 'visualizacao'}" class="secondary ${abaAuditoria === 'visualizacao' ? 'active' : ''}" onclick="trocarAbaAuditoria('visualizacao')">Visualização</button>
         <button type="button" role="tab" aria-selected="${abaAuditoria === 'cadastro'}" class="secondary ${abaAuditoria === 'cadastro' ? 'active' : ''}" onclick="trocarAbaAuditoria('cadastro')">${auditoriaEditandoId ? 'Editar auditoria' : 'Cadastrar auditoria'}</button>
         <button type="button" role="tab" aria-selected="${abaAuditoria === 'historico'}" class="secondary ${abaAuditoria === 'historico' ? 'active' : ''}" onclick="trocarAbaAuditoria('historico')">Histórico de mudanças${qtdHist ? ` (${qtdHist})` : ''}</button>
+        ${abaAuditoria === 'visualizacao' && typeof renderToggleModoVisao === 'function' ? renderToggleModoVisao(auditoriaViewMode, 'definirModoAuditoria', 'Modo de exibição das auditorias') : ''}
       </div>
       ${abaAuditoria === 'cadastro' ? renderFormularioAuditoria() : abaAuditoria === 'historico' ? renderHistoricoAuditorias() : renderVisualizacaoAuditorias()}
     </div>

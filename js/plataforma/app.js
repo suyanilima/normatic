@@ -242,6 +242,12 @@ async function salvarProjetoInline(event) {
     notify(error?.message || 'Não foi possível salvar o projeto.');
   }
 }
+let normativosViewMode = 'lista';
+function definirModoNormativosPlataforma(modo) {
+  normativosViewMode = modo === 'quadro' ? 'quadro' : 'lista';
+  frameDocumentos?.contentWindow?.definirModoDocumentos?.(normativosViewMode);
+  render();
+}
 function abrirDocumentos(aba) {
   abaDocumental = aba;
   if(!frameDocumentos) {
@@ -254,6 +260,7 @@ function abrirDocumentos(aba) {
     frameDocumentos.addEventListener('load', () => {
       const pronto=()=>{
         frameDocumentos.contentWindow?.setTab?.(abaDocumental,{semHistorico:true,plataforma:true});
+        frameDocumentos.contentWindow?.definirModoDocumentos?.(normativosViewMode);
         areaDocumentos.classList.remove('documental-pendente');
       };
       const inicializacao=frameDocumentos.contentWindow?.NORMATIC_READY;
@@ -264,6 +271,7 @@ function abrirDocumentos(aba) {
     areaDocumentos.appendChild(frameDocumentos);
   } else {
     frameDocumentos.contentWindow?.setTab?.(aba,{semHistorico:true,plataforma:true});
+    frameDocumentos.contentWindow?.definirModoDocumentos?.(normativosViewMode);
   }
 }
 function erroDocumental() {
@@ -318,10 +326,17 @@ render = function() {
   subnav.hidden = !temAbasPadrao;
   if(documental || historicoNormativos) {
     subnav.setAttribute('aria-label', 'Normativos');
-    subnav.innerHTML = `<button type="button" class="secondary ${page==='normativos'?'active':''}" ${page==='normativos'?'aria-current="page"':''} onclick="go('normativos')">Visualização</button><button type="button" class="secondary ${page==='novo-normativo'?'active':''}" ${page==='novo-normativo'?'aria-current="page"':''} onclick="go('novo-normativo')">Cadastrar normativo</button><button type="button" class="secondary ${historicoNormativos?'active':''}" ${historicoNormativos?'aria-current="page"':''} onclick="abrirHistoricoNormativos()">Histórico de mudanças</button>${page==='normativos'?'<button type="button" class="primary gestao-acao-direita" onclick="frameDocumentos?.contentWindow?.prepararRelatorioDocumentosFiltrados?.()">Exportar relatório</button>':''}`;
+    const modoNormativos = typeof normativosViewMode !== 'undefined' ? normativosViewMode : 'lista';
+    const acoesNormativos = page === 'normativos'
+      ? `<div class="gestao-acoes-direita">${typeof renderToggleModoVisao === 'function' ? renderToggleModoVisao(modoNormativos, 'definirModoNormativosPlataforma', 'Modo de exibição dos normativos', '') : ''}<button type="button" class="primary" onclick="frameDocumentos?.contentWindow?.prepararRelatorioDocumentosFiltrados?.()">Exportar relatório</button></div>`
+      : '';
+    subnav.innerHTML = `<button type="button" class="secondary ${page==='normativos'?'active':''}" ${page==='normativos'?'aria-current="page"':''} onclick="go('normativos')">Visualização</button><button type="button" class="secondary ${page==='novo-normativo'?'active':''}" ${page==='novo-normativo'?'aria-current="page"':''} onclick="go('novo-normativo')">Cadastrar normativo</button><button type="button" class="secondary ${historicoNormativos?'active':''}" ${historicoNormativos?'aria-current="page"':''} onclick="abrirHistoricoNormativos()">Histórico de mudanças</button>${acoesNormativos}`;
   } else if(page === 'projetos') {
     subnav.setAttribute('aria-label', 'Projetos');
-    subnav.innerHTML = `<button type="button" class="secondary ${abaProjetos==='visualizacao'?'active':''}" ${abaProjetos==='visualizacao'?'aria-current="page"':''} onclick="trocarAbaProjetos('visualizacao')">Visualização</button><button type="button" class="secondary ${abaProjetos==='cadastro'?'active':''}" ${abaProjetos==='cadastro'?'aria-current="page"':''} onclick="trocarAbaProjetos('cadastro')">Cadastrar projeto</button>`;
+    const modoProj = abaProjetos === 'visualizacao' && typeof renderToggleModoVisao === 'function'
+      ? renderToggleModoVisao(typeof projectViewMode !== 'undefined' ? projectViewMode : 'lista', 'definirModoProjetos', 'Modo de exibição dos projetos')
+      : '';
+    subnav.innerHTML = `<button type="button" class="secondary ${abaProjetos==='visualizacao'?'active':''}" ${abaProjetos==='visualizacao'?'aria-current="page"':''} onclick="trocarAbaProjetos('visualizacao')">Visualização</button><button type="button" class="secondary ${abaProjetos==='cadastro'?'active':''}" ${abaProjetos==='cadastro'?'aria-current="page"':''} onclick="trocarAbaProjetos('cadastro')">Cadastrar projeto</button>${modoProj}`;
   } else if(page === 'tarefas') {
     subnav.setAttribute('aria-label', 'Tarefas');
     const modoToggle = abaTarefas === 'visualizacao'

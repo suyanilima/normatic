@@ -1,6 +1,63 @@
 /* ===== LISTAGEM E CONTROLE DE DOCUMENTOS ===== */
 /* ===== ABA: CONTROLE (tabela, filtros, menu de ações e exportação) ===== */
 
+let documentosViewMode = 'lista';
+
+function definirModoDocumentos(modo){
+  documentosViewMode = modo === 'quadro' ? 'quadro' : 'lista';
+  render();
+}
+
+function renderKanbanDocumentos(visiveis){
+  const ehSemNorm = d => Boolean(d.semNormativo || d.tipo === 'Sem normativo');
+  const colunas = [
+    { id: 'vigente', titulo: 'Vigente', classe: 'col-concluida', match: d => !ehSemNorm(d) && d.status === 'Vigente' },
+    { id: 'alerta', titulo: 'A vencer', classe: 'col-andamento', match: d => !ehSemNorm(d) && d.status === 'Alerta' },
+    { id: 'vencido', titulo: 'Vencido', classe: 'col-critica', match: d => !ehSemNorm(d) && d.status === 'Vencido' },
+    { id: 'sem-normativo', titulo: 'Sem normativo', classe: 'col-neutra', match: d => ehSemNorm(d) }
+  ];
+  return `<div class="tarefas-kanban-grid cols-4" data-kanban-modulo="normativos">${colunas.map(col => {
+    const itens = visiveis.filter(col.match);
+    return `
+      <section class="tarefas-kanban-col ${col.classe}">
+        <header class="tarefas-kanban-head">
+          <h4>${col.titulo}</h4>
+          <span class="tarefas-kanban-qtd">${itens.length}</span>
+        </header>
+        <div class="tarefas-kanban-body">
+          ${itens.length ? itens.map(d => {
+            const semNorm = ehSemNorm(d);
+            const seiTexto = semNorm ? 'Sem nº SEI' : `SEI ${formatarNumeroSei(d.sei) || 'Não informado'}`;
+            const respTexto = [d.gestorNome, d.gestorSetor].filter(Boolean).join(' · ') || 'Responsável não informado';
+            const vencTexto = d.data ? `Venc.: ${fmtData(d.data)}` : 'Sem vigência';
+            const botoes = semNorm
+              ? `<button type="button" class="tarefas-kbtn kbtn-neutro" onclick="verResumo(${argumentoJsHtml(d.id)})">Resumo</button><button type="button" class="tarefas-kbtn kbtn-pendente" onclick="editar(${argumentoJsHtml(d.id)})">Editar</button>`
+              : (d.status === 'Vencido' || d.status === 'Alerta')
+                ? `<button type="button" class="tarefas-kbtn kbtn-concluir" onclick="renovar(${argumentoJsHtml(d.id)})">Renovar</button><button type="button" class="tarefas-kbtn ${d.status === 'Vencido' ? 'kbtn-critico' : 'kbtn-andamento'}" onclick="notificarGestor(${argumentoJsHtml(d.id)})">Notificar</button>`
+                : `<button type="button" class="tarefas-kbtn kbtn-neutro" onclick="verResumo(${argumentoJsHtml(d.id)})">Resumo</button><button type="button" class="tarefas-kbtn kbtn-pendente" onclick="renovar(${argumentoJsHtml(d.id)})">Renovar</button>`;
+            return `
+              <article class="tarefas-kanban-card ${!semNorm && d.status === 'Vigente' ? 'is-done' : ''}">
+                <div class="tarefas-kanban-card-top">
+                  <strong onclick="verResumo(${argumentoJsHtml(d.id)})" style="cursor:pointer" title="Ver resumo">${escapeHtml(d.nome)}</strong>
+                  <button type="button" class="tarefas-kanban-edit-btn" onclick="editar(${argumentoJsHtml(d.id)})" title="Editar documento" aria-label="Editar documento">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                  </button>
+                </div>
+                <div class="tarefas-kanban-card-sub">${escapeHtml(seiTexto)} · ${escapeHtml(respTexto)}</div>
+                <div class="tarefas-kanban-card-info">
+                  <span class="tarefas-kanban-prio prio-baixa">${escapeHtml(d.tipo || 'Documento')}</span>
+                  <span class="tarefas-kanban-prazo">${escapeHtml(vencTexto)}</span>
+                </div>
+                <div class="tarefas-kanban-card-actions">${botoes}</div>
+              </article>
+            `;
+          }).join('') : '<div class="tarefas-kanban-vazio">Nenhum documento nesta etapa.</div>'}
+        </div>
+      </section>
+    `;
+  }).join('')}</div>`;
+}
+
 function render(){
   if(typeof fecharMenusAcoes === 'function') fecharMenusAcoes();
   const withStatus = docs.map(d => ({...d, status: calcularStatus(d)}));
@@ -40,6 +97,15 @@ function render(){
   if(totalDocumentos) totalDocumentos.textContent=`${visiveis.length} documento${visiveis.length===1?'':'s'}`;
 
   visiveis.sort((a,b)=> (a.data ? new Date(a.data) : Infinity) - (b.data ? new Date(b.data) : Infinity));
+
+  const cardLista = document.getElementById('documentos-lista-card');
+  const wrapQuadro = document.getElementById('documentos-quadro-wrap');
+  const emQuadro = documentosViewMode === 'quadro' && Boolean(wrapQuadro);
+  if(cardLista) cardLista.classList.toggle('oculto', emQuadro);
+  if(wrapQuadro) {
+    wrapQuadro.classList.toggle('oculto', !emQuadro);
+    wrapQuadro.innerHTML = emQuadro ? renderKanbanDocumentos(visiveis) : '';
+  }
 
   const lista = document.getElementById('lista');
 

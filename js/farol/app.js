@@ -91,16 +91,106 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
         if (s.includes('pausad')) return 'status-neutro';
         return 'status-azul';
     }
+    let projectViewMode = 'lista';
+    function definirModoProjetos(modo) {
+        projectViewMode = modo === 'quadro' ? 'quadro' : 'lista';
+        render();
+    }
+    const savingProjectStatus = new Set();
+    async function mudarStatusProjetoKanban(id, novoStatus) {
+        if (savingProjectStatus.has(id)) return;
+        const p = DATA.projetos.find(x => x.id === id);
+        if (!p || (p.status || 'Ativo') === novoStatus) return;
+        const statusAnterior = p.status || 'Ativo';
+        savingProjectStatus.add(id);
+        p.status = novoStatus;
+        render();
+        try {
+            await api('saveRecord', 'projetos', { ...p, status: novoStatus });
+            DATA = await api('getData');
+            render();
+            notify(`Projeto movido para "${novoStatus}".`);
+        } catch (err) {
+            p.status = statusAnterior;
+            render();
+            notify('Erro ao atualizar projeto: ' + (err?.message || err));
+        } finally {
+            savingProjectStatus.delete(id);
+        }
+    }
+    function renderKanbanProjetos(lista) {
+        const colunas = [
+            { status: 'Ativo', titulo: 'Ativo', classe: 'col-pendente' },
+            { status: 'Em andamento', titulo: 'Em andamento', classe: 'col-andamento' },
+            { status: 'Concluído', titulo: 'Concluído', classe: 'col-concluida' },
+            { status: 'Pausado', titulo: 'Pausado', classe: 'col-neutra' }
+        ];
+        const ordenar = arr => [...arr].sort((a, b) => {
+            const diffPrio = (PRIORITY_ORDER[a?.prioridade || 'Média'] ?? 4) - (PRIORITY_ORDER[b?.prioridade || 'Média'] ?? 4);
+            if (diffPrio !== 0) return diffPrio;
+            const pa = a?.prazo || '9999-99-99';
+            const pb = b?.prazo || '9999-99-99';
+            return pa !== pb ? pa.localeCompare(pb) : String(a?.nome || '').localeCompare(String(b?.nome || ''), 'pt-BR');
+        });
+        return `<div class="tarefas-kanban-grid cols-4" data-kanban-modulo="projetos">${colunas.map(col => {
+            const itens = ordenar(lista.filter(p => (p.status || 'Ativo') === col.status));
+            return `
+                <section class="tarefas-kanban-col ${col.classe}">
+                    <header class="tarefas-kanban-head">
+                        <h4>${col.titulo}</h4>
+                        <span class="tarefas-kanban-qtd">${itens.length}</span>
+                    </header>
+                    <div class="tarefas-kanban-body">
+                        ${itens.length ? itens.map(p => {
+                            const ts = DATA.tarefas.filter(t => projectOf(t)?.id === p.id);
+                            const c = ts.filter(done).length;
+                            const pct = ts.length ? Math.round((c / ts.length) * 100) : 0;
+                            const prio = p.prioridade || 'Média';
+                            const prioClasse = prio === 'Urgente' ? 'prio-urgente' : prio === 'Alta' ? 'prio-alta' : prio === 'Baixa' ? 'prio-baixa' : 'prio-media';
+                            const st = p.status || 'Ativo';
+                            const botoesEtapa = st === 'Ativo'
+                                ? `<button type="button" class="tarefas-kbtn kbtn-andamento" onclick="mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Em andamento')">Em andamento</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Concluído')">Concluir</button>`
+                                : st === 'Em andamento'
+                                    ? `<button type="button" class="tarefas-kbtn kbtn-neutro" onclick="mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Pausado')">Pausar</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Concluído')">Concluir</button>`
+                                    : st === 'Pausado'
+                                        ? `<button type="button" class="tarefas-kbtn kbtn-andamento" onclick="mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Em andamento')">Retomar</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Concluído')">Concluir</button>`
+                                        : `<button type="button" class="tarefas-kbtn kbtn-pendente kbtn-full" onclick="mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Em andamento')">Reabrir</button>`;
+                            return `
+                                <article class="tarefas-kanban-card ${st === 'Concluído' ? 'is-done' : ''}">
+                                    <div class="tarefas-kanban-card-top">
+                                        <strong>${esc(p.nome)}</strong>
+                                        <button type="button" class="tarefas-kanban-edit-btn" onclick="edit('projetos',${argumentoJsHtml(p.id)})" title="Editar projeto" aria-label="Editar projeto">
+                                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                                        </button>
+                                    </div>
+                                    <div class="tarefas-kanban-card-sub">${esc(p.responsavel || 'Não atribuído')}${p.objetivo ? ` · ${esc(p.objetivo.length > 55 ? `${p.objetivo.slice(0, 52)}...` : p.objetivo)}` : ''}</div>
+                                    <div class="kanban-progresso-mini">
+                                        <div class="proj-progresso-trilha"><div class="proj-progresso-fill" style="width:${pct}%"></div></div>
+                                        <span>${c}/${ts.length} tarefas</span>
+                                    </div>
+                                    <div class="tarefas-kanban-card-info">
+                                        <span class="tarefas-kanban-prio ${prioClasse}">Prioridade ${esc(prio)}</span>
+                                        <span class="tarefas-kanban-prazo">${p.prazo ? dt(p.prazo) : 'Sem prazo'}</span>
+                                    </div>
+                                    <div class="tarefas-kanban-card-actions">${botoesEtapa}</div>
+                                </article>
+                            `;
+                        }).join('') : '<div class="tarefas-kanban-vazio">Nenhum projeto nesta etapa.</div>'}
+                    </div>
+                </section>
+            `;
+        }).join('')}</div>`;
+    }
     function projects() {
         const termo = String(filtroProjetoBusca || '').trim().toLocaleLowerCase('pt-BR');
         const responsaveisUnicos = [...new Set(DATA.projetos.map(p => p.responsavel).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-        const filtrados = DATA.projetos.filter(p => {
+        const filtradosBase = DATA.projetos.filter(p => {
             const casaBusca = !termo || [p.nome, p.objetivo, p.responsavel].some(v => String(v || '').toLocaleLowerCase('pt-BR').includes(termo));
-            const casaStatus = !filtroProjetoStatus || (p.status || 'Ativo') === filtroProjetoStatus;
             const casaPrio = !filtroProjetoPrioridade || (p.prioridade || 'Média') === filtroProjetoPrioridade;
             const casaResp = !filtroProjetoResponsavel || (p.responsavel || '') === filtroProjetoResponsavel;
-            return casaBusca && casaStatus && casaPrio && casaResp;
+            return casaBusca && casaPrio && casaResp;
         });
+        const filtrados = filtradosBase.filter(p => !filtroProjetoStatus || (p.status || 'Ativo') === filtroProjetoStatus);
 
         const totalPaginas = Math.max(1, Math.ceil(filtrados.length / PROJETOS_POR_PAGINA));
         paginaProjetos = Math.max(1, Math.min(paginaProjetos, totalPaginas));
@@ -158,7 +248,9 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
                     </div>
                 </section>
 
-                <section class="card projetos-tabela-card">
+                ${projectViewMode === 'quadro'
+                    ? renderKanbanProjetos(filtroProjetoStatus ? filtrados : filtradosBase)
+                    : `<section class="card projetos-tabela-card">
                     <div class="projetos-tabela-topo">
                         <div>
                             <h3>Projetos cadastrados</h3>
@@ -247,7 +339,7 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
                             <button type="button" class="primary" onclick="typeof trocarAbaProjetos==='function'?trocarAbaProjetos('cadastro'):newRecord('projetos')">+ Cadastrar projeto</button>
                         </div>
                     `}
-                </section>
+                </section>`}
             </div>
         `;
     }
