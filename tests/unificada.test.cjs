@@ -14,7 +14,7 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     const {w,d}=current;
     const original=w.localStorage.getItem('farol:dados:v1');
     assert.equal(d.querySelectorAll('#nav > button').length,10);
-    assert.deepEqual([...d.querySelectorAll('#nav > .nav-grupo')].map(item=>item.textContent),['PRINCIPAL','GOVERNANÇA','EXECUÇÃO','COLEGIADOS','GESTÃO']);
+    assert.deepEqual([...d.querySelectorAll('#nav > .nav-grupo')].map(item=>item.textContent),['PRINCIPAL','GOVERNANÇA','EXECUÇÃO','ALINHAMENTOS','GESTÃO']);
     assert.deepEqual([...d.querySelectorAll('#nav > button')].map(item=>item.textContent.trim()),['Dashboard','Normativos','Acompanhamento de Auditoria','Inventário de Software','Projetos','Tarefas','Agenda','Reuniões','Atas','Responsáveis e acessos']);
     assert.ok(d.getElementById('busca-global'));
     assert.ok(d.getElementById('painel-notificacoes'));
@@ -90,6 +90,7 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     await w.mudarStatusProjetoKanban(projId,'Em andamento');
     assert.equal(d.querySelectorAll('[data-kanban-modulo="projetos"] .col-andamento .tarefas-kanban-card').length,1,'Mudar status no quadro de Projetos move o cartão');
     w.definirModoProjetos('lista');
+    assert.ok(d.querySelector('.projetos-tabela .actions-toggle'),'Projetos usa botão de 3 pontinhos em Ações');
     w.go('novo-normativo');set(frame.contentWindow,'#f-nome','Rascunho preservado');
     const frameWindow=frame.contentWindow;
     w.go('tarefas');
@@ -157,6 +158,7 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     const audRecente=JSON.parse(w.localStorage.getItem('normatic:auditorias:v1')).find(a=>a.assunto==='Nova auditoria de teste');
     await w.mudarStatusAuditoriaKanban(audRecente.id,'Em implementação');
     w.definirModoAuditoria('lista');
+    assert.ok(d.querySelector('.auditoria-acompanhamento-tabela .actions-toggle'),'Auditoria usa botão de 3 pontinhos em Ações');
     w.abrirHistoricoAuditoria(audRecente.id);
     assert.equal(d.querySelectorAll('.mudancas-modulo[data-mudancas-modulo="auditorias"] .inventario-hist-grupo').length,1,'Aba Histórico de mudanças em Auditoria agrupa alterações do item cadastrado');
     assert.equal(d.querySelectorAll('.mudancas-modulo[data-mudancas-modulo="auditorias"] .inventario-hist-evento').length,2,'Troca rápida no quadro de Auditoria registra evento no histórico');
@@ -202,6 +204,7 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     await w.mudarSituacaoInventarioKanban(swId,'Homologação');
     assert.equal(d.querySelectorAll('[data-kanban-modulo="inventario"] .col-andamento .tarefas-kanban-card').length,1,'Troca rápida no quadro de Inventário move o software para Homologação');
     w.definirModoInventario('lista');
+    assert.ok(d.querySelector('.inventario-tabela .actions-toggle'),'Inventário usa botão de 3 pontinhos em Ações');
     w.abrirFichaSoftwareInventario(swId);
     assert.ok(d.getElementById('inventario-ficha-modal-overlay').classList.contains('open'),'Modal de ficha completa abre');
     w.fecharFichaSoftwareInventario();

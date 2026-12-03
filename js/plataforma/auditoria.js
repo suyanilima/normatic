@@ -1045,11 +1045,15 @@ function renderVisualizacaoAuditorias() {
                   <td class="col-inicio">${escapeHtml(formatarDataAuditoria(item.inicioAcompanhamento))}</td>
                   <td class="col-tempo">${escapeHtml(calcularTempoAguardandoAuditoria(item.inicioAcompanhamento, item.status))}</td>
                   <td class="col-acoes">
-                    <div class="auditoria-row-actions">
-                      <button type="button" class="secondary" onclick="visualizarDetalhesAuditoria(${argumentoJsHtml(item.id)})">Ver</button>
-                      <button type="button" class="secondary" onclick="abrirHistoricoAuditoria(${argumentoJsHtml(item.id)})">Histórico</button>
-                      <button type="button" class="secondary" onclick="editarAuditoria(${argumentoJsHtml(item.id)})">Editar</button>
-                      <button type="button" class="secondary danger" onclick="excluirAuditoria(${argumentoJsHtml(item.id)})">Excluir</button>
+                    <div class="actions">
+                      <button type="button" class="actions-toggle" onclick="toggleAcoes(event,${argumentoJsHtml('aud-' + item.id)})" aria-label="Ações">⋮</button>
+                      <div class="actions-dropdown" id="acoes-aud-${escapeHtml(item.id)}">
+                        <button type="button" onclick="visualizarDetalhesAuditoria(${argumentoJsHtml(item.id)})">Ver detalhes</button>
+                        <button type="button" onclick="abrirHistoricoAuditoria(${argumentoJsHtml(item.id)})">Histórico de mudanças</button>
+                        <button type="button" onclick="editarAuditoria(${argumentoJsHtml(item.id)})">Editar</button>
+                        <div class="divider"></div>
+                        <button type="button" class="del" onclick="excluirAuditoria(${argumentoJsHtml(item.id)})">Excluir</button>
+                      </div>
                     </div>
                   </td>
                 </tr>

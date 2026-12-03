@@ -902,13 +902,78 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
   white-space: nowrap;
 }
 
+.proj-th-acoes {
+  text-align: right !important;
+}
+
+.proj-col-acoes,
+.col-acoes {
+  text-align: right;
+  width: 64px;
+}
+
 .proj-col-acoes .proj-acoes-wrap,
-.proj-col-acoes .actions {
+.proj-col-acoes .actions,
+.col-acoes .actions {
   display: flex;
   justify-content: flex-end;
   align-items: center;
   gap: 6px;
   flex-wrap: nowrap;
+}
+
+.plataforma-unificada .actions-toggle {
+  width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  border: 1px solid var(--border) !important;
+  background: #fff !important;
+  color: var(--ink-soft) !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.plataforma-unificada .actions-toggle:hover,
+.plataforma-unificada .actions-toggle.open {
+  border-color: var(--gov-blue-light) !important;
+  color: var(--gov-blue) !important;
+  background: var(--gov-blue-bg) !important;
+}
+
+.actions-dropdown button {
+  width: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 9px 10px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--ink) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+}
+
+.actions-dropdown button:hover {
+  background: var(--gov-blue-bg) !important;
+  color: var(--gov-blue) !important;
+}
+
+.actions-dropdown button.del {
+  color: var(--red) !important;
+}
+
+.actions-dropdown button.del:hover {
+  background: var(--red-bg) !important;
+  color: var(--red) !important;
 }
 
 .proj-col-acoes button {

@@ -53,7 +53,7 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
     function actions(n, id) { return `<div class="actions"><button class="secondary" onclick="edit(${argumentoJsHtml(n)},${argumentoJsHtml(id)})">Editar</button><button class="secondary danger" onclick="removeRecord(${argumentoJsHtml(n)},${argumentoJsHtml(id)})">Excluir</button></div>`; }
     function taskCard(t) { const isDone = done(t); return `<article class="task-card ${isDone ? 'is-done' : ''}"><div class="task-head"><button type="button" class="complete-toggle ${isDone ? 'checked' : ''}" title="${isDone ? 'Reabrir tarefa' : 'Marcar como concluída'}" aria-label="${isDone ? 'Reabrir tarefa' : 'Concluir tarefa'}" onclick="changeStatus(${argumentoJsHtml(t.id)},'${isDone ? 'A fazer' : 'Concluída'}')">${isDone ? 'Reabrir' : 'Concluir'}</button><div class="task-main"><h4>${esc(t.titulo)}</h4>${priority(t)}${colorTag(t)}<p class="muted">${esc(t.responsavel || 'Não atribuído')} · ${dt(t.prazo)}</p></div></div><div class="actions"><button type="button" class="${isDone ? 'secondary' : 'primary'} complete-action" onclick="changeStatus(${argumentoJsHtml(t.id)},'${isDone ? 'A fazer' : 'Concluída'}')">${isDone ? 'Reabrir tarefa' : 'Concluir tarefa'}</button>${taskStatus(t) === 'A fazer' ? `<button class="secondary" onclick="changeStatus(${argumentoJsHtml(t.id)},'Em andamento')">Iniciar</button>` : ''}<button class="secondary" onclick="edit('tarefas',${argumentoJsHtml(t.id)})">Editar</button></div></article>`; }
     function board(ts) { return `<div class="board">${[['A fazer', 'A fazer'], ['Em andamento', 'Em andamento'], ['Concluída', 'Concluído']].map(([s, title]) => `<div class="lane"><h4>${title} · ${ts.filter(t => taskStatus(t) === s).length}</h4>${ts.filter(t => taskStatus(t) === s).map(taskCard).join('') || '<p class="muted">Nenhuma tarefa</p>'}</div>`).join('')}</div>`; }
-    function projectTaskRows(ts) { return `<div class="simple-list">${ts.map(t => `<div class="simple-task"><div class="simple-task-info"><b>${esc(t.titulo)}</b><div class="task-meta">${priority(t)}<span class="tag">${esc(taskStatus(t))}</span><span>${esc(t.responsavel || 'Sem responsável')}</span><span>${dt(t.prazo)}</span></div></div><div class="actions"><button class="secondary" onclick="viewTask(${argumentoJsHtml(t.id)})">Visualizar</button><button class="secondary" onclick="edit('tarefas',${argumentoJsHtml(t.id)})">Editar</button><button class="secondary" onclick="changeStatus(${argumentoJsHtml(t.id)},'${done(t) ? 'A fazer' : 'Concluída'}')">${done(t) ? 'Reabrir' : 'Concluir'}</button><button class="secondary danger" onclick="removeRecord('tarefas',${argumentoJsHtml(t.id)})">Excluir</button></div></div>`).join('') || '<p class="muted">Nenhuma tarefa neste projeto.</p>'}</div>`; }
+    function projectTaskRows(ts, prefix = 'subtar') { return `<div class="simple-list">${ts.map(t => `<div class="simple-task"><div class="simple-task-info"><b>${esc(t.titulo)}</b><div class="task-meta">${priority(t)}<span class="tag">${esc(taskStatus(t))}</span><span>${esc(t.responsavel || 'Sem responsável')}</span><span>${dt(t.prazo)}</span></div></div><div class="actions"><button type="button" class="actions-toggle" onclick="toggleAcoes(event,${argumentoJsHtml(prefix + '-' + t.id)})" aria-label="Ações">⋮</button><div class="actions-dropdown" id="acoes-${esc(prefix + '-' + t.id)}"><button type="button" onclick="viewTask(${argumentoJsHtml(t.id)})">Visualizar</button><button type="button" onclick="changeStatus(${argumentoJsHtml(t.id)},'${done(t) ? 'A fazer' : 'Concluída'}')">${done(t) ? 'Reabrir' : 'Concluir'}</button><button type="button" onclick="edit('tarefas',${argumentoJsHtml(t.id)})">Editar</button><div class="divider"></div><button type="button" class="del" onclick="removeRecord('tarefas',${argumentoJsHtml(t.id)})">Excluir</button></div></div></div>`).join('') || '<p class="muted">Nenhuma tarefa neste projeto.</p>'}</div>`; }
     function showResponsibleTasks(name) { ocultarAcoesCompromisso();
         const tasks = DATA.tarefas.filter(t => (t.responsavel || 'Não atribuído') === name);
         document.getElementById('detailsTitle').textContent = 'Tarefas de ' + name;
@@ -296,12 +296,14 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
                                                 </td>
                                                 <td class="proj-col-prazo">${p.prazo ? dt(p.prazo) : '—'}</td>
                                                 <td class="proj-col-acoes">
-                                                    <div class="proj-acoes-wrap">
-                                                        <button type="button" class="secondary" onclick="toggleProject(${argumentoJsHtml(p.id)})">${expandido ? 'Ocultar' : `Tarefas (${ts.length})`}</button>
-                                                        <button type="button" class="primary" onclick="newRecord('tarefas',{projeto_id:${argumentoJsHtml(p.id)}})">+ Tarefa</button>
-                                                        <div class="actions">
-                                                            <button type="button" class="secondary" onclick="edit('projetos',${argumentoJsHtml(p.id)})">Editar</button>
-                                                            <button type="button" class="secondary danger" onclick="removeRecord('projetos',${argumentoJsHtml(p.id)})">Excluir</button>
+                                                    <div class="actions">
+                                                        <button type="button" class="actions-toggle" onclick="toggleAcoes(event,${argumentoJsHtml('proj-' + p.id)})" aria-label="Ações">⋮</button>
+                                                        <div class="actions-dropdown" id="acoes-proj-${esc(p.id)}">
+                                                            <button type="button" onclick="toggleProject(${argumentoJsHtml(p.id)})">${expandido ? 'Ocultar tarefas' : `Tarefas (${ts.length})`}</button>
+                                                            <button type="button" onclick="newRecord('tarefas',{projeto_id:${argumentoJsHtml(p.id)}})">Nova tarefa</button>
+                                                            <button type="button" onclick="edit('projetos',${argumentoJsHtml(p.id)})">Editar</button>
+                                                            <div class="divider"></div>
+                                                            <button type="button" class="del" onclick="removeRecord('projetos',${argumentoJsHtml(p.id)})">Excluir</button>
                                                         </div>
                                                     </div>
                                                 </td>
@@ -471,25 +473,134 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
         </section>
       `;
 
+      const classeStatusTarefa = st => st === 'Concluída' ? 'status-verde' : st === 'Em andamento' ? 'status-ambar' : 'status-azul';
+      const tabelaTarefasHtml = ts.length
+        ? `<div class="projetos-tabela-wrap">
+            <table class="projetos-tabela tarefas-tabela-lista">
+              <thead>
+                <tr>
+                  <th>Tarefa</th>
+                  <th>Projeto</th>
+                  <th>Responsável</th>
+                  <th>Prioridade</th>
+                  <th>Status</th>
+                  <th>Prazo</th>
+                  <th class="proj-th-acoes" style="text-align:right">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${ts.map(t => {
+                  const proj = projectOf(t);
+                  const st = taskStatus(t);
+                  const stExibicao = st === 'A fazer' ? 'Pendente' : st;
+                  return `
+                    <tr class="task-entry">
+                      <td class="proj-col-nome">
+                        <strong>${esc(t.titulo)}</strong>
+                        ${t.observacoes ? `<small>${esc(t.observacoes)}</small>` : ''}
+                      </td>
+                      <td class="proj-col-resp">${esc(proj?.nome || 'Sem projeto')}</td>
+                      <td class="proj-col-resp">${esc(t.responsavel || 'Sem responsável')}</td>
+                      <td class="proj-col-prio">${priority(t)}</td>
+                      <td class="proj-col-status"><span class="dash-status-pill ${classeStatusTarefa(st)}">${esc(stExibicao)}</span></td>
+                      <td class="proj-col-prazo">${t.prazo ? dt(t.prazo) : '—'}</td>
+                      <td class="proj-col-acoes">
+                        <div class="actions">
+                          <button type="button" class="actions-toggle" onclick="toggleAcoes(event,${argumentoJsHtml('tar-' + t.id)})" aria-label="Ações">⋮</button>
+                          <div class="actions-dropdown" id="acoes-tar-${esc(t.id)}">
+                            <button type="button" onclick="viewTask(${argumentoJsHtml(t.id)})">Visualizar</button>
+                            ${st === 'A fazer' ? `<button type="button" onclick="changeStatus(${argumentoJsHtml(t.id)},'Em andamento')">Em andamento</button>` : ''}
+                            <button type="button" onclick="changeStatus(${argumentoJsHtml(t.id)},'${done(t) ? 'A fazer' : 'Concluída'}')">${done(t) ? 'Reabrir' : 'Concluir'}</button>
+                            <button type="button" onclick="edit('tarefas',${argumentoJsHtml(t.id)})">Editar</button>
+                            <div class="divider"></div>
+                            <button type="button" class="del" onclick="removeRecord('tarefas',${argumentoJsHtml(t.id)})">Excluir</button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`
+        : `<div class="tarefas-vazio">
+            <div class="tarefas-vazio-icone" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <h3>Nenhuma tarefa encontrada</h3>
+            <p>Altere os filtros ou crie uma nova tarefa para distribuir as entregas da equipe.</p>
+            <button type="button" class="primary" onclick="typeof trocarAbaTarefas==='function'?trocarAbaTarefas('cadastro'):newRecord('tarefas')">+ Criar primeira tarefa</button>
+          </div>`;
+
       const corpoHtml = taskViewMode === 'quadro'
         ? renderKanbanTarefas(ordenarTarefasPorPrioridade(DATA.tarefas))
-        : `<section class="card tarefas-lista-card">${ts.length
-            ? `<div class="task-table page-scroll">${projectTaskRows(ts).replace('<div class="simple-list">', '').replace(/<\/div>$/, '')}</div>`
-            : `<div class="tarefas-vazio">
-                <div class="tarefas-vazio-icone" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m9 12 2 2 4-4"/></svg>
-                </div>
-                <h3>Nenhuma tarefa encontrada</h3>
-                <p>Altere os filtros ou crie uma nova tarefa para distribuir as entregas da equipe.</p>
-                <button type="button" class="primary" onclick="typeof trocarAbaTarefas==='function'?trocarAbaTarefas('cadastro'):newRecord('tarefas')">+ Criar primeira tarefa</button>
-              </div>`
-          }</section>`;
+        : `<section class="card projetos-tabela-card">${tabelaTarefasHtml}</section>`;
 
       return `<div class="tarefas-modulo">${taskViewMode === 'quadro' ? '' : filtrosHtml}${corpoHtml}</div>`;
     }
     let openPerson = null;
     function togglePerson(id) { openPerson = openPerson === id ? null : id; render(); }
-    function people() { return `<div class="section-heading"><div><h3>Responsáveis</h3></div><span class="muted">${DATA.responsaveis.length} responsáveis</span></div><div class="page-scroll">${DATA.responsaveis.map(p => { const ts = DATA.tarefas.filter(t => t.responsavel === p.nome), c = ts.filter(done).length; return `<section class="card person-entry"><div class="item"><div style="flex:1;min-width:0"><b>${esc(p.nome)}</b><p class="muted">${esc(p.email || 'Sem e-mail')} · ${ts.length} tarefas · ${c} concluídas</p></div><div class="actions"><button class="secondary" onclick="togglePerson(${argumentoJsHtml(p.id)})">${openPerson === p.id ? 'Ocultar tarefas' : 'Visualizar tarefas'}</button>${actions('responsaveis', p.id)}</div></div>${openPerson === p.id ? projectTaskRows(ts) : ''}</section>`; }).join('') || '<section class="card empty-state"><div class="empty-icon">♙</div><h3>Uma equipe, muitas possibilidades</h3><p>Cadastre responsáveis para os projetos e tarefas.</p><button class="primary" onclick="newRecord(&quot;responsaveis&quot;)">+ Adicionar responsável</button></section>'}</div>`; }
+    function people() {
+      return `
+        <section class="card projetos-tabela-card">
+          <div class="projetos-tabela-topo">
+            <div>
+              <h3>Responsáveis</h3>
+              <p class="muted">${DATA.responsaveis.length} ${DATA.responsaveis.length === 1 ? 'responsável cadastrado' : 'responsáveis cadastrados'}</p>
+            </div>
+          </div>
+          ${DATA.responsaveis.length ? `
+            <div class="projetos-tabela-wrap">
+              <table class="projetos-tabela responsaveis-tabela">
+                <thead>
+                  <tr>
+                    <th>Responsável</th>
+                    <th>E-mail</th>
+                    <th>Tarefas vinculadas</th>
+                    <th class="proj-th-acoes" style="text-align:right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${DATA.responsaveis.map(p => {
+                    const ts = DATA.tarefas.filter(t => t.responsavel === p.nome);
+                    const c = ts.filter(done).length;
+                    const expandido = openPerson === p.id;
+                    return `
+                      <tr class="person-entry ${expandido ? 'is-expanded' : ''}">
+                        <td class="proj-col-nome"><strong>${esc(p.nome)}</strong></td>
+                        <td class="proj-col-resp">${esc(p.email || 'Sem e-mail')}</td>
+                        <td class="proj-col-resp">${ts.length} ${ts.length === 1 ? 'tarefa' : 'tarefas'} · ${c} ${c === 1 ? 'concluída' : 'concluídas'}</td>
+                        <td class="proj-col-acoes">
+                          <div class="actions">
+                            <button type="button" class="actions-toggle" onclick="toggleAcoes(event,${argumentoJsHtml('resp-' + p.id)})" aria-label="Ações">⋮</button>
+                            <div class="actions-dropdown" id="acoes-resp-${esc(p.id)}">
+                              <button type="button" onclick="togglePerson(${argumentoJsHtml(p.id)})">${expandido ? 'Ocultar tarefas' : `Visualizar tarefas (${ts.length})`}</button>
+                              <button type="button" onclick="edit('responsaveis',${argumentoJsHtml(p.id)})">Editar</button>
+                              <div class="divider"></div>
+                              <button type="button" class="del" onclick="removeRecord('responsaveis',${argumentoJsHtml(p.id)})">Excluir</button>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                      ${expandido ? `
+                        <tr class="projeto-tarefas-expandida">
+                          <td colspan="4">
+                            <div class="projeto-tarefas-box">
+                              <div class="projeto-tarefas-box-head"><span>Tarefas de ${esc(p.nome)} (${ts.length})</span></div>
+                              ${projectTaskRows(ts, 'resptar')}
+                            </div>
+                          </td>
+                        </tr>
+                      ` : ''}
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : '<div class="tarefas-vazio"><div class="empty-icon">♙</div><h3>Uma equipe, muitas possibilidades</h3><p>Cadastre responsáveis para os projetos e tarefas.</p><button class="primary" onclick="newRecord(&quot;responsaveis&quot;)">+ Adicionar responsável</button></div>'}
+        </section>
+      `;
+    }
     let selectedCalendarDay = today();
     function calendarEvents(date) { return [...DATA.agenda.filter(a => a.data === date).map(a => ({ n: 'agenda', id: a.id, title: a.titulo, at: a.hora || 'Compromisso', prio: 'Média' })), ...DATA.projetos.filter(p => p.prazo === date).map(p => ({ n: 'projetos', id: p.id, title: p.nome, at: 'Projeto', prio: p.prioridade || 'Média' })), ...DATA.tarefas.filter(t => t.prazo === date).map(t => ({ n: 'tarefas', id: t.id, title: t.titulo, at: 'Tarefa', prio: t.prioridade || 'Média' }))]; }
     function calendarPriority(e) { return 'priority-' + (({ 'Baixa': 'low', 'Média': 'medium', 'Alta': 'high', 'Urgente': 'urgent' })[e.prio] || 'medium'); }

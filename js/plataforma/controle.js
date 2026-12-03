@@ -479,10 +479,12 @@ function painelServidoresTre() {
                       <td class="proj-col-resp">${escapeHtml(item.cargo || '—')}</td>
                       ${podeEditar ? `
                         <td class="proj-col-acoes">
-                          <div class="proj-acoes-wrap">
-                            <div class="actions">
-                              <button type="button" class="secondary" onclick="abrirModalServidorTre(${argumentoJsHtml(item.id)})">Editar</button>
-                              <button type="button" class="secondary danger" onclick="confirmarExclusaoServidorTre(${argumentoJsHtml(item.id)})">Excluir</button>
+                          <div class="actions">
+                            <button type="button" class="actions-toggle" onclick="toggleAcoes(event,${argumentoJsHtml('srv-' + item.id)})" aria-label="Ações">⋮</button>
+                            <div class="actions-dropdown" id="acoes-srv-${escapeHtml(item.id)}">
+                              <button type="button" onclick="abrirModalServidorTre(${argumentoJsHtml(item.id)})">Editar</button>
+                              <div class="divider"></div>
+                              <button type="button" class="del" onclick="confirmarExclusaoServidorTre(${argumentoJsHtml(item.id)})">Excluir</button>
                             </div>
                           </div>
                         </td>

@@ -892,15 +892,17 @@ function renderAbaVisualizacaoInventario() {
                     </div>
                   </td>
                   <td class="proj-col-acoes">
-                    <div class="proj-acoes-wrap">
-                      <button type="button" class="secondary" onclick="abrirFichaSoftwareInventario(${argumentoJsHtml(item.id)})">Ver ficha</button>
-                      <button type="button" class="secondary" onclick="abrirHistoricoDoSoftware(${argumentoJsHtml(item.id)})">Histórico</button>
-                      ${podeEditar ? `
-                        <div class="actions">
-                          <button type="button" class="secondary" onclick="editarSoftwareInventario(${argumentoJsHtml(item.id)})">Editar</button>
-                          <button type="button" class="secondary danger" onclick="excluirSoftwareInventario(${argumentoJsHtml(item.id)})">Excluir</button>
-                        </div>
-                      ` : ''}
+                    <div class="actions">
+                      <button type="button" class="actions-toggle" onclick="toggleAcoes(event,${argumentoJsHtml('inv-' + item.id)})" aria-label="Ações">⋮</button>
+                      <div class="actions-dropdown" id="acoes-inv-${escapeHtml(item.id)}">
+                        <button type="button" onclick="abrirFichaSoftwareInventario(${argumentoJsHtml(item.id)})">Ver ficha</button>
+                        <button type="button" onclick="abrirHistoricoDoSoftware(${argumentoJsHtml(item.id)})">Histórico de mudanças</button>
+                        ${podeEditar ? `
+                          <button type="button" onclick="editarSoftwareInventario(${argumentoJsHtml(item.id)})">Editar</button>
+                          <div class="divider"></div>
+                          <button type="button" class="del" onclick="excluirSoftwareInventario(${argumentoJsHtml(item.id)})">Excluir</button>
+                        ` : ''}
+                      </div>
                     </div>
                   </td>
                 </tr>

@@ -44,7 +44,7 @@ const {open} = require('./integracao.test.cjs');
       assert.equal(holder.querySelectorAll('button').length, 1);
       assert.equal(holder.querySelector('img'), null);
     }
-    for (const [route, selector] of [['projetos','.project-entry .actions button'], ['tarefas','.simple-task .actions button']]) {
+    for (const [route, selector] of [['projetos','.project-entry .actions-dropdown button[onclick^="edit"]'], ['tarefas','.task-entry .actions-dropdown button[onclick^="viewTask"]']]) {
       w.go(route);
       let received;
       w.edit = (table, id) => received = id;
