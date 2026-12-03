@@ -1,11 +1,11 @@
 .plataforma-unificada .gestao-navegacao { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 18px; }
-.plataforma-unificada .gestao-navegacao button { width: auto; min-height: 40px; padding: 0 18px; border-radius: 10px; font-weight: 600; }
+.plataforma-unificada .gestao-navegacao > button { width: auto; min-height: 40px; padding: 0 18px; margin: 0; border-radius: 10px; font-weight: 600; }
+.plataforma-unificada .gestao-navegacao > button.btn-exportar-subnav { border-color: #BFDBFE; background: #EFF6FF; color: var(--gov-blue); }
+.plataforma-unificada .gestao-navegacao > button.btn-exportar-subnav:hover { background: var(--gov-blue); border-color: var(--gov-blue); color: #fff; }
 .plataforma-unificada .gestao-navegacao .active { background: var(--gov-blue); border-color: var(--gov-blue); color: #fff; }
 .plataforma-unificada .gestao-navegacao button.gestao-acao-direita { margin-left: auto; background: var(--gov-blue); border-color: var(--gov-blue); color: #fff; }
 .plataforma-unificada .gestao-navegacao .tarefas-modo-toggle.gestao-acao-direita,
-.auditoria-tabs .tarefas-modo-toggle.gestao-acao-direita { margin-left: auto; background: #fff; border: 1px solid #DCE4F0; color: #475569; }
-.gestao-acoes-direita { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.plataforma-unificada .gestao-navegacao .gestao-acoes-direita button.primary { background: var(--gov-blue); border-color: var(--gov-blue); color: #fff; }
+.auditoria-tabs .tarefas-modo-toggle.gestao-acao-direita { margin-left: auto; margin-top: 0; margin-bottom: 0; background: #fff; border: 1px solid #DCE4F0; color: #475569; }
 .documento-incorporado .documentos-exportar-campo { display: none; }
 .plataforma-unificada .documental-area { min-width: 0; margin-bottom: 24px; }
 html.modal-aberto,
@@ -415,7 +415,20 @@ html.em-iframe-plataforma.modal-aberto #historico-modal-overlay.open {
 
 .tarefas-kanban-grid.cols-4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
+}
+
+.tarefas-kanban-grid.cols-4 .tarefas-kanban-col {
+  padding: 14px 13px 16px;
+}
+
+.tarefas-kanban-grid.cols-4 .tarefas-kanban-card {
+  padding: 12px 13px;
+}
+
+.tarefas-kanban-grid.cols-4 .tarefas-kbtn {
+  padding: 0 6px !important;
+  font-size: 12px !important;
 }
 
 .tarefas-kanban-col {
@@ -745,19 +758,21 @@ html.em-iframe-plataforma.modal-aberto #historico-modal-overlay.open {
   white-space: nowrap;
 }
 
-@media (max-width: 1260px) {
+@media (max-width: 860px) {
+  .tarefas-kanban-grid {
+    grid-template-columns: 1fr;
+  }
   .tarefas-kanban-grid.cols-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-
-@media (max-width: 980px) {
-  .tarefas-kanban-grid,
-  .tarefas-kanban-grid.cols-4 {
-    grid-template-columns: 1fr;
-  }
   .tarefas-kanban-col {
     min-height: 180px;
+  }
+}
+
+@media (max-width: 560px) {
+  .tarefas-kanban-grid.cols-4 {
+    grid-template-columns: 1fr;
   }
 }
 

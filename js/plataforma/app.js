@@ -327,10 +327,13 @@ render = function() {
   if(documental || historicoNormativos) {
     subnav.setAttribute('aria-label', 'Normativos');
     const modoNormativos = typeof normativosViewMode !== 'undefined' ? normativosViewMode : 'lista';
-    const acoesNormativos = page === 'normativos'
-      ? `<div class="gestao-acoes-direita">${typeof renderToggleModoVisao === 'function' ? renderToggleModoVisao(modoNormativos, 'definirModoNormativosPlataforma', 'Modo de exibição dos normativos', '') : ''}<button type="button" class="primary" onclick="frameDocumentos?.contentWindow?.prepararRelatorioDocumentosFiltrados?.()">Exportar relatório</button></div>`
+    const btnExportar = page === 'normativos'
+      ? `<button type="button" class="secondary btn-exportar-subnav" onclick="frameDocumentos?.contentWindow?.prepararRelatorioDocumentosFiltrados?.()">Exportar relatório</button>`
       : '';
-    subnav.innerHTML = `<button type="button" class="secondary ${page==='normativos'?'active':''}" ${page==='normativos'?'aria-current="page"':''} onclick="go('normativos')">Visualização</button><button type="button" class="secondary ${page==='novo-normativo'?'active':''}" ${page==='novo-normativo'?'aria-current="page"':''} onclick="go('novo-normativo')">Cadastrar normativo</button><button type="button" class="secondary ${historicoNormativos?'active':''}" ${historicoNormativos?'aria-current="page"':''} onclick="abrirHistoricoNormativos()">Histórico de mudanças</button>${acoesNormativos}`;
+    const toggleNormativos = page === 'normativos' && typeof renderToggleModoVisao === 'function'
+      ? renderToggleModoVisao(modoNormativos, 'definirModoNormativosPlataforma', 'Modo de exibição dos normativos')
+      : '';
+    subnav.innerHTML = `<button type="button" class="secondary ${page==='normativos'?'active':''}" ${page==='normativos'?'aria-current="page"':''} onclick="go('normativos')">Visualização</button><button type="button" class="secondary ${page==='novo-normativo'?'active':''}" ${page==='novo-normativo'?'aria-current="page"':''} onclick="go('novo-normativo')">Cadastrar normativo</button><button type="button" class="secondary ${historicoNormativos?'active':''}" ${historicoNormativos?'aria-current="page"':''} onclick="abrirHistoricoNormativos()">Histórico de mudanças</button>${btnExportar}${toggleNormativos}`;
   } else if(page === 'projetos') {
     subnav.setAttribute('aria-label', 'Projetos');
     const modoProj = abaProjetos === 'visualizacao' && typeof renderToggleModoVisao === 'function'

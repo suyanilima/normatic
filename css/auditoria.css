@@ -9,13 +9,15 @@
 .auditoria-tabs {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 
-.auditoria-tabs button {
+.auditoria-tabs > button {
   width: auto;
   min-height: 40px;
   padding: 0 18px;
+  margin: 0;
   border-radius: 10px;
   font-weight: 600;
 }
