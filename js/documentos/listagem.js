@@ -98,13 +98,16 @@ function render(){
 
   visiveis.sort((a,b)=> (a.data ? new Date(a.data) : Infinity) - (b.data ? new Date(b.data) : Infinity));
 
+  const blocoFiltros = document.querySelector('.documentos-filtros-bloco');
   const cardLista = document.getElementById('documentos-lista-card');
   const wrapQuadro = document.getElementById('documentos-quadro-wrap');
   const emQuadro = documentosViewMode === 'quadro' && Boolean(wrapQuadro);
+  if(blocoFiltros) blocoFiltros.classList.toggle('oculto', emQuadro);
   if(cardLista) cardLista.classList.toggle('oculto', emQuadro);
   if(wrapQuadro) {
+    const todosOrdenados = [...withStatus].sort((a,b)=> (a.data ? new Date(a.data) : Infinity) - (b.data ? new Date(b.data) : Infinity));
     wrapQuadro.classList.toggle('oculto', !emQuadro);
-    wrapQuadro.innerHTML = emQuadro ? renderKanbanDocumentos(visiveis) : '';
+    wrapQuadro.innerHTML = emQuadro ? renderKanbanDocumentos(todosOrdenados) : '';
   }
 
   const lista = document.getElementById('lista');

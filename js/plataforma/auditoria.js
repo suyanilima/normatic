@@ -955,6 +955,13 @@ function renderVisualizacaoAuditorias() {
     </div>
   ` : '';
 
+  if (auditoriaViewMode === 'quadro') {
+    return `
+      <span id="auditoria-total-texto" hidden>${auditoriasLista.length} registros</span>
+      ${renderKanbanAuditorias(auditoriasLista)}
+    `;
+  }
+
   return `
     <section class="card auditoria-filtros-card">
       <div class="auditoria-filtros-grid">

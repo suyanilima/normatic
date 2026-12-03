@@ -70,6 +70,7 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     frame.contentWindow.fecharModalResumo();
     assert.ok(!d.body.classList.contains('iframe-modal-aberto'),'Fechar modal restaura o fluxo normal do iframe');
     w.definirModoNormativosPlataforma('quadro');
+    assert.ok(frame.contentDocument.querySelector('.documentos-filtros-bloco').classList.contains('oculto'),'Barra de filtros oculta no modo Quadro de Normativos');
     assert.equal(frame.contentDocument.querySelectorAll('[data-kanban-modulo="normativos"] .tarefas-kanban-col').length,4,'Quatro colunas no modo Quadro de Normativos');
     w.definirModoNormativosPlataforma('lista');
     assert.ok(frame.contentDocument.getElementById('documentos-quadro-wrap').classList.contains('oculto'),'Voltar para Lista oculta o quadro de Normativos');
@@ -77,6 +78,7 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     await w.FarolStorage.api('saveRecord','projetos',{nome:'Projeto Estratégico',prioridade:'Alta',status:'Ativo',prazo:'2099-06-01'});
     await w.refresh();
     w.definirModoProjetos('quadro');
+    assert.equal(d.querySelector('#content .auditoria-filtros-card'),null,'Barra de filtros oculta no modo Quadro de Projetos');
     assert.equal(d.querySelectorAll('[data-kanban-modulo="projetos"] .tarefas-kanban-col').length,4,'Quatro colunas no modo Quadro de Projetos');
     const projId=JSON.parse(w.localStorage.getItem('farol:dados:v1')).projetos[0].id;
     await w.mudarStatusProjetoKanban(projId,'Em andamento');
@@ -144,6 +146,7 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     await w.salvarFormularioAuditoria();
     assert.ok(d.getElementById('auditoria-total-texto').textContent.includes('28 registros'),'Nova auditoria cadastrada atualiza o total');
     w.definirModoAuditoria('quadro');
+    assert.equal(d.querySelector('#content .auditoria-filtros-card'),null,'Barra de filtros oculta no modo Quadro de Auditoria');
     assert.equal(d.querySelectorAll('[data-kanban-modulo="auditorias"] .tarefas-kanban-col').length,3,'Três colunas no modo Quadro de Auditoria');
     const audRecente=JSON.parse(w.localStorage.getItem('normatic:auditorias:v1')).find(a=>a.assunto==='Nova auditoria de teste');
     await w.mudarStatusAuditoriaKanban(audRecente.id,'Em implementação');
@@ -188,6 +191,7 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     assert.ok(d.getElementById('inventario-total-texto').textContent.includes('1 solução'),'Software cadastrado aparece na visualização');
     const swId=JSON.parse(w.localStorage.getItem('normatic:inventario-software:v1'))[0].id;
     w.definirModoInventario('quadro');
+    assert.equal(d.querySelector('#content .auditoria-filtros-card'),null,'Barra de filtros oculta no modo Quadro de Inventário');
     assert.equal(d.querySelectorAll('[data-kanban-modulo="inventario"] .tarefas-kanban-col').length,4,'Quatro colunas no modo Quadro de Inventário');
     await w.mudarSituacaoInventarioKanban(swId,'Homologação');
     assert.equal(d.querySelectorAll('[data-kanban-modulo="inventario"] .col-andamento .tarefas-kanban-card').length,1,'Troca rápida no quadro de Inventário move o software para Homologação');

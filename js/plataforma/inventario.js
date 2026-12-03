@@ -797,6 +797,13 @@ function renderAbaVisualizacaoInventario() {
     </div>
   ` : '';
 
+  if (inventarioViewMode === 'quadro') {
+    return `
+      <span id="inventario-total-texto" hidden>${inventarioSoftwareLista.length} ${inventarioSoftwareLista.length === 1 ? 'solução' : 'soluções'}</span>
+      ${renderKanbanInventario(inventarioSoftwareLista, podeEditar)}
+    `;
+  }
+
   return `
     <section class="card auditoria-filtros-card">
       <div class="inventario-filtros-grid">

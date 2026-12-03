@@ -215,7 +215,9 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
 
         return `
             <div class="projetos-modulo">
-                <section class="card auditoria-filtros-card">
+                ${projectViewMode === 'quadro'
+                    ? renderKanbanProjetos(DATA.projetos)
+                    : `<section class="card auditoria-filtros-card">
                     <div class="auditoria-filtros-grid">
                         <div class="auditoria-field">
                             <label for="proj-busca">Buscar</label>
@@ -248,9 +250,7 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
                     </div>
                 </section>
 
-                ${projectViewMode === 'quadro'
-                    ? renderKanbanProjetos(filtroProjetoStatus ? filtrados : filtradosBase)
-                    : `<section class="card projetos-tabela-card">
+                <section class="card projetos-tabela-card">
                     <div class="projetos-tabela-topo">
                         <div>
                             <h3>Projetos cadastrados</h3>
@@ -472,7 +472,7 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
       `;
 
       const corpoHtml = taskViewMode === 'quadro'
-        ? renderKanbanTarefas(filtradasBase)
+        ? renderKanbanTarefas(ordenarTarefasPorPrioridade(DATA.tarefas))
         : `<section class="card tarefas-lista-card">${ts.length
             ? `<div class="task-table page-scroll">${projectTaskRows(ts).replace('<div class="simple-list">', '').replace(/<\/div>$/, '')}</div>`
             : `<div class="tarefas-vazio">
@@ -485,7 +485,7 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
               </div>`
           }</section>`;
 
-      return `<div class="tarefas-modulo">${filtrosHtml}${corpoHtml}</div>`;
+      return `<div class="tarefas-modulo">${taskViewMode === 'quadro' ? '' : filtrosHtml}${corpoHtml}</div>`;
     }
     let openPerson = null;
     function togglePerson(id) { openPerson = openPerson === id ? null : id; render(); }
