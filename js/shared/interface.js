@@ -66,6 +66,7 @@ document.addEventListener('keydown', event => {
     'delete-reuniao-modal-overlay': 'fecharModalExcluirReuniao',
     'delete-minuta-modal-overlay': 'fecharModalExcluirMinuta',
     'delete-registro-modal-overlay': 'cancelarConfirmacaoExclusao',
+    'relatorio-modal-overlay': 'fecharRelatorio',
     'exportar-ata-modal-overlay': 'fecharModalExportarAta',
     'edit-reuniao-modal-overlay': 'fecharModalEditarReuniao',
     'cancelar-reuniao-modal-overlay': 'fecharCancelamentoReuniao',

@@ -69,6 +69,11 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     assert.equal(w.getComputedStyle(frame).position,'fixed','Iframe ocupa toda a janela enquanto um modal de normativo está aberto');
     frame.contentWindow.fecharModalResumo();
     assert.ok(!d.body.classList.contains('iframe-modal-aberto'),'Fechar modal restaura o fluxo normal do iframe');
+    frame.contentWindow.prepararRelatorioDocumentosFiltrados();
+    assert.ok(frame.contentDocument.documentElement.classList.contains('modal-aberto'),'Modal Exportar relatório ativa modal-aberto no iframe evitando fundo duplicado');
+    assert.equal(frame.contentWindow.getComputedStyle(frame.contentDocument.getElementById('relatorio-modal-overlay')).backgroundColor,'rgba(0, 0, 0, 0)','Overlay do relatório fica transparente dentro do iframe para exibir a plataforma ao fundo');
+    frame.contentWindow.fecharRelatorio();
+    assert.ok(!d.body.classList.contains('iframe-modal-aberto'),'Fechar relatório restaura o fluxo normal do iframe');
     w.definirModoNormativosPlataforma('quadro');
     assert.ok(frame.contentDocument.querySelector('.documentos-filtros-bloco').classList.contains('oculto'),'Barra de filtros oculta no modo Quadro de Normativos');
     assert.equal(frame.contentDocument.querySelectorAll('[data-kanban-modulo="normativos"] .tarefas-kanban-col').length,4,'Quatro colunas no modo Quadro de Normativos');

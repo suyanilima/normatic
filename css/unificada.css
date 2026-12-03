@@ -60,12 +60,7 @@ html.em-iframe-plataforma.modal-aberto body > .wrap {
   height: 0 !important;
   overflow: hidden !important;
 }
-html.em-iframe-plataforma.modal-aberto #modal-overlay.open,
-html.em-iframe-plataforma.modal-aberto #delete-modal-overlay.open,
-html.em-iframe-plataforma.modal-aberto #edit-modal-overlay.open,
-html.em-iframe-plataforma.modal-aberto #resumo-modal-overlay.open,
-html.em-iframe-plataforma.modal-aberto #notificar-modal-overlay.open,
-html.em-iframe-plataforma.modal-aberto #historico-modal-overlay.open {
+html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
   position: fixed !important;
   inset: 0 !important;
   width: 100vw !important;
