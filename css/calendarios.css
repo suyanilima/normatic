@@ -252,6 +252,10 @@
 /* ===== COLUNA DIREITA: CALENDÁRIO DUPLO MINIMALISTA ===== */
 
 .modulo-farol .agenda-mini-col {
+  position: static;
+  inset: auto;
+  width: auto;
+  height: auto;
   padding-left: 28px;
   border-left: 1px solid #EEF2F7;
   min-width: 0;

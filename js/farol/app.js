@@ -756,7 +756,7 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
               <div class="agenda-timeline-lista">${timelineHtml}</div>
             </div>
 
-            <aside class="calendar-main agenda-mini-col" aria-label="Calendário de navegação">
+            <div class="calendar-main agenda-mini-col" role="region" aria-label="Calendário de navegação">
               <div class="calendar-toolbar agenda-mini-toolbar" aria-label="Navegação da agenda">
                 <b aria-live="polite">${mesAtual.titulo}</b>
                 <div class="agenda-mini-nav-btns">
@@ -781,7 +781,7 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
                 <span class="legend-item"><i class="legend-dot dot-projetos"></i> Projeto</span>
                 <span class="legend-item"><i class="legend-dot dot-tarefas"></i> Tarefa</span>
               </div>
-            </aside>
+            </div>
           </div>
         </section>
       `;
