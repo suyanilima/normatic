@@ -68,21 +68,6 @@ function ocultarEsqueleto(alvo=document.querySelector('.view.active')){
   alvo.removeAttribute('aria-busy');
 }
 
-async function executarComCarregamento(operacao, opcoes={}){
-  const alvo = opcoes.alvo || document.querySelector('.view.active');
-  const atraso = Number.isFinite(opcoes.atraso) ? opcoes.atraso : 350;
-  const temporizador = setTimeout(()=>mostrarEsqueleto(alvo), atraso);
-  try{
-    return await operacao();
-  }catch(erro){
-    mostrarTelaErro(erro?.status === 403 ? 403 : erro?.status === 404 ? 404 : 500);
-    throw erro;
-  }finally{
-    clearTimeout(temporizador);
-    ocultarEsqueleto(alvo);
-  }
-}
-
 window.addEventListener('offline',()=>mostrarTelaErro('offline'));
 window.addEventListener('online',()=>{
   if(estadoSistemaAtual === 'offline') ocultarTelaErro();

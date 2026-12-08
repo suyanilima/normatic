@@ -6,7 +6,6 @@ let relatorioVisiveis={documentos:[],reunioes:[]};
 let relatorioFocoAnterior=null;
 let relatorioOrigemAtual='documentos';
 
-function opcoesRelatorio(valores,todos='Todos'){return `<option value="">${todos}</option>${valores.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('')}`;}
 function camposRelatorio(tipo,campos){return campos.map(([id,nome])=>`<label class="relatorio-check"><input type="checkbox" data-campo="${tipo}" value="${id}" checked> ${nome}</label>`).join('');}
 function garantirModalRelatorio(){
   if(document.getElementById('relatorio-modal-overlay'))return;
@@ -69,7 +68,6 @@ function renderRegistrosRelatorio(tipo){
 }
 function aplicarFiltrosRelatorio(tipo){relatorioSelecao[tipo]=new Set(registrosFiltradosRelatorio(tipo).map(i=>i.id));renderRegistrosRelatorio(tipo);}
 function selecionarRegistroRelatorio(tipo,id,marcado){marcado?relatorioSelecao[tipo].add(id):relatorioSelecao[tipo].delete(id);atualizarContadorRelatorio(tipo);}
-function marcarVisiveisRelatorio(tipo,marcar){registrosFiltradosRelatorio(tipo).forEach(i=>marcar?relatorioSelecao[tipo].add(i.id):relatorioSelecao[tipo].delete(i.id));renderRegistrosRelatorio(tipo);}
 function atualizarContadorRelatorio(tipo){const e=document.getElementById(`relatorio-contador-${tipo}`),n=relatorioSelecao[tipo].size;if(e)e.textContent=`${n} selecionado${n===1?'':'s'}`;}
 function selecionarRegistroParaRelatorio(tipo,id,marcado){
   marcado?relatorioSelecao[tipo].add(id):relatorioSelecao[tipo].delete(id);
@@ -256,7 +254,6 @@ function gerarRelatorioPdf(cabecalhos,linhas,total,tipo='documentos'){
   });
   pdf.save(`relatorio_normatic_${tipo}_${todayStr()}.pdf`);toast(`<b>PDF Normatic exportado</b> — ${total} registro${total===1?'':'s'}.`,'valido');
 }
-function exportarRelatorio(){abrirRelatorio('documentos');}
 function exportarRelatorioReunioes(){
   let contexto=null;
   if(typeof visualizacaoReunioes!=='undefined' && visualizacaoReunioes==='calendario' && typeof calendarioReunioesMes!=='undefined'){

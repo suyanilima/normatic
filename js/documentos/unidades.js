@@ -145,10 +145,6 @@ function localizarUnidadeDocumento(codigo){
   return null;
 }
 
-function contagemDocumentosUnidade(codigo){
-  return docs.filter(doc=>(doc.unidade || doc.gestorSetor)===codigo).length;
-}
-
 function documentoPertenceUnidadeSelecionada(doc){
   if(!unidadeSelecionadaDocumentos) return true;
   if(unidadeSelecionadaDocumentos==='SEM_UNIDADE') return !doc.unidade;

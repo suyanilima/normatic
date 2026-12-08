@@ -41,16 +41,6 @@ function converterItemListaEmParagrafo(itemLista, posicionarNoInicio = false){
   selecao.addRange(range);
 }
 
-function removerListaEditorMinuta(){
-  if(!editorMinutaAtivo) return;
-  editorMinutaAtivo.focus();
-  const selecao = window.getSelection();
-  const noAtual = selecao?.anchorNode?.nodeType === 1 ? selecao.anchorNode : selecao?.anchorNode?.parentElement;
-  if(!noAtual?.closest?.('li')) return;
-  document.execCommand('outdent', false, null);
-  atualizarContadorEditorMinuta(editorMinutaAtivo);
-}
-
 function aplicarClasseTextoMinuta(classe, tag = 'span'){
   if(!editorMinutaAtivo) return;
   editorMinutaAtivo.focus();
@@ -122,29 +112,6 @@ function confirmarInsercaoTabelaMinuta(){
   }
   atualizarContadorEditorMinuta(editorMinutaAtivo);
   selecaoTabelaMinuta = null;
-}
-
-function alternarEspacamentoEditorMinuta(){
-  if(!editorMinutaAtivo) return;
-  editorMinutaAtivo.focus();
-  const selecao = window.getSelection();
-  if(!selecao?.rangeCount) return;
-  const range = selecao.getRangeAt(0);
-  let ancestral = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement;
-  const compacto = ancestral?.closest?.('.letras-compactas');
-  if(compacto && editorMinutaAtivo.contains(compacto)){
-    compacto.replaceWith(...compacto.childNodes);
-    return;
-  }
-  if(range.collapsed) return;
-  const span = document.createElement('span');
-  span.className = 'letras-compactas';
-  span.appendChild(range.extractContents());
-  range.insertNode(span);
-  selecao.removeAllRanges();
-  const novoRange = document.createRange();
-  novoRange.selectNodeContents(span);
-  selecao.addRange(novoRange);
 }
 
 function colarTextoSimplesEditor(evento){

@@ -67,19 +67,6 @@ function filtrarAtas(){
   renderEscolhaReuniaoMinuta();
 }
 
-function abrirAtasComFiltro(situacao=''){
-  setTab('minutas');
-  ['minuta-busca-reuniao','minuta-filtro-ano','minuta-filtro-unidade'].forEach(id=>{
-    const campo=document.getElementById(id);
-    if(campo) campo.value='';
-  });
-  const filtroSituacao=document.getElementById('ata-filtro-situacao');
-  if(filtroSituacao) filtroSituacao.value=situacao;
-  paginaAtas=1;
-  renderEscolhaReuniaoMinuta();
-  document.querySelector('.ata-filtros-card')?.scrollIntoView({behavior:'smooth',block:'start'});
-}
-
 function limparFiltrosAtas(){
   ['minuta-busca-reuniao','minuta-filtro-ano','minuta-filtro-unidade','ata-filtro-situacao'].forEach(id=>{
     const campo=document.getElementById(id);

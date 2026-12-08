@@ -1,26 +1,222 @@
-/* Busca, pendências, painel operacional e auditoria usam exclusivamente os registros existentes. */
-let filtroNotificacoes='todas', abaResponsaveis='responsaveis', eventosAuditoria=[];
-const CHAVE_NOTIFICACOES_LIDAS='normatic:notificacoes-lidas:v1';
-function leiturasNotificacoes(){try{return JSON.parse(localStorage.getItem(CHAVE_NOTIFICACOES_LIDAS)||'{}');}catch(_){return {};}}
-function idNotificacao(item){return `${item.tipo}:${item.id}:${item.texto}`;}
-const textoControle=value=>String(value??'').toLocaleLowerCase('pt-BR');
-function dadosControle(nome){ try{if(window.NormaticCloud?.enabled)return window.NormaticCloud.readCollection(nome);const local={documentos:typeof docs==='undefined'?[]:docs,reunioes:typeof reunioes==='undefined'?[]:reunioes,atas:typeof minutasHistorico==='undefined'?[]:minutasHistorico,projetos:typeof DATA==='undefined'?[]:DATA.projetos,tarefas:typeof DATA==='undefined'?[]:DATA.tarefas,responsaveis:typeof DATA==='undefined'?[]:DATA.responsaveis,compromissos:typeof DATA==='undefined'?[]:DATA.agenda};return local[nome]||[];}catch(_){return [];} }
-function hojeControle(){return typeof todayStr==='function'?todayStr():new Date().toISOString().slice(0,10);}
-function statusDocumentoControle(doc){try{return calcularStatus(doc);}catch(_){return '';}}
-function notificacoesAtuais(){
- const docs=dadosControle('documentos'), reunioes=dadosControle('reunioes'), atas=dadosControle('atas'), hoje=hojeControle();
- const itens=[];
- docs.filter(d=>d.semNormativo||d.tipo==='Sem normativo'||['Alerta','Vencido'].includes(statusDocumentoControle(d))).forEach(d=>itens.push({tipo:'documentos',titulo:d.nome||'Documento',texto:d.semNormativo?'Sem normativo':'Exige acompanhamento',id:d.id}));
- reunioes.filter(r=>!r.cancelada&&r.data>=hoje).sort((a,b)=>a.data.localeCompare(b.data)).slice(0,8).forEach(r=>itens.push({tipo:'reunioes',titulo:r.pauta||r.frequencia||'Reunião',texto:`Agendada para ${r.data}`,id:r.id}));
- reunioes.filter(r=>!atas.some(a=>a.reuniao?.id===r.id)&&r.data<hoje&&!r.cancelada).forEach(r=>itens.push({tipo:'atas',titulo:r.pauta||r.frequencia||'Reunião',texto:'Reunião sem ata registrada',id:r.id}));
- return itens.map(item=>({...item,chave:idNotificacao(item)}));
+/* Busca, pendências, servidores e histórico de atividades usam exclusivamente os registros existentes. */
+let filtroNotificacoes = 'todas';
+let abaResponsaveis = 'responsaveis';
+let eventosAuditoria = [];
+
+const CHAVE_NOTIFICACOES_LIDAS = 'normatic:notificacoes-lidas:v1';
+
+function leiturasNotificacoes() {
+  try {
+    return JSON.parse(localStorage.getItem(CHAVE_NOTIFICACOES_LIDAS) || '{}');
+  } catch (_) {
+    return {};
+  }
 }
-function renderizarNotificacoes(){const lista=notificacoesAtuais(),lidas=leiturasNotificacoes(),visiveis=filtroNotificacoes==='todas'?lista:lista.filter(i=>i.tipo===filtroNotificacoes),naoLidas=lista.filter(i=>!lidas[i.chave]);const total=document.getElementById('notificacoes-total');if(total)total.textContent=naoLidas.length||'';const marcar=document.getElementById('notificacoes-marcar-lidas');if(marcar)marcar.disabled=!naoLidas.length;const alvo=document.getElementById('notificacoes-lista');if(!alvo)return;alvo.innerHTML=visiveis.length?visiveis.map(i=>`<button type="button" class="notificacao-item ${lidas[i.chave]?'notificacao-lida':''}" onclick="abrirResultadoBusca(${argumentoJsHtml(i.tipo)},${argumentoJsHtml(i.id)})"><strong>${escapeHtml(i.titulo)}</strong><small>${escapeHtml(i.texto)}${lidas[i.chave]?' · Lida':''}</small></button>`).join(''):'<p class="muted">Nenhuma pendência neste filtro.</p>';document.querySelectorAll('.notificacoes-filtros button').forEach(b=>b.classList.toggle('ativo',b.textContent.toLocaleLowerCase('pt-BR')===(filtroNotificacoes==='todas'?'todas':filtroNotificacoes)));}
-function marcarTodasNotificacoesLidas(){const lidas=leiturasNotificacoes();notificacoesAtuais().forEach(item=>lidas[item.chave]=Date.now());localStorage.setItem(CHAVE_NOTIFICACOES_LIDAS,JSON.stringify(lidas));renderizarNotificacoes();}
-function alternarNotificacoes(){const painel=document.getElementById('painel-notificacoes');painel.hidden=!painel.hidden;if(!painel.hidden)renderizarNotificacoes();}
-function filtrarNotificacoes(tipo){filtroNotificacoes=tipo;renderizarNotificacoes();}
-function atualizarBuscaGlobal(valor){const anterior=document.getElementById('busca-resultados');anterior?.remove();const termo=textoControle(valor).trim();if(termo.length<2)return;const listaAud=typeof auditoriasLista!=='undefined'&&Array.isArray(auditoriasLista)?auditoriasLista:(typeof carregarAuditoriasLocal==='function'?carregarAuditoriasLocal():[]);const listaInv=typeof inventarioSoftwareLista!=='undefined'&&Array.isArray(inventarioSoftwareLista)?inventarioSoftwareLista:[];const listaSrv=typeof obterCatalogoServidores==='function'?obterCatalogoServidores():[];const fontes=[['documentos','Normativos',dadosControle('documentos'),r=>r.nome,r=>[r.nome,r.sei,r.gestorNome,r.gestorSetor,r.unidade]],['auditorias','Auditoria',listaAud,r=>`${r.processoSei} · Rec. ${r.numeroRecomendacao}`,r=>[r.processoSei,r.assunto,r.numeroAchado,r.numeroRecomendacao,r.descricaoRecomendacao,r.unidadeResponsavel]],['inventario','Inventário',listaInv,r=>r.sigla?`${r.codigo} · ${r.nome} (${r.sigla})`:`${r.codigo} · ${r.nome}`,r=>[r.codigo,r.nome,r.sigla,r.unidadeResponsavel,r.tecnologias,r.gestorTecnico,r.gestorNegocio]],['reunioes','Reuniões',dadosControle('reunioes'),r=>r.pauta||r.frequencia,r=>[r.pauta,r.frequencia,r.data,r.numeroEventoSei]],['atas','Atas',dadosControle('atas'),r=>r.reuniao?.pauta||r.reuniao?.frequencia,r=>[r.reuniao?.pauta,r.reuniao?.frequencia]],['tarefas','Tarefas',dadosControle('tarefas'),r=>r.titulo,r=>[r.titulo,r.responsavel,r.prazo]],['projetos','Projetos',dadosControle('projetos'),r=>r.nome,r=>[r.nome,r.responsavel,r.objetivo]],['responsaveis','Responsáveis',dadosControle('responsaveis'),r=>r.nome,r=>[r.nome,r.email]],['servidores','Servidores',listaSrv,r=>`${r.nome} (${r.setor||'Sem setor'})`,r=>[r.nome,r.setor,r.cargo,r.email]]];const resultados=fontes.flatMap(([tipo,rotulo,linhas,nome,campos])=>linhas.filter(r=>textoControle(campos(r).filter(Boolean).join(' ')).includes(termo)).map(r=>({tipo,rotulo,id:r.id||r.codigo,titulo:nome(r)||rotulo}))).slice(0,10);const caixa=document.createElement('section');caixa.id='busca-resultados';caixa.className='busca-resultados';caixa.innerHTML=resultados.length?resultados.map(r=>`<button type="button" onclick="abrirResultadoBusca(${argumentoJsHtml(r.tipo)},${argumentoJsHtml(r.id)})"><strong>${escapeHtml(r.titulo)}</strong><small>${escapeHtml(r.rotulo)}</small></button>`).join(''):'<p class="muted">Nenhum registro encontrado.</p>';document.querySelector('.plataforma-topbar')?.append(caixa);}
-function abrirResultadoBusca(tipo,id){document.getElementById('busca-resultados')?.remove();document.getElementById('painel-notificacoes').hidden=true;if(tipo==='documentos'){go('normativos');setTimeout(()=>frameDocumentos?.contentWindow?.abrirDocumentoDashboard?.(id),0);return;}if(tipo==='auditorias'){go('auditorias');setTimeout(()=>{if(typeof visualizarDetalhesAuditoria==='function')visualizarDetalhesAuditoria(id);},0);return;}if(tipo==='inventario'){go('inventario');setTimeout(()=>{if(typeof abrirFichaSoftwareInventario==='function')abrirFichaSoftwareInventario(id);},0);return;}if(tipo==='servidores'){abaResponsaveis='servidores';go('responsaveis');return;}if(tipo==='reunioes'||tipo==='atas'){go(tipo==='atas'?'minutas':'reunioes');return;}go(tipo==='tarefas'?'tarefas':tipo==='projetos'?'projetos':'responsaveis');}
+
+function idNotificacao(item) {
+  return `${item.tipo}:${item.id}:${item.texto}`;
+}
+
+const textoControle = value => String(value ?? '').toLocaleLowerCase('pt-BR');
+
+function dadosControle(nome) {
+  try {
+    if (window.NormaticCloud?.enabled) return window.NormaticCloud.readCollection(nome);
+    const local = {
+      documentos: typeof docs === 'undefined' ? [] : docs,
+      reunioes: typeof reunioes === 'undefined' ? [] : reunioes,
+      atas: typeof minutasHistorico === 'undefined' ? [] : minutasHistorico,
+      projetos: typeof DATA === 'undefined' ? [] : DATA.projetos,
+      tarefas: typeof DATA === 'undefined' ? [] : DATA.tarefas,
+      responsaveis: typeof DATA === 'undefined' ? [] : DATA.responsaveis,
+      compromissos: typeof DATA === 'undefined' ? [] : DATA.agenda
+    };
+    return local[nome] || [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function hojeControle() {
+  return typeof todayStr === 'function' ? todayStr() : new Date().toISOString().slice(0, 10);
+}
+
+function statusDocumentoControle(doc) {
+  try {
+    return calcularStatus(doc);
+  } catch (_) {
+    return '';
+  }
+}
+
+function notificacoesAtuais() {
+  const listaDocs = dadosControle('documentos');
+  const listaReu = dadosControle('reunioes');
+  const listaAtas = dadosControle('atas');
+  const hoje = hojeControle();
+  const itens = [];
+
+  listaDocs
+    .filter(d => d.semNormativo || d.tipo === 'Sem normativo' || ['Alerta', 'Vencido'].includes(statusDocumentoControle(d)))
+    .forEach(d => itens.push({
+      tipo: 'documentos',
+      titulo: d.nome || 'Documento',
+      texto: d.semNormativo ? 'Sem normativo' : 'Exige acompanhamento',
+      id: d.id
+    }));
+
+  listaReu
+    .filter(r => !r.cancelada && r.data >= hoje)
+    .sort((a, b) => a.data.localeCompare(b.data))
+    .slice(0, 8)
+    .forEach(r => itens.push({
+      tipo: 'reunioes',
+      titulo: r.pauta || r.frequencia || 'Reunião',
+      texto: `Agendada para ${r.data}`,
+      id: r.id
+    }));
+
+  listaReu
+    .filter(r => !listaAtas.some(a => a.reuniao?.id === r.id) && r.data < hoje && !r.cancelada)
+    .forEach(r => itens.push({
+      tipo: 'atas',
+      titulo: r.pauta || r.frequencia || 'Reunião',
+      texto: 'Reunião sem ata registrada',
+      id: r.id
+    }));
+
+  return itens.map(item => ({ ...item, chave: idNotificacao(item) }));
+}
+
+function renderizarNotificacoes() {
+  const lista = notificacoesAtuais();
+  const lidas = leiturasNotificacoes();
+  const visiveis = filtroNotificacoes === 'todas'
+    ? lista
+    : lista.filter(i => i.tipo === filtroNotificacoes);
+  const naoLidas = lista.filter(i => !lidas[i.chave]);
+
+  const total = document.getElementById('notificacoes-total');
+  if (total) total.textContent = naoLidas.length || '';
+
+  const marcar = document.getElementById('notificacoes-marcar-lidas');
+  if (marcar) marcar.disabled = !naoLidas.length;
+
+  const alvo = document.getElementById('notificacoes-lista');
+  if (!alvo) return;
+
+  alvo.innerHTML = visiveis.length
+    ? visiveis.map(i => `
+        <button type="button" class="notificacao-item ${lidas[i.chave] ? 'notificacao-lida' : ''}" onclick="abrirResultadoBusca(${argumentoJsHtml(i.tipo)},${argumentoJsHtml(i.id)})">
+          <strong>${escapeHtml(i.titulo)}</strong>
+          <small>${escapeHtml(i.texto)}${lidas[i.chave] ? ' · Lida' : ''}</small>
+        </button>
+      `).join('')
+    : '<p class="muted">Nenhuma pendência neste filtro.</p>';
+
+  document.querySelectorAll('.notificacoes-filtros button').forEach(b => {
+    const ativo = b.textContent.toLocaleLowerCase('pt-BR') === (filtroNotificacoes === 'todas' ? 'todas' : filtroNotificacoes);
+    b.classList.toggle('ativo', ativo);
+  });
+}
+
+function marcarTodasNotificacoesLidas() {
+  const lidas = leiturasNotificacoes();
+  notificacoesAtuais().forEach(item => { lidas[item.chave] = Date.now(); });
+  localStorage.setItem(CHAVE_NOTIFICACOES_LIDAS, JSON.stringify(lidas));
+  renderizarNotificacoes();
+}
+
+function alternarNotificacoes() {
+  const painel = document.getElementById('painel-notificacoes');
+  painel.hidden = !painel.hidden;
+  if (!painel.hidden) renderizarNotificacoes();
+}
+
+function filtrarNotificacoes(tipo) {
+  filtroNotificacoes = tipo;
+  renderizarNotificacoes();
+}
+
+function atualizarBuscaGlobal(valor) {
+  document.getElementById('busca-resultados')?.remove();
+  const termo = textoControle(valor).trim();
+  if (termo.length < 2) return;
+
+  const listaAud = typeof auditoriasLista !== 'undefined' && Array.isArray(auditoriasLista)
+    ? auditoriasLista
+    : (typeof carregarAuditoriasLocal === 'function' ? carregarAuditoriasLocal() : []);
+  const listaInv = typeof inventarioSoftwareLista !== 'undefined' && Array.isArray(inventarioSoftwareLista)
+    ? inventarioSoftwareLista
+    : [];
+  const listaSrv = typeof obterCatalogoServidores === 'function' ? obterCatalogoServidores() : [];
+
+  const fontes = [
+    ['documentos', 'Normativos', dadosControle('documentos'), r => r.nome, r => [r.nome, r.sei, r.gestorNome, r.gestorSetor, r.unidade]],
+    ['auditorias', 'Auditoria', listaAud, r => `${r.processoSei} · Rec. ${r.numeroRecomendacao}`, r => [r.processoSei, r.assunto, r.numeroAchado, r.numeroRecomendacao, r.descricaoRecomendacao, r.unidadeResponsavel]],
+    ['inventario', 'Inventário', listaInv, r => (r.sigla ? `${r.codigo} · ${r.nome} (${r.sigla})` : `${r.codigo} · ${r.nome}`), r => [r.codigo, r.nome, r.sigla, r.unidadeResponsavel, r.tecnologias, r.gestorTecnico, r.gestorNegocio]],
+    ['reunioes', 'Reuniões', dadosControle('reunioes'), r => r.pauta || r.frequencia, r => [r.pauta, r.frequencia, r.data, r.numeroEventoSei]],
+    ['atas', 'Atas', dadosControle('atas'), r => r.reuniao?.pauta || r.reuniao?.frequencia, r => [r.reuniao?.pauta, r.reuniao?.frequencia]],
+    ['tarefas', 'Tarefas', dadosControle('tarefas'), r => r.titulo, r => [r.titulo, r.responsavel, r.prazo]],
+    ['projetos', 'Projetos', dadosControle('projetos'), r => r.nome, r => [r.nome, r.responsavel, r.objetivo]],
+    ['responsaveis', 'Responsáveis', dadosControle('responsaveis'), r => r.nome, r => [r.nome, r.email]],
+    ['servidores', 'Servidores', listaSrv, r => `${r.nome} (${r.setor || 'Sem setor'})`, r => [r.nome, r.setor, r.cargo, r.email]]
+  ];
+
+  const resultados = fontes
+    .flatMap(([tipo, rotulo, linhas, nome, campos]) => linhas
+      .filter(r => textoControle(campos(r).filter(Boolean).join(' ')).includes(termo))
+      .map(r => ({ tipo, rotulo, id: r.id || r.codigo, titulo: nome(r) || rotulo })))
+    .slice(0, 10);
+
+  const caixa = document.createElement('section');
+  caixa.id = 'busca-resultados';
+  caixa.className = 'busca-resultados';
+  caixa.innerHTML = resultados.length
+    ? resultados.map(r => `
+        <button type="button" onclick="abrirResultadoBusca(${argumentoJsHtml(r.tipo)},${argumentoJsHtml(r.id)})">
+          <strong>${escapeHtml(r.titulo)}</strong>
+          <small>${escapeHtml(r.rotulo)}</small>
+        </button>
+      `).join('')
+    : '<p class="muted">Nenhum registro encontrado.</p>';
+
+  document.querySelector('.plataforma-topbar')?.append(caixa);
+}
+
+function abrirResultadoBusca(tipo, id) {
+  document.getElementById('busca-resultados')?.remove();
+  document.getElementById('painel-notificacoes').hidden = true;
+  if (tipo === 'documentos') {
+    go('normativos');
+    setTimeout(() => frameDocumentos?.contentWindow?.abrirDocumentoDashboard?.(id), 0);
+    return;
+  }
+  if (tipo === 'auditorias') {
+    go('auditorias');
+    setTimeout(() => {
+      if (typeof visualizarDetalhesAuditoria === 'function') visualizarDetalhesAuditoria(id);
+    }, 0);
+    return;
+  }
+  if (tipo === 'inventario') {
+    go('inventario');
+    setTimeout(() => {
+      if (typeof abrirFichaSoftwareInventario === 'function') abrirFichaSoftwareInventario(id);
+    }, 0);
+    return;
+  }
+  if (tipo === 'servidores') {
+    abaResponsaveis = 'servidores';
+    go('responsaveis');
+    return;
+  }
+  if (tipo === 'reunioes' || tipo === 'atas') {
+    go(tipo === 'atas' ? 'minutas' : 'reunioes');
+    return;
+  }
+  go(tipo === 'tarefas' ? 'tarefas' : tipo === 'projetos' ? 'projetos' : 'responsaveis');
+}
 const HISTORICO_POR_PAGINA = 15;
 let paginaHistoricoAtividades = 1;
 let filtroHistoricoBusca = '';

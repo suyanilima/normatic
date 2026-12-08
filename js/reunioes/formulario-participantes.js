@@ -146,12 +146,6 @@ function notificarReuniao(id){
   toast('A notificação ficará disponível após a integração dos participantes com os usuários e contatos do sistema.', 'alerta');
 }
 
-function executarAcaoReuniao(acao, id){
-  if(acao === 'editar') editarReuniao(id);
-  if(acao === 'excluir') excluirReuniao(id);
-  if(acao === 'notificar') notificarReuniao(id);
-}
-
 function adicionarParticipanteReuniao(){
   const campo = document.getElementById('r-participante-input');
   const campoSetor = document.getElementById('r-participante-setor');

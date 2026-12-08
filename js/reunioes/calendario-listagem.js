@@ -81,16 +81,6 @@ function selecionarDiaCalendarioReunioes(chave){
   abrirModalElemento('agenda-dia-reuniao-modal-overlay');
 }
 
-function navegarCalendarioReunioes(direcao){
-  calendarioReunioesMes=new Date(calendarioReunioesMes.getFullYear(),calendarioReunioesMes.getMonth()+direcao,1);
-  calendarioReunioesDia=chaveDataCalendario(calendarioReunioesMes);
-  renderCalendarioReunioes();
-}
-
-function irHojeCalendarioReunioes(){
-  const hoje=new Date();calendarioReunioesMes=new Date(hoje.getFullYear(),hoje.getMonth(),1);calendarioReunioesDia=todayStr();renderCalendarioReunioes();
-}
-
 function renderReunioes(){
   if(typeof renderDashboard === 'function') renderDashboard();
   const lista = document.getElementById('reunioes-lista');
@@ -335,12 +325,6 @@ function popularDocumentosNovaReuniao(){
     select.appendChild(opt);
   });
   select._sincronizarSeletorPersonalizado?.();
-}
-
-function sugerirProximoCodigoReuniao(){
-  const ano = new Date().getFullYear();
-  const reunioesAno = (typeof reunioes !== 'undefined' ? reunioes : []).filter(r => (r.data || '').startsWith(String(ano)));
-  return `REU-${ano}-${String(reunioesAno.length + 1).padStart(2,'0')}`;
 }
 
 let reuniaoPontualEditandoId = null;
