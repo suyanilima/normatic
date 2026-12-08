@@ -28,6 +28,12 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
       assert.equal(w.calendarEvents(date).length,1); assert.equal(w.calendarEvents(date)[0].n,type);
     }
     assert.equal(w.localStorage.getItem('farol:dados:v1'),original,'Filtrar não altera dados');
+    assert.equal(d.querySelector('.agenda-principal-corpo')?.dataset.agendaModo,'semana','Agenda abre em modo Semana por padrão');
+    w.definirModoAgenda('dia');
+    assert.equal(d.querySelector('.agenda-principal-corpo')?.dataset.agendaModo,'dia','Alternar para modo Dia funciona');
+    w.definirModoAgenda('mes');
+    assert.equal(d.querySelector('.agenda-principal-corpo')?.dataset.agendaModo,'mes','Alternar para modo Mês funciona');
+    w.definirModoAgenda('semana');
     w.go('reunioes');
     assert.equal(d.getElementById('reunioes-visualizacao-lista').hidden,false);
     assert.equal(d.getElementById('add').style.display,'none');
