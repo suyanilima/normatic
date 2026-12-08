@@ -33,6 +33,9 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     assert.equal(d.getElementById('add').style.display,'none');
     d.getElementById('aba-cadastrar-reuniao').click();
     assert.ok(d.getElementById('modal-escolha-reuniao-overlay').classList.contains('open'));
+    d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    assert.ok(!d.getElementById('modal-escolha-reuniao-overlay').classList.contains('open'),'Tecla Escape fecha o modal de escolha de reunião');
+    d.getElementById('aba-cadastrar-reuniao').click();
     d.getElementById('btn-escolher-reuniao-pontual').click();
     assert.ok(d.getElementById('modal-nova-reuniao-overlay').classList.contains('open'));
     assert.equal(d.querySelector('label[for="nr-codigo"]').textContent.trim(),'Evento SEI','Campo da reunião pontual rotulado como Evento SEI');
@@ -197,6 +200,11 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     set(w,'#inv-unidade-responsavel','STI');
     await w.salvarFormularioInventario();
     assert.ok(d.getElementById('inventario-total-texto').textContent.includes('1 solução'),'Software cadastrado aparece na visualização');
+    w.atualizarBuscaGlobal('AGRECOM');
+    assert.ok(d.getElementById('busca-resultados')?.textContent.includes('AGRECOM'),'Busca global encontra itens do Inventário de Software');
+    w.atualizarBuscaGlobal('0009999-00.2026');
+    assert.ok(d.getElementById('busca-resultados')?.textContent.includes('0009999-00.2026'),'Busca global encontra recomendações de Auditoria');
+    d.getElementById('busca-resultados')?.remove();
     const swId=JSON.parse(w.localStorage.getItem('normatic:inventario-software:v1'))[0].id;
     w.definirModoInventario('quadro');
     assert.equal(d.querySelector('#content .auditoria-filtros-card'),null,'Barra de filtros oculta no modo Quadro de Inventário');

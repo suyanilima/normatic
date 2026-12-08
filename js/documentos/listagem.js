@@ -3,6 +3,16 @@
 
 let documentosViewMode = 'lista';
 
+function abrirHistoricoNormativoMenu(id){
+  try {
+    if(window.parent && window.parent !== window && typeof window.parent.abrirHistoricoNormativos === 'function'){
+      window.parent.abrirHistoricoNormativos(id);
+      return;
+    }
+  } catch(_) {}
+  if(typeof verHistorico === 'function') verHistorico(id);
+}
+
 function definirModoDocumentos(modo){
   documentosViewMode = modo === 'quadro' ? 'quadro' : 'lista';
   render();
@@ -156,7 +166,7 @@ function render(){
           ${d.semNormativo || d.tipo === 'Sem normativo' ? '' : `<button onclick="notificarGestor(${argumentoJsHtml(d.id)})">Notificar gestor</button>`}
           <button onclick="editar(${argumentoJsHtml(d.id)})">Editar</button>
           ${d.semNormativo || d.tipo === 'Sem normativo' ? '' : `<button class="renew" onclick="renovar(${argumentoJsHtml(d.id)})">Renovar vigência</button>`}
-          <button onclick="verHistorico(${argumentoJsHtml(d.id)})">Histórico de edições</button>
+          <button onclick="abrirHistoricoNormativoMenu(${argumentoJsHtml(d.id)})">Histórico de mudanças</button>
           <div class="divider"></div>
           <button class="del" onclick="excluir(${argumentoJsHtml(d.id)})">Excluir</button>
         </div>

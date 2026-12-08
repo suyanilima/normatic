@@ -58,7 +58,7 @@ function fecharModalElemento(id){
 
 document.addEventListener('keydown', event => {
   if(event.key !== 'Escape') return;
-  const aberto = document.querySelector('[id$="modal-overlay"].open');
+  const aberto = document.querySelector('[id$="modal-overlay"].open, [id^="modal-"][id$="-overlay"].open');
   if(!aberto) return;
   const fechadores = {
     'modal-overlay': 'fecharModal',
@@ -76,6 +76,9 @@ document.addEventListener('keydown', event => {
     'delete-unidade-modal-overlay': 'fecharExclusaoUnidade',
     'remarcar-reuniao-modal-overlay': 'fecharRemarcacaoReuniao',
     'tabela-minuta-modal-overlay': 'fecharConfiguracaoTabelaMinuta',
+    'minuta-reuniao-modal-overlay': 'fecharModalMinutaReuniao',
+    'modal-escolha-reuniao-overlay': 'fecharEscolhaCadastroReuniao',
+    'modal-nova-reuniao-overlay': 'fecharModalNovaReuniao',
     'edit-modal-overlay': 'fecharModalEditar',
     'resumo-modal-overlay': 'fecharModalResumo',
     'notificar-modal-overlay': 'fecharModalNotificar',

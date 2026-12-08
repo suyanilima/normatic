@@ -283,9 +283,12 @@ function voltarParaSetoresDocumentos(){
 }
 
 function prepararRelatorioDocumentosFiltrados(){
-  const itens=obterDocumentosVisiveis();
+  const emQuadro = typeof documentosViewMode !== 'undefined' && documentosViewMode === 'quadro';
+  const itens = emQuadro
+    ? docs.map(d => ({ ...d, status: calcularStatus(d) }))
+    : obterDocumentosVisiveis();
   if(!itens.length){
-    toast('Não há documentos para exportar com os filtros selecionados.','alerta');
+    toast(emQuadro ? 'Não há documentos cadastrados para exportar.' : 'Não há documentos para exportar com os filtros selecionados.','alerta');
     return;
   }
   if(typeof relatorioSelecao!=='undefined') relatorioSelecao.documentos=new Set(itens.map(item=>item.id));

@@ -29,7 +29,7 @@ function renderEscolhaReuniaoMinuta(){
 
   if(totalAtas) totalAtas.textContent=`${disponiveis.length} ${disponiveis.length===1?'ata':'atas'}`;
   if(!reunioes.length){
-    lista.innerHTML = '<div class="minuta-escolha-vazia">Nenhuma reunião cadastrada.<button type="button" onclick="setTab(\'cadastro\'); selecionarModoCadastro(\'reuniao\')">Cadastrar reunião</button></div>';
+    lista.innerHTML = '<div class="minuta-escolha-vazia">Nenhuma reunião cadastrada.<button type="button" onclick="typeof abrirEscolhaCadastroReuniao===\'function\'?abrirEscolhaCadastroReuniao():(setTab(\'cadastro\'),selecionarModoCadastro(\'reuniao\'))">Cadastrar reunião</button></div>';
     renderPaginacaoAtas(0);
     return;
   }

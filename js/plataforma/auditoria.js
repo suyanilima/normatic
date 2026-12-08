@@ -372,6 +372,7 @@ async function mudarStatusAuditoriaKanban(id, novoStatus) {
 }
 
 function renderKanbanAuditorias(lista) {
+  const podeEditar = !window.NormaticCloud?.enabled || ['admin', 'editor'].includes(window.NormaticCloud?.role);
   const colunas = [
     { status: 'Não implementada', titulo: 'Não implementada', classe: 'col-critica' },
     { status: 'Em implementação', titulo: 'Em implementação', classe: 'col-andamento' },
@@ -391,18 +392,20 @@ function renderKanbanAuditorias(lista) {
             const resumoRec = item.descricaoRecomendacao && item.descricaoRecomendacao.length > 105
               ? `${item.descricaoRecomendacao.slice(0, 102)}...`
               : (item.descricaoRecomendacao || item.assunto);
-            const botoesEtapa = st === 'Não implementada'
-              ? `<button type="button" class="tarefas-kbtn kbtn-andamento" onclick="mudarStatusAuditoriaKanban(${argumentoJsHtml(item.id)},'Em implementação')">Em implementação</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="mudarStatusAuditoriaKanban(${argumentoJsHtml(item.id)},'Implementada')">Implementar</button>`
-              : st === 'Em implementação'
-                ? `<button type="button" class="tarefas-kbtn kbtn-critico" onclick="mudarStatusAuditoriaKanban(${argumentoJsHtml(item.id)},'Não implementada')">Não implementada</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="mudarStatusAuditoriaKanban(${argumentoJsHtml(item.id)},'Implementada')">Implementar</button>`
-                : `<button type="button" class="tarefas-kbtn kbtn-andamento kbtn-full" onclick="mudarStatusAuditoriaKanban(${argumentoJsHtml(item.id)},'Em implementação')">Reabrir acompanhamento</button>`;
+            const botoesEtapa = !podeEditar
+              ? `<button type="button" class="tarefas-kbtn kbtn-neutro kbtn-full" onclick="visualizarDetalhesAuditoria(${argumentoJsHtml(item.id)})">Ver detalhes</button>`
+              : st === 'Não implementada'
+                ? `<button type="button" class="tarefas-kbtn kbtn-andamento" onclick="mudarStatusAuditoriaKanban(${argumentoJsHtml(item.id)},'Em implementação')">Em implementação</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="mudarStatusAuditoriaKanban(${argumentoJsHtml(item.id)},'Implementada')">Implementar</button>`
+                : st === 'Em implementação'
+                  ? `<button type="button" class="tarefas-kbtn kbtn-critico" onclick="mudarStatusAuditoriaKanban(${argumentoJsHtml(item.id)},'Não implementada')">Não implementada</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="mudarStatusAuditoriaKanban(${argumentoJsHtml(item.id)},'Implementada')">Implementar</button>`
+                  : `<button type="button" class="tarefas-kbtn kbtn-andamento kbtn-full" onclick="mudarStatusAuditoriaKanban(${argumentoJsHtml(item.id)},'Em implementação')">Reabrir acompanhamento</button>`;
             return `
               <article class="tarefas-kanban-card ${st === 'Implementada' ? 'is-done' : ''}">
                 <div class="tarefas-kanban-card-top">
                   <strong onclick="visualizarDetalhesAuditoria(${argumentoJsHtml(item.id)})" style="cursor:pointer" title="Ver detalhes">Rec. ${escapeHtml(item.numeroRecomendacao)} · Achado ${escapeHtml(item.numeroAchado)}</strong>
-                  <button type="button" class="tarefas-kanban-edit-btn" onclick="editarAuditoria(${argumentoJsHtml(item.id)})" title="Editar recomendação" aria-label="Editar recomendação">
+                  ${podeEditar ? `<button type="button" class="tarefas-kanban-edit-btn" onclick="editarAuditoria(${argumentoJsHtml(item.id)})" title="Editar recomendação" aria-label="Editar recomendação">
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-                  </button>
+                  </button>` : ''}
                 </div>
                 <div class="tarefas-kanban-card-sub">${escapeHtml(resumoRec)}</div>
                 <div class="tarefas-kanban-card-info">
@@ -1050,9 +1053,11 @@ function renderVisualizacaoAuditorias() {
                       <div class="actions-dropdown" id="acoes-aud-${escapeHtml(item.id)}">
                         <button type="button" onclick="visualizarDetalhesAuditoria(${argumentoJsHtml(item.id)})">Ver detalhes</button>
                         <button type="button" onclick="abrirHistoricoAuditoria(${argumentoJsHtml(item.id)})">Histórico de mudanças</button>
-                        <button type="button" onclick="editarAuditoria(${argumentoJsHtml(item.id)})">Editar</button>
-                        <div class="divider"></div>
-                        <button type="button" class="del" onclick="excluirAuditoria(${argumentoJsHtml(item.id)})">Excluir</button>
+                        ${(!window.NormaticCloud?.enabled || ['admin', 'editor'].includes(window.NormaticCloud?.role)) ? `
+                          <button type="button" onclick="editarAuditoria(${argumentoJsHtml(item.id)})">Editar</button>
+                          <div class="divider"></div>
+                          <button type="button" class="del" onclick="excluirAuditoria(${argumentoJsHtml(item.id)})">Excluir</button>
+                        ` : ''}
                       </div>
                     </div>
                   </td>
@@ -1095,12 +1100,13 @@ function painelAcompanhamentoAuditoria() {
       if (typeof page !== 'undefined' && page === 'auditorias') render();
     });
   }
+  const podeEditar = !window.NormaticCloud?.enabled || ['admin', 'editor'].includes(window.NormaticCloud?.role);
   const qtdHist = typeof lerMudancasLocal === 'function' ? lerMudancasLocal('auditorias').length : 0;
   return `
     <div class="auditoria-modulo">
       <div class="auditoria-tabs" role="tablist" aria-label="Seções do acompanhamento de auditoria">
         <button type="button" role="tab" aria-selected="${abaAuditoria === 'visualizacao'}" class="secondary ${abaAuditoria === 'visualizacao' ? 'active' : ''}" onclick="trocarAbaAuditoria('visualizacao')">Visualização</button>
-        <button type="button" role="tab" aria-selected="${abaAuditoria === 'cadastro'}" class="secondary ${abaAuditoria === 'cadastro' ? 'active' : ''}" onclick="trocarAbaAuditoria('cadastro')">${auditoriaEditandoId ? 'Editar auditoria' : 'Cadastrar auditoria'}</button>
+        ${podeEditar ? `<button type="button" role="tab" aria-selected="${abaAuditoria === 'cadastro'}" class="secondary ${abaAuditoria === 'cadastro' ? 'active' : ''}" onclick="trocarAbaAuditoria('cadastro')">${auditoriaEditandoId ? 'Editar auditoria' : 'Cadastrar auditoria'}</button>` : ''}
         <button type="button" role="tab" aria-selected="${abaAuditoria === 'historico'}" class="secondary ${abaAuditoria === 'historico' ? 'active' : ''}" onclick="trocarAbaAuditoria('historico')">Histórico de mudanças${qtdHist ? ` (${qtdHist})` : ''}</button>
         ${abaAuditoria === 'visualizacao' && typeof renderToggleModoVisao === 'function' ? renderToggleModoVisao(auditoriaViewMode, 'definirModoAuditoria', 'Modo de exibição das auditorias') : ''}
       </div>

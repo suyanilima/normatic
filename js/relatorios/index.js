@@ -272,4 +272,3 @@ function exportarRelatorioReunioes(){
   }
   abrirRelatorio('reunioes',contexto);
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('relatorio-modal-overlay')?.classList.contains('open'))fecharRelatorio();});
