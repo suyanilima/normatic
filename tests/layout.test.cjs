@@ -96,7 +96,7 @@ function styleAtWidths(w, verify) {
       assert.equal(style(d.querySelector('.reunioes-filtros')).display,'grid');
       assert.equal(parseFloat(style(d.querySelector('.calendar')).minWidth),0);
       assert.equal(style(d.querySelector('.calendar')).gridTemplateColumns.replace(/\s/g,''),'repeat(7,minmax(0,1fr))');
-      assert.equal(style(d.querySelector('.calendar .day')).minHeight,width<=640?'56px':'72px');
+      assert.equal(style(d.querySelector('.calendar .day')).minHeight,width<=640?'38px':'42px');
       const row=style(d.querySelector('.minuta-reuniao-opcao'));
       assert.equal(row.display,'grid');
       assert.ok(!row.gridTemplateColumns.includes('260px'));

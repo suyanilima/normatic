@@ -405,12 +405,12 @@ render = function() {
       content.innerHTML = renderFormularioTarefaInline();
     }
     if(page === 'agenda') {
-      const opcoesFiltro = [['todos','Todos'],['reunioes','Reuniões'],['projetos','Prazos de projetos'],['tarefas','Prazos de tarefas']];
+      const opcoesFiltro = [['todos','Todos'],['reunioes','Reuniões'],['projetos','Projetos'],['tarefas','Tarefas']];
       const filters=document.createElement('div'); filters.className='agenda-filtros-chips';
-      filters.innerHTML=`<span class="agenda-filtros-label">Exibir:</span><div class="agenda-chips-group" role="group" aria-label="Filtrar agenda">${opcoesFiltro.map(([value,label])=>`<button type="button" class="agenda-chip chip-${value} ${filtroAgenda===value?'active':''}" onclick="filtroAgenda=${argumentoJsHtml(value)};render()">${label}</button>`).join('')}</div><select id="agenda-tipo" hidden aria-label="Exibir na agenda" onchange="filtroAgenda=this.value;render()">${opcoesFiltro.map(([value,label])=>`<option value="${value}" ${filtroAgenda===value?'selected':''}>${label}</option>`).join('')}</select>`;
-      const card = content.querySelector('.calendar-card');
-      if(card) card.prepend(filters);
-      else content.prepend(filters);
+      filters.innerHTML=`<div class="agenda-chips-group" role="group" aria-label="Filtrar agenda">${opcoesFiltro.map(([value,label])=>`<button type="button" class="agenda-chip chip-${value} ${filtroAgenda===value?'active':''}" onclick="filtroAgenda=${argumentoJsHtml(value)};render()">${value!=='todos'?`<i class="legend-dot dot-${value}"></i>`:''}${label}</button>`).join('')}</div><select id="agenda-tipo" hidden aria-label="Exibir na agenda" onchange="filtroAgenda=this.value;render()">${opcoesFiltro.map(([value,label])=>`<option value="${value}" ${filtroAgenda===value?'selected':''}>${label}</option>`).join('')}</select>`;
+      const slot = content.querySelector('#agenda-filtros-slot');
+      if(slot) slot.replaceWith(filters);
+      else content.querySelector('.calendar-card')?.prepend(filters);
     }
     if(page === 'responsaveis') {
       const corpo = abaResponsaveis === 'auditoria'

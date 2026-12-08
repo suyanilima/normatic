@@ -598,9 +598,34 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
       `;
     }
     let selectedCalendarDay = today();
-    function calendarEvents(date) { return [...DATA.agenda.filter(a => a.data === date).map(a => ({ n: 'agenda', id: a.id, title: a.titulo, at: a.hora || 'Compromisso', prio: 'Média' })), ...DATA.projetos.filter(p => p.prazo === date).map(p => ({ n: 'projetos', id: p.id, title: p.nome, at: 'Projeto', prio: p.prioridade || 'Média' })), ...DATA.tarefas.filter(t => t.prazo === date).map(t => ({ n: 'tarefas', id: t.id, title: t.titulo, at: 'Tarefa', prio: t.prioridade || 'Média' }))]; }
+    let agendaFiltrarPorDia = false;
+    function calendarEvents(date) { return [...DATA.agenda.filter(a => a.data === date).map(a => ({ n: 'agenda', id: a.id, title: a.titulo, at: a.hora || 'Compromisso', prio: 'Média', sub: a.responsavel || '' })), ...DATA.projetos.filter(p => p.prazo === date).map(p => ({ n: 'projetos', id: p.id, title: p.nome, at: 'Projeto', prio: p.prioridade || 'Média', sub: [p.responsavel, p.status].filter(Boolean).join(' · ') })), ...DATA.tarefas.filter(t => t.prazo === date).map(t => ({ n: 'tarefas', id: t.id, title: t.titulo, at: 'Tarefa', prio: t.prioridade || 'Média', sub: [projectOf(t)?.nome, t.responsavel, taskStatus(t) === 'A fazer' ? 'Pendente' : taskStatus(t)].filter(Boolean).join(' · ') }))]; }
     function calendarPriority(e) { return 'priority-' + (({ 'Baixa': 'low', 'Média': 'medium', 'Alta': 'high', 'Urgente': 'urgent' })[e.prio] || 'medium'); }
-    function selectCalendarDay(date) { selectedCalendarDay = date; render(); }
+    function selectCalendarDay(date) {
+      if (selectedCalendarDay === date && agendaFiltrarPorDia) {
+        agendaFiltrarPorDia = false;
+      } else {
+        selectedCalendarDay = date;
+        agendaFiltrarPorDia = true;
+      }
+      render();
+    }
+    function mostrarPeriodoCompletoAgenda() {
+      agendaFiltrarPorDia = false;
+      render();
+    }
+    function formatarDataCurtaAgenda(iso) {
+      const partes = String(iso || '').slice(0, 10).split('-').map(Number);
+      if (partes.length !== 3 || partes.some(Number.isNaN)) return esc(iso);
+      const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+      return `${String(partes[2]).padStart(2, '0')} ${meses[partes[1] - 1]}, ${partes[0]}`;
+    }
+    function rotuloTipoEventoAgenda(tipo) {
+      if (tipo === 'reunioes') return 'Reunião';
+      if (tipo === 'projetos') return 'Projeto';
+      if (tipo === 'tarefas') return 'Tarefa';
+      return 'Compromisso';
+    }
     // As ações de edição e exclusão só aparecem ao visualizar compromissos da agenda.
     function ocultarAcoesCompromisso() {
         const editar = document.getElementById('detailsEdit');
@@ -629,50 +654,152 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
     function viewCalendarRecord(n, id) { ocultarAcoesCompromisso(); const r = DATA[n]?.find(x => x.id === id); if (!r)
         return notify('Registro não encontrado'); if (n === 'tarefas')
         return viewTask(id); const fields = n === 'projetos' ? [['Descrição', r.objetivo], ['Responsável', r.responsavel], ['Prioridade', r.prioridade], ['Status', r.status], ['Prazo', dt(r.prazo)]] : [['Data', dt(r.data)], ['Horário', r.hora], ['Término', r.hora_fim], ['Responsável', r.responsavel], ['Observações', r.observacoes]]; document.getElementById('detailsTitle').textContent = r.nome || r.titulo || 'Detalhes'; document.getElementById('detailsBody').innerHTML = fields.map(([k, v]) => `<p><b>${k}:</b> ${esc(v || 'Não informado')}</p>`).join(''); if (n === 'agenda') configurarAcoesCompromisso(id); document.getElementById('details').showModal(); }
-    function calendar() {
-      const first = new Date(year, month, 1), last = new Date(year, month + 1, 0).getDate();
-      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
-      const monthEvents = [];
+    function construirMiniMesAgenda(anoMes, indiceMes) {
+      const first = new Date(anoMes, indiceMes, 1);
+      const last = new Date(anoMes, indiceMes + 1, 0).getDate();
+      const prefix = `${anoMes}-${String(indiceMes + 1).padStart(2, '0')}-`;
+      const hojeStr = today();
+      const eventosMes = [];
       let cells = '<div class="calendar-pad" aria-hidden="true"></div>'.repeat(first.getDay());
       for (let d = 1; d <= last; d++) {
-        const date = `${monthPrefix}${String(d).padStart(2, '0')}`;
-        const events = calendarEvents(date), selected = selectedCalendarDay === date;
-        events.forEach(ev => monthEvents.push({ ...ev, date }));
-        cells += `<div class="day ${selected ? 'calendar-selected' : ''} ${date === today() ? 'calendar-today' : ''}" onclick="if(!event.target.closest('.event'))selectCalendarDay(${argumentoJsHtml(date)})">
-          <button type="button" class="calendar-day-number" onclick="selectCalendarDay(${argumentoJsHtml(date)})" aria-label="Visualizar dia ${d}" aria-pressed="${selected}" ${date === today() ? 'aria-current="date"' : ''}>${d}</button>
-          ${events.slice(0, 2).map(e => `<button type="button" class="event ${calendarPriority(e)} event-type-${esc(e.n)}" onclick="viewCalendarRecord(${argumentoJsHtml(e.n)},${argumentoJsHtml(e.id)})" title="Visualizar ${esc(e.title)}">${esc(e.at)} · ${esc(e.title)}</button>`).join('')}
-          ${events.length > 2 ? `<button type="button" class="calendar-more" onclick="selectCalendarDay(${argumentoJsHtml(date)})">+ ${events.length - 2} mais · Ver dia</button>` : ''}</div>`;
+        const date = `${prefix}${String(d).padStart(2, '0')}`;
+        const events = calendarEvents(date);
+        const selected = selectedCalendarDay === date;
+        const isToday = date === hojeStr;
+        events.forEach(ev => eventosMes.push({ ...ev, date }));
+        const pontos = events.slice(0, 3).map(e => `<i class="agenda-mini-dot dot-${esc(e.n)}" aria-hidden="true"></i>`).join('');
+        cells += `<div class="day ${selected ? 'calendar-selected' : ''} ${isToday ? 'calendar-today' : ''} ${events.length ? 'tem-eventos' : ''}" onclick="selectCalendarDay(${argumentoJsHtml(date)})">
+          <button type="button" class="calendar-day-number" onclick="event.stopPropagation();selectCalendarDay(${argumentoJsHtml(date)})" aria-label="Visualizar dia ${d}" aria-pressed="${selected}" ${isToday ? 'aria-current="date"' : ''}>${d}</button>
+          <span class="agenda-mini-dots">${pontos}</span>
+        </div>`;
       }
       const trailing = (7 - (first.getDay() + last) % 7) % 7;
       cells += '<div class="calendar-pad" aria-hidden="true"></div>'.repeat(trailing);
-      const selected = selectedCalendarDay && selectedCalendarDay.startsWith(monthPrefix) ? selectedCalendarDay : null;
-      const dayEvents = selected ? calendarEvents(selected) : [];
-      const monthLabel = first.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-      const monthTitle = monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1);
-      const upcoming = monthEvents.filter(e => e.date !== selected).slice(0, 5);
-      return `<section class="card calendar-card"><div class="calendar-toolbar" aria-label="Navegação da agenda">
-        <button type="button" onclick="changeMonth(-1)" aria-label="Mês anterior">‹ Anterior</button>
-        <b aria-live="polite">${monthTitle}</b>
-        <button type="button" onclick="changeMonth(1)" aria-label="Próximo mês">Próximo ›</button>
-        <button type="button" onclick="irHojeAgenda()">Hoje</button></div>
-        <div class="calendar-shell"><div class="calendar-main"><div class="calendar">
-        ${['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(x => `<div class="weekday">${x}</div>`).join('')}${cells}</div>
-        <div class="calendar-legend"><span class="legend-item"><i class="legend-dot dot-reunioes"></i> Reuniões</span><span class="legend-item"><i class="legend-dot dot-projetos"></i> Prazos de projetos</span><span class="legend-item"><i class="legend-dot dot-tarefas"></i> Prazos de tarefas</span></div></div>
-        <aside class="calendar-side" aria-label="Atividades da data selecionada"><h3>${selected ? `Dia ${dt(selected)}` : 'Selecione um dia'}</h3>
-        <p class="muted">${selected ? `${dayEvents.length} registro(s) neste dia` : 'Clique em um dia do calendário para visualizar as atividades.'}</p>
-        <div class="calendar-day-list">${dayEvents.length ? dayEvents.map(e => `<div class="calendar-entry-actions"><button type="button" class="calendar-day-entry event-type-${esc(e.n)}" onclick="viewCalendarRecord(${argumentoJsHtml(e.n)},${argumentoJsHtml(e.id)})"><strong>${esc(e.title)}</strong><span>${esc(e.at)} · ${esc(e.prio)}</span></button></div>`).join('') : selected ? '<p class="muted">Nenhuma atividade neste dia.</p>' : ''}</div>
-        ${upcoming.length ? `<div class="calendar-upcoming"><h4>Outros registros do mês</h4><div class="calendar-day-list">${upcoming.map(e => `<div class="calendar-entry-actions"><button type="button" class="calendar-day-entry event-type-${esc(e.n)}" onclick="selectCalendarDay(${argumentoJsHtml(e.date)});viewCalendarRecord(${argumentoJsHtml(e.n)},${argumentoJsHtml(e.id)})"><strong>${esc(e.title)}</strong><span>${dt(e.date)} · ${esc(e.at)}</span></button></div>`).join('')}</div></div>` : ''}</aside></div></section>`;
+      const rawLabel = first.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }).replace(' de ', ' ');
+      const titulo = rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1);
+      return { titulo, cells, eventosMes };
+    }
+    function calendar() {
+      const mesAtual = construirMiniMesAgenda(year, month);
+      const proxData = new Date(year, month + 1, 1);
+      const proxMes = construirMiniMesAgenda(proxData.getFullYear(), proxData.getMonth());
+      const eventosPeriodo = [...mesAtual.eventosMes, ...proxMes.eventosMes];
+
+      const eventosExibidos = agendaFiltrarPorDia && selectedCalendarDay
+        ? calendarEvents(selectedCalendarDay).map(ev => ({ ...ev, date: selectedCalendarDay }))
+        : eventosPeriodo;
+
+      const gruposPorData = new Map();
+      eventosExibidos.forEach(ev => {
+        if (!gruposPorData.has(ev.date)) gruposPorData.set(ev.date, []);
+        gruposPorData.get(ev.date).push(ev);
+      });
+      const datasOrdenadas = [...gruposPorData.keys()].sort((a, b) => a.localeCompare(b));
+      const hojeStr = today();
+
+      const timelineHtml = datasOrdenadas.length
+        ? datasOrdenadas.map(dataIso => {
+            const listaDia = gruposPorData.get(dataIso);
+            const ehHoje = dataIso === hojeStr;
+            return `
+              <div class="agenda-data-grupo ${ehHoje ? 'is-hoje' : ''}">
+                <div class="agenda-data-col">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <span>${formatarDataCurtaAgenda(dataIso)}</span>
+                </div>
+                <div class="agenda-itens-col">
+                  ${listaDia.map(e => {
+                    const tipoNome = rotuloTipoEventoAgenda(e.n);
+                    const detalhe = e.n === 'reunioes'
+                      ? e.at
+                      : (e.sub || `${e.at} · Prioridade ${e.prio}`);
+                    return `
+                      <button type="button" class="agenda-item-row calendar-day-entry event-type-${esc(e.n)}" onclick="viewCalendarRecord(${argumentoJsHtml(e.n)},${argumentoJsHtml(e.id)})">
+                        <span class="agenda-item-topo">
+                          <span class="agenda-tipo-badge tipo-${esc(e.n)}">${esc(tipoNome)}</span>
+                          <strong class="agenda-item-titulo">${esc(e.title)}</strong>
+                        </span>
+                        <span class="agenda-item-detalhe">${esc(detalhe)}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="agenda-timeline-vazia">
+            <p>${agendaFiltrarPorDia && selectedCalendarDay ? `Nenhuma atividade registrada para ${dt(selectedCalendarDay)}.` : 'Nenhuma atividade registrada neste período.'}</p>
+            ${agendaFiltrarPorDia ? '<button type="button" class="secondary" onclick="mostrarPeriodoCompletoAgenda()">Ver todos os registros do período</button>' : ''}
+          </div>`;
+
+      const tituloCabecalho = agendaFiltrarPorDia && selectedCalendarDay
+        ? `Dia ${dt(selectedCalendarDay)}`
+        : `Dia ${dt(selectedCalendarDay || hojeStr)}`;
+      const subtituloCabecalho = agendaFiltrarPorDia && selectedCalendarDay
+        ? `${eventosExibidos.length} ${eventosExibidos.length === 1 ? 'registro neste dia' : 'registros neste dia'}`
+        : `${mesAtual.titulo} – ${proxMes.titulo} · ${eventosExibidos.length} ${eventosExibidos.length === 1 ? 'registro' : 'registros'}`;
+
+      const semanasCabecalho = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(x => `<div class="weekday">${x}</div>`).join('');
+
+      return `
+        <section class="card calendar-card agenda-moderna-card">
+          <div class="calendar-shell agenda-shell-moderno">
+            <div class="calendar-side agenda-timeline-col" aria-label="Cronograma de atividades">
+              <div id="agenda-filtros-slot"></div>
+              <div class="agenda-timeline-head">
+                <div>
+                  <h3>${tituloCabecalho}</h3>
+                  <p class="muted">${subtituloCabecalho}</p>
+                </div>
+                ${agendaFiltrarPorDia ? '<button type="button" class="agenda-ver-todos-btn" onclick="mostrarPeriodoCompletoAgenda()">Ver período completo</button>' : ''}
+              </div>
+              <div class="agenda-timeline-lista">${timelineHtml}</div>
+            </div>
+
+            <aside class="calendar-main agenda-mini-col" aria-label="Calendário de navegação">
+              <div class="calendar-toolbar agenda-mini-toolbar" aria-label="Navegação da agenda">
+                <b aria-live="polite">${mesAtual.titulo}</b>
+                <div class="agenda-mini-nav-btns">
+                  <button type="button" onclick="changeMonth(-1)" aria-label="Mês anterior" title="Mês anterior">‹</button>
+                  <button type="button" class="agenda-btn-hoje" onclick="irHojeAgenda()">Hoje</button>
+                  <button type="button" onclick="changeMonth(1)" aria-label="Próximo mês" title="Próximo mês">›</button>
+                </div>
+              </div>
+              <div class="calendar agenda-mini-grid">
+                ${semanasCabecalho}${mesAtual.cells}
+              </div>
+
+              <div class="agenda-mini-divisor"></div>
+
+              <div class="agenda-mini-subtitulo">${proxMes.titulo}</div>
+              <div class="calendar agenda-mini-grid agenda-mini-proximo">
+                ${semanasCabecalho}${proxMes.cells}
+              </div>
+
+              <div class="calendar-legend agenda-mini-legenda">
+                <span class="legend-item"><i class="legend-dot dot-reunioes"></i> Reunião</span>
+                <span class="legend-item"><i class="legend-dot dot-projetos"></i> Projeto</span>
+                <span class="legend-item"><i class="legend-dot dot-tarefas"></i> Tarefa</span>
+              </div>
+            </aside>
+          </div>
+        </section>
+      `;
     }
     function irHojeAgenda() {
-      month = new Date().getMonth(); year = new Date().getFullYear(); selectedCalendarDay = today(); render();
+      month = new Date().getMonth();
+      year = new Date().getFullYear();
+      selectedCalendarDay = today();
+      agendaFiltrarPorDia = false;
+      render();
     }
-    function changeMonth(n) { month += n; if (month < 0) {
-        month = 11;
-        year--;
-    } if (month > 11) {
-        month = 0;
-        year++;
-    } render(); }
+    function changeMonth(n) {
+      month += n;
+      if (month < 0) { month = 11; year--; }
+      if (month > 11) { month = 0; year++; }
+      agendaFiltrarPorDia = false;
+      render();
+    }
     function newRecord(n, defaults = {}) { openEditor(n || page, { prioridade: 'Média', ...(n === 'tarefas' || page === 'tarefas' ? { status: 'A fazer' } : {}), ...defaults }); }
     function edit(n, id) { const item = DATA[n].find(x => x.id === id); if (!item)
         return notify('Registro não encontrado'); openEditor(n, item); }
