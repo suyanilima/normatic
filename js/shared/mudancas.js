@@ -229,10 +229,50 @@ function limparFiltrosMudancasModulo(modulo) {
   render();
 }
 
+function renderTimelineEventosModal(eventos, classeAcaoFn, fmtDataHoraFn) {
+  return `
+    <div class="modal-timeline-lista">
+      ${eventos.map(h => {
+        const cls = classeAcaoFn(h.acao);
+        return `
+          <article class="modal-timeline-item">
+            <span class="modal-timeline-ponto ${cls}" aria-hidden="true"></span>
+            <div class="modal-timeline-topo">
+              <div class="modal-timeline-esq">
+                <span class="dash-status-pill ${cls}">${escapeHtml(h.acao)}</span>
+                <strong>${escapeHtml(h.informacaoAlterada || 'Alteração registrada')}</strong>
+              </div>
+              <span class="modal-timeline-data">${escapeHtml(fmtDataHoraFn(h.data))}</span>
+            </div>
+            <p class="modal-timeline-desc">${escapeHtml(h.descricao || '—')}</p>
+            <div class="modal-timeline-meta">
+              <span><strong>Responsável:</strong> ${escapeHtml(h.responsavel || 'Usuário')}</span>
+              ${h.referencia ? `<span><strong>Referência SEI:</strong> ${escapeHtml(h.referencia)}</span>` : ''}
+            </div>
+          </article>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function abrirModalMudancasGrupo(modulo, registroId) {
+  const mapa = window._mudancasGruposCache?.[modulo];
+  const grupo = mapa?.get(registroId);
+  if (!grupo || typeof abrirModalDetalheLista !== 'function') return;
+  const fmtDataHora = (iso) => (typeof formatarDataHistorico === 'function' ? formatarDataHistorico(iso) : iso);
+  const qtd = grupo.eventos.length;
+  const titulo = grupo.codigo ? `${grupo.codigo} · ${grupo.nome}` : grupo.nome;
+  const subtitulo = `${qtd} ${qtd === 1 ? 'movimentação registrada' : 'movimentações registradas'}${grupo.excluido ? ' · Registro excluído' : ''}`;
+  abrirModalDetalheLista({
+    titulo,
+    subtitulo,
+    corpoHtml: renderTimelineEventosModal(grupo.eventos, classeAcaoMudanca, fmtDataHora)
+  });
+}
+
 function alternarGrupoMudancasModulo(modulo, registroId) {
-  const st = window._mudancasModuloEstado[modulo];
-  st.abertoId = st.abertoId === registroId ? null : registroId;
-  render();
+  abrirModalMudancasGrupo(modulo, registroId);
 }
 
 function irPaginaMudancasModulo(modulo, pagina) {
@@ -315,6 +355,8 @@ function renderPainelMudancasModulo(modulo, opcoes = {}) {
   ` : '';
 
   const fmtDataHora = (iso) => (typeof formatarDataHistorico === 'function' ? formatarDataHistorico(iso) : iso);
+  if (!window._mudancasGruposCache) window._mudancasGruposCache = {};
+  window._mudancasGruposCache[modulo] = mapaGrupos;
 
   return `
     <div class="inventario-modulo mudancas-modulo" data-mudancas-modulo="${escapeHtml(modulo)}">
@@ -348,58 +390,40 @@ function renderPainelMudancasModulo(modulo, opcoes = {}) {
         <div class="projetos-tabela-topo">
           <div>
             <h3>${escapeHtml(titulo)}</h3>
-            <p class="muted">${faixaTexto} · Clique em um item para visualizar todas as alterações realizadas</p>
+            <p class="muted">${faixaTexto} · Clique em um item para abrir a linha do tempo completa</p>
           </div>
         </div>
         ${visiveis.length ? `
-          <div class="inventario-hist-grupos">
-            ${visiveis.map(grupo => {
-              const aberto = st.abertoId === grupo.registroId || (Boolean(st.registroId) && visiveis.length === 1);
-              const qtd = grupo.eventos.length;
-              const comRolagem = qtd >= 5;
-              return `
-                <article class="inventario-hist-grupo ${aberto ? 'is-open' : ''}">
-                  <button type="button" class="inventario-hist-grupo-head" aria-expanded="${aberto}" onclick="alternarGrupoMudancasModulo(${argumentoJsHtml(modulo)},${argumentoJsHtml(grupo.registroId)})">
-                    <div class="inventario-hist-grupo-info">
-                      <div class="inventario-hist-grupo-titulo">
-                        ${grupo.codigo ? `<span class="inventario-codigo-pill">${escapeHtml(grupo.codigo)}</span>` : ''}
-                        <strong>${escapeHtml(grupo.nome)}</strong>
-                        ${grupo.excluido ? '<span class="dash-status-pill status-vermelho">Excluído</span>' : ''}
-                      </div>
-                      <span class="inventario-hist-grupo-meta">
-                        ${qtd} ${qtd === 1 ? 'movimentação' : 'movimentações'} · Última alteração em ${escapeHtml(fmtDataHora(grupo.ultimaData))} por ${escapeHtml(grupo.ultimoResponsavel)}
-                      </span>
-                    </div>
-                    <div class="inventario-hist-grupo-direita">
-                      <span class="dash-status-pill ${classeAcaoMudanca(grupo.ultimaAcao)}">${escapeHtml(grupo.ultimaAcao)}</span>
-                      <span class="inventario-hist-chevron" aria-hidden="true">${aberto ? 'Ocultar ▴' : 'Ver mudanças ▾'}</span>
-                    </div>
-                  </button>
-                  ${aberto ? `
-                    <div class="inventario-hist-grupo-corpo ${comRolagem ? 'com-rolagem' : ''}">
-                      <div class="inventario-hist-timeline">
-                        ${grupo.eventos.map(h => `
-                          <div class="inventario-hist-evento">
-                            <div class="inventario-hist-evento-topo">
-                              <div class="inventario-hist-evento-esq">
-                                <span class="dash-status-pill ${classeAcaoMudanca(h.acao)}">${escapeHtml(h.acao)}</span>
-                                <strong class="inventario-hist-campos">${escapeHtml(h.informacaoAlterada || 'Alteração registrada')}</strong>
-                              </div>
-                              <span class="inventario-hist-evento-data">${escapeHtml(fmtDataHora(h.data))}</span>
-                            </div>
-                            <div class="inventario-hist-desc">${escapeHtml(h.descricao || '—')}</div>
-                            <div class="inventario-hist-evento-rodape">
-                              <span><strong>Responsável:</strong> ${escapeHtml(h.responsavel || 'Usuário')}</span>
-                              ${h.referencia ? `<span><strong>Referência SEI:</strong> ${escapeHtml(h.referencia)}</span>` : ''}
-                            </div>
-                          </div>
-                        `).join('')}
-                      </div>
-                    </div>
-                  ` : ''}
-                </article>
-              `;
-            }).join('')}
+          <div class="projetos-tabela-wrap">
+            <table class="projetos-tabela">
+              <thead>
+                <tr>
+                  <th>Registro</th>
+                  <th>Última ação</th>
+                  <th>Última atualização</th>
+                  <th>Movimentações</th>
+                  <th class="proj-th-acoes" style="text-align:right">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${visiveis.map(grupo => {
+                  const qtd = grupo.eventos.length;
+                  return `
+                    <tr class="hist-row-clicavel inventario-hist-grupo" onclick="abrirModalMudancasGrupo(${argumentoJsHtml(modulo)},${argumentoJsHtml(grupo.registroId)})">
+                      <td class="proj-col-nome">
+                        <strong>${grupo.codigo ? `<span class="inventario-codigo-pill" style="margin-right:6px">${escapeHtml(grupo.codigo)}</span>` : ''}${escapeHtml(grupo.nome)}${grupo.excluido ? ' <span class="dash-status-pill status-vermelho">Excluído</span>' : ''}</strong>
+                      </td>
+                      <td class="proj-col-status"><span class="dash-status-pill ${classeAcaoMudanca(grupo.ultimaAcao)}">${escapeHtml(grupo.ultimaAcao)}</span></td>
+                      <td class="proj-col-resp">${escapeHtml(fmtDataHora(grupo.ultimaData))} · ${escapeHtml(grupo.ultimoResponsavel)}</td>
+                      <td class="proj-col-resp"><strong>${qtd}</strong> ${qtd === 1 ? 'alteração' : 'alterações'}</td>
+                      <td class="proj-col-acoes" onclick="event.stopPropagation()">
+                        <button type="button" class="secondary" onclick="abrirModalMudancasGrupo(${argumentoJsHtml(modulo)},${argumentoJsHtml(grupo.registroId)})">Ver histórico</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
           </div>
           ${totalPaginas > 1 ? `
             <div class="paginacao-rodape">

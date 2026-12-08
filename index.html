@@ -721,6 +721,21 @@
     </div>
   </div>
 </div>
+<div id="detalhe-lista-modal-overlay" aria-hidden="true" onclick="if(event.target===this)fecharModalDetalheLista()">
+  <div class="modal inventario-ficha-modal detalhe-lista-modal" role="dialog" aria-modal="true" aria-labelledby="detalhe-lista-titulo" tabindex="-1">
+    <div class="modal-head">
+      <div>
+        <h3 id="detalhe-lista-titulo">Detalhes</h3>
+        <p class="modal-subtitulo-ajuda" id="detalhe-lista-subtitulo"></p>
+      </div>
+      <button class="modal-close" type="button" onclick="fecharModalDetalheLista()" aria-label="Fechar">✕</button>
+    </div>
+    <div id="detalhe-lista-corpo" class="detalhe-lista-corpo"></div>
+    <div class="modal-actions" id="detalhe-lista-acoes">
+      <button type="button" class="secondary" onclick="fecharModalDetalheLista()">Fechar</button>
+    </div>
+  </div>
+</div>
 <div id="toast"></div>
   <dialog id="modal">
    <h3 id="modalTitle">

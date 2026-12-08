@@ -438,6 +438,9 @@ function abrirHistoricoNormativos(registroId = '') {
     window._mudancasModuloEstado.normativos.pagina = 1;
   }
   go('historico-normativos');
+  if (registroId && typeof abrirModalMudancasGrupo === 'function') {
+    abrirModalMudancasGrupo('normativos', registroId);
+  }
   if (typeof carregarMudancasModulo === 'function') {
     carregarMudancasModulo('normativos').then(() => {
       if (page === 'historico-normativos') render();

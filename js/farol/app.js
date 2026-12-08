@@ -348,7 +348,69 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    function toggleProject(id) { openProject = openProject === id ? null : id; render(); }
+    function renderTabelaTarefasModal(ts, textoVazio) {
+      if (!ts.length) return `<div class="agenda-timeline-vazia"><p>${esc(textoVazio || 'Nenhuma tarefa vinculada.')}</p></div>`;
+      const classeSt = st => st === 'Concluída' ? 'status-verde' : st === 'Em andamento' ? 'status-ambar' : 'status-azul';
+      return `
+        <div class="projetos-tabela-wrap">
+          <table class="projetos-tabela">
+            <thead>
+              <tr>
+                <th>Tarefa</th>
+                <th>Prioridade</th>
+                <th>Status</th>
+                <th>Prazo</th>
+                <th class="proj-th-acoes" style="text-align:right">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${ts.map(t => {
+                const st = taskStatus(t);
+                const stTxt = st === 'A fazer' ? 'Pendente' : st;
+                return `
+                  <tr>
+                    <td class="proj-col-nome">
+                      <strong>${esc(t.titulo)}</strong>
+                      <small>${esc(t.responsavel || 'Sem responsável')}</small>
+                    </td>
+                    <td class="proj-col-prio">${priority(t)}</td>
+                    <td class="proj-col-status"><span class="dash-status-pill ${classeSt(st)}">${esc(stTxt)}</span></td>
+                    <td class="proj-col-prazo">${t.prazo ? dt(t.prazo) : '—'}</td>
+                    <td class="proj-col-acoes">
+                      <div class="modal-tarefas-acoes-mini">
+                        <button type="button" class="secondary" onclick="changeStatus(${argumentoJsHtml(t.id)},'${done(t) ? 'A fazer' : 'Concluída'}').then(()=>atualizarModalTarefasVinculadas())">${done(t) ? 'Reabrir' : 'Concluir'}</button>
+                        <button type="button" class="secondary" onclick="fecharModalDetalheLista();edit('tarefas',${argumentoJsHtml(t.id)})">Editar</button>
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+    let _modalTarefasContexto = null;
+    function atualizarModalTarefasVinculadas() {
+      if (!_modalTarefasContexto) return;
+      if (_modalTarefasContexto.tipo === 'projeto') toggleProject(_modalTarefasContexto.id);
+      else if (_modalTarefasContexto.tipo === 'pessoa') togglePerson(_modalTarefasContexto.id);
+    }
+    function toggleProject(id) {
+      const p = DATA.projetos.find(x => x.id === id);
+      if (!p) return;
+      const ts = DATA.tarefas.filter(t => projectOf(t)?.id === p.id);
+      const concluidas = ts.filter(done).length;
+      _modalTarefasContexto = { tipo: 'projeto', id };
+      if (typeof abrirModalDetalheLista === 'function') {
+        abrirModalDetalheLista({
+          titulo: `Tarefas — ${p.nome}`,
+          subtitulo: `${concluidas} de ${ts.length} ${ts.length === 1 ? 'tarefa concluída' : 'tarefas concluídas'}`,
+          corpoHtml: renderTabelaTarefasModal(ts, 'Nenhuma tarefa vinculada a este projeto.'),
+          acoesHtml: `<button type="button" class="primary" onclick="fecharModalDetalheLista();newRecord('tarefas',{projeto_id:${argumentoJsHtml(p.id)}})">+ Nova tarefa</button>`
+        });
+      }
+    }
     let taskStatusFilter = 'Todos';
     let taskViewMode = 'lista';
     let taskPriorityFilter = 'Todas';
@@ -535,7 +597,20 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
       return `<div class="tarefas-modulo">${taskViewMode === 'quadro' ? '' : filtrosHtml}${corpoHtml}</div>`;
     }
     let openPerson = null;
-    function togglePerson(id) { openPerson = openPerson === id ? null : id; render(); }
+    function togglePerson(id) {
+      const p = DATA.responsaveis.find(x => x.id === id);
+      if (!p) return;
+      const ts = DATA.tarefas.filter(t => t.responsavel === p.nome);
+      const concluidas = ts.filter(done).length;
+      _modalTarefasContexto = { tipo: 'pessoa', id };
+      if (typeof abrirModalDetalheLista === 'function') {
+        abrirModalDetalheLista({
+          titulo: `Tarefas de ${p.nome}`,
+          subtitulo: `${concluidas} de ${ts.length} ${ts.length === 1 ? 'tarefa concluída' : 'tarefas concluídas'}`,
+          corpoHtml: renderTabelaTarefasModal(ts, 'Nenhuma tarefa atribuída a este responsável.')
+        });
+      }
+    }
     function people() {
       return `
         <section class="card projetos-tabela-card">

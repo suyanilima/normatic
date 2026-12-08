@@ -170,10 +170,14 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     assert.ok(d.querySelector('.auditoria-acompanhamento-tabela .actions-toggle'),'Auditoria usa botão de 3 pontinhos em Ações');
     w.abrirHistoricoAuditoria(audRecente.id);
     assert.equal(d.querySelectorAll('.mudancas-modulo[data-mudancas-modulo="auditorias"] .inventario-hist-grupo').length,1,'Aba Histórico de mudanças em Auditoria agrupa alterações do item cadastrado');
-    assert.equal(d.querySelectorAll('.mudancas-modulo[data-mudancas-modulo="auditorias"] .inventario-hist-evento').length,2,'Troca rápida no quadro de Auditoria registra evento no histórico');
+    assert.ok(d.getElementById('detalhe-lista-modal-overlay').classList.contains('open'),'Histórico de mudanças em Auditoria abre no modal centralizado');
+    assert.equal(d.querySelectorAll('#detalhe-lista-corpo .modal-timeline-item').length,2,'Troca rápida no quadro de Auditoria registra evento na linha do tempo do modal');
+    w.fecharModalDetalheLista();
     for(let i=0;i<5;i++) await w.registrarMudancaModulo('normativos',{registroId:'norm-antigo',registroCodigo:'0000000-00.0000.6.01.8000',registroNome:'Normativo preservado',acao:'Edição',informacaoAlterada:'Descrição',descricao:`Alteração ${i+1}`});
     w.abrirHistoricoNormativos('norm-antigo');
-    assert.ok(d.querySelector('.mudancas-modulo[data-mudancas-modulo="normativos"] .inventario-hist-grupo-corpo.com-rolagem'),'Rolagem discreta ativa automaticamente a partir de 5 alterações');
+    assert.ok(d.getElementById('detalhe-lista-modal-overlay').classList.contains('open'),'Histórico de Normativos abre no modal centralizado');
+    assert.equal(d.querySelectorAll('#detalhe-lista-corpo .modal-timeline-item').length,5,'Modal exibe todas as 5 alterações na linha do tempo com rolagem discreta');
+    w.fecharModalDetalheLista();
     w.go('responsaveis');
     assert.equal(d.querySelectorAll('.responsaveis-tabs > button').length,3,'Três abas em Responsáveis e acessos');
     d.querySelectorAll('.responsaveis-tabs > button')[1].click();
@@ -228,8 +232,19 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     await w.salvarFormularioInventario();
     w.abrirHistoricoDoSoftware(swId);
     assert.equal(d.querySelectorAll('.inventario-hist-grupo').length,1,'Histórico agrupa todas as mudanças em um único item por software');
-    assert.equal(d.querySelectorAll('.inventario-hist-evento').length,3,'Dentro do software expandido aparecem Cadastro, troca no Quadro e Edição');
-    assert.ok(d.querySelector('.inventario-hist-timeline').textContent.includes('Homologação → Produção'),'Histórico detalha exatamente o campo alterado');
+    assert.ok(d.getElementById('detalhe-lista-modal-overlay').classList.contains('open'),'Histórico do software abre no modal centralizado');
+    assert.equal(d.querySelectorAll('#detalhe-lista-corpo .modal-timeline-item').length,3,'Dentro do modal aparecem Cadastro, troca no Quadro e Edição');
+    assert.ok(d.getElementById('detalhe-lista-corpo').textContent.includes('Homologação → Produção'),'Histórico detalha exatamente o campo alterado');
+    w.fecharModalDetalheLista();
+    const dadosFarol=JSON.parse(w.localStorage.getItem('farol:dados:v1'));
+    if(dadosFarol?.projetos?.length){
+      w.go('projetos');
+      w.toggleProject(dadosFarol.projetos[0].id);
+      assert.ok(d.getElementById('detalhe-lista-modal-overlay').classList.contains('open'),'Clicar em um projeto abre suas tarefas vinculadas no modal centralizado');
+      w.fecharModalDetalheLista();
+      assert.ok(!d.getElementById('detalhe-lista-modal-overlay').classList.contains('open'),'Fechar modal limpa o estado de exibição');
+      w.go('inventario');
+    }
     const exclSwPromise=w.excluirSoftwareInventario(swId);
     await wait();
     w.confirmarConfirmacaoExclusao();

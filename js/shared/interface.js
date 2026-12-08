@@ -84,7 +84,8 @@ document.addEventListener('keydown', event => {
     'notificar-modal-overlay': 'fecharModalNotificar',
     'historico-modal-overlay': 'fecharModalHistorico',
     'servidor-tre-modal-overlay': 'fecharModalServidorTre',
-    'inventario-ficha-modal-overlay': 'fecharFichaSoftwareInventario'
+    'inventario-ficha-modal-overlay': 'fecharFichaSoftwareInventario',
+    'detalhe-lista-modal-overlay': 'fecharModalDetalheLista'
   };
   const fechar = window[fechadores[aberto.id]];
   if(typeof fechar === 'function') fechar();
@@ -180,6 +181,30 @@ function inicializarInterfaceCompartilhada(){
       inicializarContadoresCaracteres(no);
     }))).observe(document.body, {childList:true, subtree:true});
   }
+}
+
+function abrirModalDetalheLista({ titulo = 'Detalhes', subtitulo = '', corpoHtml = '', acoesHtml = '' } = {}) {
+  const elTitulo = document.getElementById('detalhe-lista-titulo');
+  const elSub = document.getElementById('detalhe-lista-subtitulo');
+  const elCorpo = document.getElementById('detalhe-lista-corpo');
+  const elAcoes = document.getElementById('detalhe-lista-acoes');
+  if (elTitulo) elTitulo.textContent = titulo;
+  if (elSub) {
+    elSub.textContent = subtitulo;
+    elSub.hidden = !subtitulo;
+  }
+  if (elCorpo) {
+    elCorpo.innerHTML = corpoHtml;
+    elCorpo.scrollTop = 0;
+  }
+  if (elAcoes) {
+    elAcoes.innerHTML = `${acoesHtml}<button type="button" class="secondary" onclick="fecharModalDetalheLista()">Fechar</button>`;
+  }
+  abrirModalElemento('detalhe-lista-modal-overlay');
+}
+
+function fecharModalDetalheLista() {
+  fecharModalElemento('detalhe-lista-modal-overlay');
 }
 
 function renderToggleModoVisao(modoAtual, fnNome, rotuloAria, classeExtra = 'gestao-acao-direita') {

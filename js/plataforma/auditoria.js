@@ -609,6 +609,9 @@ function abrirHistoricoAuditoria(id) {
     window._mudancasModuloEstado.auditorias.pagina = 1;
   }
   trocarAbaAuditoria('historico');
+  if (id && typeof abrirModalMudancasGrupo === 'function') {
+    abrirModalMudancasGrupo('auditorias', id);
+  }
 }
 
 function abrirCadastroAuditoria() {

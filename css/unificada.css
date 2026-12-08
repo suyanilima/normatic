@@ -76,7 +76,8 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
 #delete-registro-modal-overlay,
 #delete-reuniao-modal-overlay,
 #delete-minuta-modal-overlay,
-#delete-unidade-modal-overlay {
+#delete-unidade-modal-overlay,
+#detalhe-lista-modal-overlay {
   position: fixed !important;
   inset: 0 !important;
   width: 100vw;
@@ -974,6 +975,177 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
 .actions-dropdown button.del:hover {
   background: var(--red-bg) !important;
   color: var(--red) !important;
+}
+
+/* ===== MODAL CENTRALIZADO DE HISTÓRICO (LINHA DO TEMPO) E TAREFAS VINCULADAS ===== */
+
+#detalhe-lista-modal-overlay {
+  display: none;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1200;
+  background: rgba(12, 50, 111, .42);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+#detalhe-lista-modal-overlay.open {
+  display: flex;
+}
+
+.detalhe-lista-modal {
+  width: min(760px, 100%) !important;
+  max-width: 760px !important;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 26px !important;
+}
+
+.detalhe-lista-corpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 4px 6px 6px 2px;
+  margin-top: 10px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+}
+
+.detalhe-lista-corpo::-webkit-scrollbar {
+  width: 4px;
+}
+
+.detalhe-lista-corpo::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.45);
+  border-radius: 999px;
+}
+
+.modal-timeline-lista {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-left: 22px;
+}
+
+.modal-timeline-lista::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: #E2E8F0;
+  border-radius: 2px;
+}
+
+.modal-timeline-item {
+  position: relative;
+  padding: 12px 0 14px;
+  border-bottom: 1px solid #F1F5F9;
+}
+
+.modal-timeline-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 4px;
+}
+
+.modal-timeline-ponto {
+  position: absolute;
+  left: -20px;
+  top: 17px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--gov-blue);
+  box-shadow: 0 0 0 3px #fff;
+}
+
+.modal-timeline-ponto.status-ambar { background: #D97706; }
+.modal-timeline-ponto.status-verde { background: #16A34A; }
+.modal-timeline-ponto.status-vermelho { background: #DC2626; }
+.modal-timeline-ponto.status-azul { background: #1351B4; }
+
+.modal-timeline-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.modal-timeline-esq {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.modal-timeline-esq strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.modal-timeline-data {
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748B;
+  white-space: nowrap;
+}
+
+.modal-timeline-desc {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #334155;
+  line-height: 1.5;
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+.modal-timeline-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: #64748B;
+}
+
+.modal-timeline-meta strong {
+  color: #475569;
+  font-weight: 600;
+}
+
+.modal-tarefas-acoes-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.modal-tarefas-acoes-mini button {
+  width: auto !important;
+  min-height: 28px !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  font-size: 12px !important;
+  border-radius: 7px !important;
+}
+
+.projetos-tabela tbody tr.hist-row-clicavel {
+  cursor: pointer;
+}
+
+.projetos-tabela tbody tr.hist-row-clicavel:hover {
+  background: #F4F8FF;
 }
 
 .proj-col-acoes button {
