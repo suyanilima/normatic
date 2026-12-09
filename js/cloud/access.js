@@ -94,7 +94,7 @@
     if (!tela) {
       tela = document.createElement('section');
       tela.className = 'cloud-login cloud-loading-screen';
-      tela.innerHTML = '<div class="cloud-login-card cloud-loading-card" role="status" aria-live="polite"><img class="cloud-login-logo" src="assets/normatic-logo.png" alt="Normatic"><span class="cloud-login-line" aria-hidden="true"></span><div class="cloud-loading-spinner" aria-hidden="true"></div><h1 data-loading-title></h1><p data-loading-sub></p></div>';
+      tela.innerHTML = '<div class="cloud-login-card cloud-loading-card" role="status" aria-live="polite"><img class="cloud-login-logo" src="assets/normatic-logo.png" alt="Normatic"><span class="cloud-login-line" aria-hidden="true"></span><svg class="cloud-loading-spinner" viewBox="0 0 36 36" width="38" height="38" aria-hidden="true"><circle class="cloud-loading-track" cx="18" cy="18" r="14"/><circle class="cloud-loading-arc" cx="18" cy="18" r="14"/></svg><h1 data-loading-title></h1><p data-loading-sub></p></div>';
       document.body.appendChild(tela);
     }
     tela.querySelector('[data-loading-title]').textContent = titulo || 'Acesso verificado';

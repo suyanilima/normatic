@@ -113,17 +113,32 @@
 }
 
 .cloud-loading-spinner {
-  width: 34px;
-  height: 34px;
-  margin: 4px auto 0;
-  border: 3px solid #dce7f8;
-  border-top-color: #1351b4;
-  border-radius: 50%;
-  animation: cloudSpin .75s linear infinite;
+  display: block;
+  width: 38px;
+  height: 38px;
+  margin: 6px auto 0;
+  transform-origin: center center;
+  animation: cloudSpin .85s linear infinite !important;
+  animation-duration: .85s !important;
+}
+
+.cloud-loading-track {
+  fill: none;
+  stroke: #dce7f8;
+  stroke-width: 3.5;
+}
+
+.cloud-loading-arc {
+  fill: none;
+  stroke: #1351b4;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 28 62;
 }
 
 @keyframes cloudSpin {
-  to { transform: rotate(360deg); }
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
 /* ===== RELÓGIO TOTP + 6 CAIXAS OTP (MFA) ===== */
