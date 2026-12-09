@@ -55,10 +55,11 @@
 .responsaveis-tabs {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 20px;
+  align-items: flex-end;
+  gap: 22px;
+  min-height: 44px;
   margin: 0 0 18px;
-  padding: 0 0 0;
+  padding: 0;
   border-bottom: 1px solid #E2E8F0;
 }
 
@@ -66,8 +67,10 @@
 .auditoria-tabs > button,
 .responsaveis-tabs > button {
   position: relative;
+  display: inline-flex;
+  align-items: center;
   width: auto !important;
-  min-height: 40px !important;
+  min-height: 38px !important;
   padding: 0 2px 10px !important;
   margin: 0 0 -1px !important;
   border: 0 !important;
@@ -77,6 +80,7 @@
   color: #64748B !important;
   font-size: 14px !important;
   font-weight: 600 !important;
+  line-height: 1.2 !important;
   box-shadow: none !important;
   transition: color .15s ease, border-color .15s ease;
 }
@@ -101,7 +105,7 @@
 .auditoria-tabs .tarefas-modo-toggle.gestao-acao-direita {
   margin-left: auto;
   margin-top: 0;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 .documento-incorporado .documentos-exportar-campo { display: none; }
 .plataforma-unificada .documental-area { min-width: 0; margin-bottom: 24px; }
@@ -1423,6 +1427,168 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
   .projeto-detalhe-tarefas {
     padding: 16px;
   }
+}
+
+/* ===== UNIFICAÇÃO VISUAL: NORMATIVOS, REUNIÕES E ATAS ===== */
+.documentos-filtros-bloco,
+.documentos-lista-card,
+.reunioes-filtros-card,
+.reunioes-lista-card,
+.ata-filtros-card,
+.ata-tabela-card {
+  background: #fff !important;
+  border: 1px solid #E5ECF5 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03) !important;
+}
+
+.documentos-filtros-bloco,
+.reunioes-filtros-card,
+.ata-filtros-card {
+  padding: 18px 20px !important;
+  margin-bottom: 16px !important;
+}
+
+.documentos-lista-card,
+.reunioes-lista-card,
+.ata-tabela-card {
+  padding: 20px 22px !important;
+}
+
+.documentos-lista-card .projetos-tabela-topo,
+.reunioes-lista-card .projetos-tabela-topo,
+.ata-tabela-card .projetos-tabela-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+
+.documentos-lista-card .projetos-tabela-topo h3,
+.reunioes-lista-card .projetos-tabela-topo h3,
+.ata-tabela-card .projetos-tabela-topo h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.documentos-lista-card .projetos-tabela-topo .muted,
+.reunioes-lista-card .projetos-tabela-topo .muted,
+.ata-tabela-card .projetos-tabela-topo .muted {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: #64748B;
+}
+
+.documentos-filtros-bloco .toolbar-label,
+.reunioes-filtros-card .toolbar-label,
+.ata-filtros-card .minuta-escolha-busca label {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #475569 !important;
+  margin-bottom: 6px !important;
+}
+
+.documentos-filtros-bloco input,
+.documentos-filtros-bloco select,
+.documentos-filtros-bloco .toolbar-select-botao,
+.reunioes-filtros-card input,
+.reunioes-filtros-card select,
+.reunioes-filtros-card .toolbar-select-botao,
+.ata-filtros-card input,
+.ata-filtros-card select,
+.ata-filtros-card .toolbar-select-botao {
+  height: 38px !important;
+  min-height: 38px !important;
+  line-height: 36px !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 9px !important;
+  font-size: 13.5px !important;
+  background-color: #fff !important;
+}
+
+.documentos-limpar-filtros {
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 14px !important;
+  border: 1px solid #DDE5F0 !important;
+  border-radius: 9px !important;
+  background: #F1F5F9 !important;
+  color: #334155 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  transition: background .14s ease, color .14s ease, border-color .14s ease;
+}
+
+.documentos-limpar-filtros:hover {
+  background: #E2E8F0 !important;
+  border-color: #CBD5E1 !important;
+  color: #0F172A !important;
+}
+
+.documentos-lista-card .ledger,
+.reunioes-lista-card .reunioes-tabela,
+.ata-tabela-card .minuta-reunioes-disponiveis {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.documentos-lista-card .ledger-head,
+.reunioes-lista-card .reunioes-tabela-head,
+.ata-tabela-card .ata-lista-cabecalho {
+  background: #F8FAFC !important;
+  border-top: 1px solid #E2E8F0 !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+  border-radius: 0 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: .04em !important;
+  text-transform: uppercase !important;
+  color: #64748B !important;
+}
+
+.documentos-lista-card .row,
+.reunioes-lista-card .reuniao-item,
+.ata-tabela-card .minuta-reuniao-opcao {
+  border-bottom: 1px solid #EEF2F7 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.documentos-lista-card .row:hover,
+.reunioes-lista-card .reuniao-item:hover,
+.ata-tabela-card .minuta-reuniao-opcao:hover {
+  background: #F8FAFC !important;
+}
+
+.actions-toggle {
+  width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  border-radius: 8px !important;
+  border: 1px solid #E2E8F0 !important;
+  background: #fff !important;
+  color: #475569 !important;
+  box-shadow: none !important;
+}
+
+.actions-toggle:hover,
+.actions-toggle.open {
+  background: #F1F5F9 !important;
+  border-color: #CBD5E1 !important;
+  color: #0F172A !important;
+}
+
+.reunioes-blocos,
+.minuta-pagina-vazia {
+  gap: 16px !important;
 }
 
 .proj-col-acoes button {

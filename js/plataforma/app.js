@@ -368,7 +368,13 @@ render = function() {
       acoesTopoHtml = emCadastroTarefa
         ? `<button type="button" class="secondary page-action-btn" onclick="trocarAbaTarefas('visualizacao')">← Voltar para Tarefas</button>`
         : (podeEditar ? `<button type="button" class="primary page-action-btn" onclick="trocarAbaTarefas('cadastro')">+ Nova tarefa</button>` : '');
-    } else if (page === 'reunioes' || page === 'minutas') {
+    } else if (page === 'reunioes') {
+      const btnExportarReu = `<button type="button" class="secondary page-action-btn page-action-export" onclick="exportarRelatorioReunioes()">${iconeDownload} Exportar relatório</button>`;
+      const btnNovaReu = podeEditar
+        ? `<button type="button" id="aba-cadastrar-reuniao" class="primary page-action-btn" onclick="abrirEscolhaCadastroReuniao()">+ Nova reunião</button>`
+        : '';
+      acoesTopoHtml = `${btnExportarReu}${btnNovaReu}`;
+    } else if (page === 'minutas') {
       acoesTopoHtml = podeEditar
         ? `<button type="button" id="aba-cadastrar-reuniao" class="primary page-action-btn" onclick="abrirEscolhaCadastroReuniao()">+ Nova reunião</button>`
         : '';

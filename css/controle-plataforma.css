@@ -222,17 +222,6 @@
   margin-top: 0;
 }
 
-.responsaveis-tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.responsaveis-tabs button {
-  width: auto !important;
-  margin: 0 !important;
-}
-
 .auditoria-filtros {
   display: flex;
   flex-wrap: wrap;

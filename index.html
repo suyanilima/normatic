@@ -160,9 +160,6 @@
         </div></div></section>
 <div class="view" id="view-reunioes">
     <div class="reunioes-blocos">
-      <section class="panel reunioes-intro-card" aria-labelledby="reunioes-lista-titulo">
-        <div><h2 id="reunioes-lista-titulo">Reuniões cadastradas</h2><div class="desc">Histórico e agenda de reuniões</div></div>
-      </section>
       <section class="panel reunioes-filtros-card" aria-label="Filtros de reuniões">
         <div class="toolbar reunioes-filtros">
           <div class="toolbar-field">
@@ -184,13 +181,15 @@
           <div class="toolbar-field reunioes-limpar-campo">
             <button class="documentos-limpar-filtros" type="button" onclick="limparFiltrosReunioes()">Limpar filtros</button>
           </div>
-          <div class="toolbar-field toolbar-action reunioes-exportar-campo">
-            <span class="toolbar-label toolbar-label-spacer">Ação</span>
-            <button class="documentos-exportar-filtro" type="button" onclick="exportarRelatorioReunioes()">Exportar relatório</button>
-          </div>
         </div>
       </section>
       <section class="panel reunioes-lista-card" id="reunioes-visualizacao-lista" aria-labelledby="reunioes-lista-titulo">
+        <div class="projetos-tabela-topo">
+          <div>
+            <h3 id="reunioes-lista-titulo">Reuniões cadastradas</h3>
+            <p class="muted">Histórico e agenda de reuniões</p>
+          </div>
+        </div>
         <div class="reunioes-tabela">
           <div class="reunioes-tabela-head">
             <div class="selecao-coluna"><input id="selecionar-reunioes-visiveis" type="checkbox" onchange="selecionarTodasReunioesVisiveis(this.checked)" aria-label="Selecionar todas as reuniões visíveis"></div>
@@ -214,10 +213,6 @@
   </div>
 <div class="view" id="view-minutas">
     <div id="minuta-pagina-vazia" class="minuta-pagina-vazia">
-      <section class="panel ata-intro-card">
-        <h2>Escolha uma reunião</h2>
-        <div class="desc">Clique em uma reunião abaixo para abrir diretamente a geração da ata.</div>
-      </section>
       <section class="panel ata-filtros-card">
         <div class="minuta-escolha-filtros">
           <div class="minuta-escolha-busca">
@@ -256,6 +251,12 @@
         </div>
       </section>
       <section class="panel ata-tabela-card">
+        <div class="projetos-tabela-topo">
+          <div>
+            <h3>Atas de reuniões</h3>
+            <p class="muted">Clique em uma reunião para abrir ou gerar a ata correspondente</p>
+          </div>
+        </div>
         <div class="ata-lista-cabecalho" aria-hidden="true">
           <span>Data</span>
           <span>Reunião</span>
