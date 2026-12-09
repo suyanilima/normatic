@@ -1503,15 +1503,27 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
 
 .documentos-filtros-bloco input,
 .documentos-filtros-bloco select,
-.documentos-filtros-bloco .toolbar-select-botao,
 .reunioes-filtros-card input,
 .reunioes-filtros-card select,
-.reunioes-filtros-card .toolbar-select-botao,
 .ata-filtros-card input,
-.ata-filtros-card select,
+.ata-filtros-card select {
+  height: 38px !important;
+  min-height: 38px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: normal !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 9px !important;
+  font-size: 13.5px !important;
+  background-color: #fff !important;
+}
+
+.documentos-filtros-bloco .toolbar-select-botao,
+.reunioes-filtros-card .toolbar-select-botao,
 .ata-filtros-card .toolbar-select-botao {
   height: 38px !important;
   min-height: 38px !important;
+  padding: 0 36px 0 12px !important;
   line-height: 36px !important;
   border: 1px solid #CBD5E1 !important;
   border-radius: 9px !important;

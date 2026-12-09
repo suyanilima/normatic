@@ -70,7 +70,10 @@ function filtrarAtas(){
 function limparFiltrosAtas(){
   ['minuta-busca-reuniao','minuta-filtro-ano','minuta-filtro-unidade','ata-filtro-situacao'].forEach(id=>{
     const campo=document.getElementById(id);
-    if(campo) campo.value='';
+    if(campo){
+      campo.value='';
+      campo._sincronizarSeletorPersonalizado?.();
+    }
   });
   filtrarAtas();
 }
@@ -119,6 +122,7 @@ function popularFiltrosEscolhaMinuta(){
     const anos = [...new Set(reunioes.map(item => (item.data || '').slice(0,4)).filter(Boolean))].sort((a,b) => b.localeCompare(a));
     seletorAno.innerHTML = '<option value="">Todos</option>' + anos.map(ano => `<option value="${escapeHtml(ano)}">${escapeHtml(ano)}</option>`).join('');
     if(anos.includes(atual)) seletorAno.value = atual;
+    seletorAno._sincronizarSeletorPersonalizado?.();
   }
   if(seletorUnidade){
     const atual = seletorUnidade.value;
@@ -128,6 +132,7 @@ function popularFiltrosEscolhaMinuta(){
       .map(codigo => `<option value="${escapeHtml(codigo)}">${escapeHtml(nomeUnidadeFiltroMinuta(codigo))}</option>`)
       .join('');
     if(unidadesDisponiveis.includes(atual)) seletorUnidade.value = atual;
+    seletorUnidade._sincronizarSeletorPersonalizado?.();
   }
 }
 
