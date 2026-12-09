@@ -215,7 +215,12 @@ function abrirResultadoBusca(tipo, id) {
     go(tipo === 'atas' ? 'minutas' : 'reunioes');
     return;
   }
-  go(tipo === 'tarefas' ? 'tarefas' : tipo === 'projetos' ? 'projetos' : 'responsaveis');
+  if (tipo === 'projetos') {
+    go('projetos');
+    if (id && typeof abrirDetalheProjeto === 'function') abrirDetalheProjeto(id);
+    return;
+  }
+  go(tipo === 'tarefas' ? 'tarefas' : 'responsaveis');
 }
 const HISTORICO_POR_PAGINA = 15;
 let paginaHistoricoAtividades = 1;

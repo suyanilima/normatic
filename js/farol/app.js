@@ -46,7 +46,7 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
     finally {
         document.getElementById('busy').style.display = 'none';
     } }
-    function go(p) { page = p; openProject = null; render(); }
+    function go(p) { page = p; openProject = null; projetoDetalheId = null; render(); }
     function render() { document.getElementById('nav').innerHTML = MENU.map(([p, t]) => `<button class="${p === page ? 'active' : ''}" onclick="go(${argumentoJsHtml(p)})">${t}</button>`).join(''); document.getElementById('title').textContent = MENU.find(x => x[0] === page)?.[1] || page; document.getElementById('crumb').textContent = document.getElementById('title').textContent; document.getElementById('subtitle').textContent = ({ dashboard: 'Seu trabalho, em foco.', projetos: 'Do planejamento à entrega, cada projeto em foco.', tarefas: 'Organize prioridades. Faça acontecer.', agenda: 'Seu tempo e suas entregas, em sintonia.', responsaveis: 'As pessoas que fazem os projetos acontecerem.' })[page]; document.getElementById('add').textContent = ({ projetos: '+ Novo projeto', tarefas: '+ Nova tarefa', agenda: '+ Novo compromisso', responsaveis: '+ Novo responsável' })[page] || '+ Novo'; document.getElementById('add').style.display = page === 'dashboard' ? 'none' : ''; document.getElementById('content').innerHTML = ({ dashboard: dashboard, projetos: projects, tarefas: tasks, agenda: calendar, responsaveis: people })[page](); }
     function dashboard() { const pending = DATA.tarefas.filter(t => !done(t)), late = pending.filter(t => t.prazo && t.prazo < today()), names = [...new Set([...DATA.responsaveis.map(r => r.nome), ...DATA.tarefas.map(t => t.responsavel).filter(Boolean)])]; return `<div class="grid"><section class="card scroll-card"><h3>Responsáveis</h3><div class="card-scroll">${names.map(n => { const ts = DATA.tarefas.filter(t => t.responsavel === n), c = ts.filter(done).length; return `<div class="item dashboard-person"><div class="person-summary"><div class="person-copy"><b>${esc(n)}</b><p class="muted">${c} de ${ts.length} concluídas</p></div><button class="secondary" data-responsavel="${esc(n)}" onclick="showResponsibleTasks(this.dataset.responsavel)">Visualizar tarefas</button></div></div>`; }).join('') || '<div class="empty-state"><div class="empty-icon">♙</div><h3>Nenhum responsável</h3><p>Cadastre alguém para acompanhar as tarefas.</p></div>'}</div></section><section class="card scroll-card"><h3>Prioridades</h3><div class="card-scroll">${pending.slice().sort((a, b) => (PRIORITY_ORDER[a.prioridade] ?? 4) - (PRIORITY_ORDER[b.prioridade] ?? 4)).slice(0, 7).map(t => `<div class="item"><div><b>${esc(t.titulo)}</b><p class="muted">${esc(t.responsavel || 'Sem responsável')} · ${dt(t.prazo)}</p>${priority(t)}</div><button class="secondary" onclick="viewTask(${argumentoJsHtml(t.id)})">Visualizar</button></div>`).join('') || '<div class="empty-state"><div class="empty-icon">✓</div><h3>Nenhuma pendência</h3><p>Suas tarefas prioritárias aparecerão aqui.</p></div>'}</div></section></div>`; }
     function projectTaskRows(ts, prefix = 'subtar') { return `<div class="simple-list">${ts.map(t => `<div class="simple-task"><div class="simple-task-info"><b>${esc(t.titulo)}</b><div class="task-meta">${priority(t)}<span class="tag">${esc(taskStatus(t))}</span><span>${esc(t.responsavel || 'Sem responsável')}</span><span>${dt(t.prazo)}</span></div></div><div class="actions"><button type="button" class="actions-toggle" onclick="toggleAcoes(event,${argumentoJsHtml(prefix + '-' + t.id)})" aria-label="Ações">⋮</button><div class="actions-dropdown" id="acoes-${esc(prefix + '-' + t.id)}"><button type="button" onclick="viewTask(${argumentoJsHtml(t.id)})">Visualizar</button><button type="button" onclick="changeStatus(${argumentoJsHtml(t.id)},'${done(t) ? 'A fazer' : 'Concluída'}')">${done(t) ? 'Reabrir' : 'Concluir'}</button><button type="button" onclick="edit('tarefas',${argumentoJsHtml(t.id)})">Editar</button><div class="divider"></div><button type="button" class="del" onclick="removeRecord('tarefas',${argumentoJsHtml(t.id)})">Excluir</button></div></div></div>`).join('') || '<p class="muted">Nenhuma tarefa neste projeto.</p>'}</div>`; }
@@ -88,8 +88,31 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
         return 'status-azul';
     }
     let projectViewMode = 'lista';
+    let projetoDetalheId = null;
+    let projetoDetalheTaskMode = 'lista';
+    let projetoDetalheTaskStatus = 'Todos';
     function definirModoProjetos(modo) {
         projectViewMode = modo === 'quadro' ? 'quadro' : 'lista';
+        render();
+    }
+    function abrirDetalheProjeto(id) {
+        if (!id || !DATA.projetos.some(x => x.id === id)) return;
+        projetoDetalheId = id;
+        projetoDetalheTaskStatus = 'Todos';
+        if (typeof abaProjetos !== 'undefined') abaProjetos = 'visualizacao';
+        render();
+        window.scrollTo?.({ top: 0, behavior: 'smooth' });
+    }
+    function fecharDetalheProjeto() {
+        projetoDetalheId = null;
+        render();
+    }
+    function definirModoTarefasProjeto(modo) {
+        projetoDetalheTaskMode = modo === 'quadro' ? 'quadro' : 'lista';
+        render();
+    }
+    function filtrarStatusTarefasProjeto(status) {
+        projetoDetalheTaskStatus = status || 'Todos';
         render();
     }
     const savingProjectStatus = new Set();
@@ -145,17 +168,17 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
                             const prioClasse = prio === 'Urgente' ? 'prio-urgente' : prio === 'Alta' ? 'prio-alta' : prio === 'Baixa' ? 'prio-baixa' : 'prio-media';
                             const st = p.status || 'Ativo';
                             const botoesEtapa = st === 'Ativo'
-                                ? `<button type="button" class="tarefas-kbtn kbtn-andamento" onclick="mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Em andamento')">Em andamento</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Concluído')">Concluir</button>`
+                                ? `<button type="button" class="tarefas-kbtn kbtn-andamento" onclick="event.stopPropagation();mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Em andamento')">Em andamento</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="event.stopPropagation();mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Concluído')">Concluir</button>`
                                 : st === 'Em andamento'
-                                    ? `<button type="button" class="tarefas-kbtn kbtn-neutro" onclick="mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Pausado')">Pausar</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Concluído')">Concluir</button>`
+                                    ? `<button type="button" class="tarefas-kbtn kbtn-neutro" onclick="event.stopPropagation();mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Pausado')">Pausar</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="event.stopPropagation();mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Concluído')">Concluir</button>`
                                     : st === 'Pausado'
-                                        ? `<button type="button" class="tarefas-kbtn kbtn-andamento" onclick="mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Em andamento')">Retomar</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Concluído')">Concluir</button>`
-                                        : `<button type="button" class="tarefas-kbtn kbtn-pendente kbtn-full" onclick="mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Em andamento')">Reabrir</button>`;
+                                        ? `<button type="button" class="tarefas-kbtn kbtn-andamento" onclick="event.stopPropagation();mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Em andamento')">Retomar</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="event.stopPropagation();mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Concluído')">Concluir</button>`
+                                        : `<button type="button" class="tarefas-kbtn kbtn-pendente kbtn-full" onclick="event.stopPropagation();mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Em andamento')">Reabrir</button>`;
                             return `
-                                <article class="tarefas-kanban-card ${st === 'Concluído' ? 'is-done' : ''}">
+                                <article class="tarefas-kanban-card proj-card-clicavel ${st === 'Concluído' ? 'is-done' : ''}" onclick="abrirDetalheProjeto(${argumentoJsHtml(p.id)})">
                                     <div class="tarefas-kanban-card-top">
                                         <strong>${esc(p.nome)}</strong>
-                                        <button type="button" class="tarefas-kanban-edit-btn" onclick="edit('projetos',${argumentoJsHtml(p.id)})" title="Editar projeto" aria-label="Editar projeto">
+                                        <button type="button" class="tarefas-kanban-edit-btn" onclick="event.stopPropagation();edit('projetos',${argumentoJsHtml(p.id)})" title="Editar projeto" aria-label="Editar projeto">
                                             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
                                         </button>
                                     </div>
@@ -177,7 +200,145 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
             `;
         }).join('')}</div>`;
     }
+    function renderDetalheProjeto(p) {
+        const podeEditar = typeof usuarioPodeEditar === 'function' ? usuarioPodeEditar() : true;
+        const todasTarefas = ordenarTarefasPorPrioridade(DATA.tarefas.filter(t => projectOf(t)?.id === p.id));
+        const qtdPendentes = todasTarefas.filter(t => taskStatus(t) === 'A fazer').length;
+        const qtdAndamento = todasTarefas.filter(t => taskStatus(t) === 'Em andamento').length;
+        const qtdConcluidas = todasTarefas.filter(done).length;
+        const pct = todasTarefas.length ? Math.round((qtdConcluidas / todasTarefas.length) * 100) : 0;
+        const tarefasFiltradas = projetoDetalheTaskStatus === 'Todos'
+            ? todasTarefas
+            : todasTarefas.filter(t => taskStatus(t) === projetoDetalheTaskStatus);
+        const classeStatusTarefa = st => st === 'Concluída' ? 'status-verde' : st === 'Em andamento' ? 'status-ambar' : 'status-azul';
+        const toggleModo = typeof renderToggleModoVisao === 'function'
+            ? renderToggleModoVisao(projetoDetalheTaskMode, 'definirModoTarefasProjeto', 'Modo de exibição das tarefas do projeto')
+            : '';
+
+        const tabelaTarefasHtml = tarefasFiltradas.length
+            ? `<div class="projetos-tabela-wrap">
+                <table class="projetos-tabela tarefas-tabela-lista">
+                    <thead>
+                        <tr>
+                            <th>Tarefa</th>
+                            <th>Responsável</th>
+                            <th>Prioridade</th>
+                            <th>Status</th>
+                            <th>Prazo</th>
+                            <th class="proj-th-acoes" style="text-align:right">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${tarefasFiltradas.map(t => {
+                            const st = taskStatus(t);
+                            const stTxt = st === 'A fazer' ? 'Pendente' : st;
+                            return `
+                                <tr class="tarefa-entry ${done(t) ? 'is-done' : ''}">
+                                    <td class="proj-col-nome">
+                                        <strong>${esc(t.titulo)}</strong>
+                                        ${t.observacoes ? `<small>${esc(t.observacoes)}</small>` : ''}
+                                    </td>
+                                    <td class="proj-col-resp">${esc(t.responsavel || 'Sem responsável')}</td>
+                                    <td class="proj-col-prio">${priority(t)}</td>
+                                    <td class="proj-col-status"><span class="dash-status-pill ${classeStatusTarefa(st)}">${esc(stTxt)}</span></td>
+                                    <td class="proj-col-prazo">${t.prazo ? dt(t.prazo) : '—'}</td>
+                                    <td class="proj-col-acoes">
+                                        <div class="actions">
+                                            <button type="button" class="actions-toggle" onclick="toggleAcoes(event,${argumentoJsHtml('projtar-' + t.id)})" aria-label="Ações">⋮</button>
+                                            <div class="actions-dropdown" id="acoes-projtar-${esc(t.id)}">
+                                                ${st !== 'Em andamento' ? `<button type="button" onclick="changeStatus(${argumentoJsHtml(t.id)},'Em andamento')">Em andamento</button>` : ''}
+                                                <button type="button" onclick="changeStatus(${argumentoJsHtml(t.id)},'${done(t) ? 'A fazer' : 'Concluída'}')">${done(t) ? 'Reabrir' : 'Concluir'}</button>
+                                                ${podeEditar ? `<button type="button" onclick="edit('tarefas',${argumentoJsHtml(t.id)})">Editar</button><div class="divider"></div><button type="button" class="del" onclick="removeRecord('tarefas',${argumentoJsHtml(t.id)})">Excluir</button>` : ''}
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            </div>`
+            : `<div class="tarefas-vazio">
+                <h3>${todasTarefas.length ? 'Nenhuma tarefa neste status' : 'Nenhuma tarefa vinculada'}</h3>
+                <p>${todasTarefas.length ? 'Altere o filtro acima para visualizar outras tarefas deste projeto.' : 'Cadastre a primeira tarefa para acompanhar o andamento deste projeto.'}</p>
+                ${!todasTarefas.length && podeEditar ? `<button type="button" class="primary" onclick="newRecord('tarefas',{projeto_id:${argumentoJsHtml(p.id)}})">+ Nova tarefa</button>` : ''}
+            </div>`;
+
+        return `
+            <div class="projetos-modulo projeto-detalhe-view" data-projeto-detalhe-id="${esc(p.id)}">
+                <div class="projeto-detalhe-topo">
+                    <button type="button" class="secondary projeto-voltar-btn" onclick="fecharDetalheProjeto()">← Voltar para Projetos</button>
+                    ${podeEditar ? `
+                        <div class="projeto-detalhe-topo-acoes">
+                            <button type="button" class="secondary" onclick="edit('projetos',${argumentoJsHtml(p.id)})">Editar projeto</button>
+                            <button type="button" class="primary" onclick="newRecord('tarefas',{projeto_id:${argumentoJsHtml(p.id)}})">+ Nova tarefa</button>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <section class="card projeto-detalhe-resumo">
+                    <div class="projeto-detalhe-head">
+                        <div class="projeto-detalhe-titulo-wrap">
+                            <h2>${esc(p.nome)}</h2>
+                            <div class="projeto-detalhe-badges">
+                                <span class="dash-status-pill ${classeStatusProjeto(p.status)}">${esc(p.status || 'Ativo')}</span>
+                                ${priority(p)}
+                            </div>
+                        </div>
+                    </div>
+                    <p class="projeto-detalhe-objetivo">${esc(p.objetivo || 'Nenhuma descrição informada para este projeto.')}</p>
+                    <div class="projeto-detalhe-meta">
+                        <div class="projeto-detalhe-meta-item">
+                            <span class="projeto-detalhe-meta-label">Responsável</span>
+                            <strong>${esc(p.responsavel || 'Não atribuído')}</strong>
+                        </div>
+                        <div class="projeto-detalhe-meta-item">
+                            <span class="projeto-detalhe-meta-label">Prazo</span>
+                            <strong>${p.prazo ? dt(p.prazo) : 'Sem prazo definido'}</strong>
+                        </div>
+                        <div class="projeto-detalhe-meta-item projeto-detalhe-meta-progresso">
+                            <span class="projeto-detalhe-meta-label">Progresso</span>
+                            <div class="proj-progresso">
+                                <div class="proj-progresso-trilha"><div class="proj-progresso-fill" style="width:${pct}%"></div></div>
+                                <span>${qtdConcluidas} de ${todasTarefas.length} ${todasTarefas.length === 1 ? 'tarefa concluída' : 'tarefas concluídas'} (${pct}%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card projeto-detalhe-tarefas">
+                    <div class="projeto-detalhe-tarefas-head">
+                        <div>
+                            <h3>Tarefas do projeto</h3>
+                            <p class="muted">${todasTarefas.length} ${todasTarefas.length === 1 ? 'tarefa vinculada' : 'tarefas vinculadas'}</p>
+                        </div>
+                        <div class="projeto-detalhe-tarefas-controles">
+                            ${toggleModo}
+                        </div>
+                    </div>
+                    ${projetoDetalheTaskMode === 'lista' ? `
+                        <div class="projeto-detalhe-status-bar">
+                            <div class="tarefas-status-pills" role="tablist" aria-label="Filtrar tarefas do projeto por status">
+                                ${[
+                                    ['Todos', `Todas (${todasTarefas.length})`],
+                                    ['A fazer', `Pendentes (${qtdPendentes})`],
+                                    ['Em andamento', `Em andamento (${qtdAndamento})`],
+                                    ['Concluída', `Concluídas (${qtdConcluidas})`]
+                                ].map(([key, label]) => `<button type="button" class="${projetoDetalheTaskStatus === key ? 'active' : ''}" onclick="filtrarStatusTarefasProjeto(${argumentoJsHtml(key)})">${label}</button>`).join('')}
+                            </div>
+                        </div>
+                        ${tabelaTarefasHtml}
+                    ` : renderKanbanTarefas(todasTarefas)}
+                </section>
+            </div>
+        `;
+    }
     function projects() {
+        if (projetoDetalheId) {
+            const projetoAtual = DATA.projetos.find(x => x.id === projetoDetalheId);
+            if (projetoAtual) return renderDetalheProjeto(projetoAtual);
+            projetoDetalheId = null;
+        }
         const termo = String(filtroProjetoBusca || '').trim().toLocaleLowerCase('pt-BR');
         const responsaveisUnicos = [...new Set(DATA.projetos.map(p => p.responsavel).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
         const filtradosBase = DATA.projetos.filter(p => {
@@ -274,7 +435,7 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
                                         const pct = ts.length ? Math.round((c / ts.length) * 100) : 0;
                                         const expandido = openProject === p.id;
                                         return `
-                                            <tr class="project-entry ${expandido ? 'is-expanded' : ''}">
+                                            <tr class="project-entry proj-row-clicavel" onclick="abrirDetalheProjeto(${argumentoJsHtml(p.id)})">
                                                 <td class="proj-col-nome">
                                                     <strong>${esc(p.nome)}</strong>
                                                     <small>${esc(p.objetivo || 'Sem descrição')}</small>
@@ -291,11 +452,11 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
                                                     </div>
                                                 </td>
                                                 <td class="proj-col-prazo">${p.prazo ? dt(p.prazo) : '—'}</td>
-                                                <td class="proj-col-acoes">
+                                                <td class="proj-col-acoes" onclick="event.stopPropagation()">
                                                     <div class="actions">
                                                         <button type="button" class="actions-toggle" onclick="toggleAcoes(event,${argumentoJsHtml('proj-' + p.id)})" aria-label="Ações">⋮</button>
                                                         <div class="actions-dropdown" id="acoes-proj-${esc(p.id)}">
-                                                            <button type="button" onclick="toggleProject(${argumentoJsHtml(p.id)})">${expandido ? 'Ocultar tarefas' : `Tarefas (${ts.length})`}</button>
+                                                            <button type="button" onclick="abrirDetalheProjeto(${argumentoJsHtml(p.id)})">Abrir projeto (${ts.length})</button>
                                                             <button type="button" onclick="newRecord('tarefas',{projeto_id:${argumentoJsHtml(p.id)}})">Nova tarefa</button>
                                                             <button type="button" onclick="edit('projetos',${argumentoJsHtml(p.id)})">Editar</button>
                                                             <div class="divider"></div>
@@ -304,18 +465,6 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
                                                     </div>
                                                 </td>
                                             </tr>
-                                            ${expandido ? `
-                                                <tr class="projeto-tarefas-expandida">
-                                                    <td colspan="7">
-                                                        <div class="projeto-tarefas-box">
-                                                            <div class="projeto-tarefas-box-head">
-                                                                <span>Tarefas vinculadas (${ts.length})</span>
-                                                            </div>
-                                                            ${projectTaskRows(ts)}
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            ` : ''}
                                         `;
                                     }).join('')}
                                 </tbody>
@@ -397,19 +546,7 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
       else if (_modalTarefasContexto.tipo === 'pessoa') togglePerson(_modalTarefasContexto.id);
     }
     function toggleProject(id) {
-      const p = DATA.projetos.find(x => x.id === id);
-      if (!p) return;
-      const ts = DATA.tarefas.filter(t => projectOf(t)?.id === p.id);
-      const concluidas = ts.filter(done).length;
-      _modalTarefasContexto = { tipo: 'projeto', id };
-      if (typeof abrirModalDetalheLista === 'function') {
-        abrirModalDetalheLista({
-          titulo: `Tarefas — ${p.nome}`,
-          subtitulo: `${concluidas} de ${ts.length} ${ts.length === 1 ? 'tarefa concluída' : 'tarefas concluídas'}`,
-          corpoHtml: renderTabelaTarefasModal(ts, 'Nenhuma tarefa vinculada a este projeto.'),
-          acoesHtml: `<button type="button" class="primary" onclick="fecharModalDetalheLista();newRecord('tarefas',{projeto_id:${argumentoJsHtml(p.id)}})">+ Nova tarefa</button>`
-        });
-      }
+      abrirDetalheProjeto(id);
     }
     let taskStatusFilter = 'Todos';
     let taskViewMode = 'lista';
@@ -1172,6 +1309,7 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
       const key = `${n}:${id}`;
       deletingRecords.add(key);
       DATA[n].splice(idxAtual, 1);
+      if (n === 'projetos' && projetoDetalheId === id) projetoDetalheId = null;
       render();
 
       try {

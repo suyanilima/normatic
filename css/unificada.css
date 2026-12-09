@@ -1140,12 +1140,191 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
   border-radius: 7px !important;
 }
 
-.projetos-tabela tbody tr.hist-row-clicavel {
+.projetos-tabela tbody tr.hist-row-clicavel,
+.projetos-tabela tbody tr.proj-row-clicavel {
   cursor: pointer;
 }
 
-.projetos-tabela tbody tr.hist-row-clicavel:hover {
+.projetos-tabela tbody tr.hist-row-clicavel:hover,
+.projetos-tabela tbody tr.proj-row-clicavel:hover {
   background: #F4F8FF;
+}
+
+.projetos-tabela tbody tr.proj-row-clicavel:hover .proj-col-nome strong {
+  color: var(--gov-blue);
+}
+
+.tarefas-kanban-card.proj-card-clicavel {
+  cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+
+.tarefas-kanban-card.proj-card-clicavel:hover {
+  border-color: #BFD3F5;
+  box-shadow: 0 6px 18px rgba(19, 81, 180, 0.08);
+  transform: translateY(-1px);
+}
+
+/* ===== TELA DEDICADA DO PROJETO ===== */
+.projeto-detalhe-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.projeto-detalhe-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.projeto-detalhe-topo-acoes {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.projeto-detalhe-topo button {
+  width: auto;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.projeto-voltar-btn {
+  font-weight: 600;
+}
+
+.projeto-detalhe-resumo {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.projeto-detalhe-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.projeto-detalhe-titulo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px 12px;
+  flex-wrap: wrap;
+}
+
+.projeto-detalhe-titulo-wrap h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #0F172A;
+  letter-spacing: -0.015em;
+}
+
+.projeto-detalhe-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.projeto-detalhe-objetivo {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #334155;
+  white-space: pre-line;
+}
+
+.projeto-detalhe-meta {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(150px, 1fr) minmax(240px, 1.6fr);
+  gap: 14px 20px;
+  padding-top: 14px;
+  border-top: 1px solid #EEF2F7;
+}
+
+.projeto-detalhe-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.projeto-detalhe-meta-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #64748B;
+}
+
+.projeto-detalhe-meta-item > strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0F172A;
+}
+
+.projeto-detalhe-meta-progresso .proj-progresso {
+  margin-top: 2px;
+}
+
+.projeto-detalhe-tarefas {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.projeto-detalhe-tarefas-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.projeto-detalhe-tarefas-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.projeto-detalhe-tarefas-head .muted {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+}
+
+.projeto-detalhe-tarefas-controles .tarefas-modo-toggle {
+  margin-left: 0;
+}
+
+.projeto-detalhe-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .projeto-detalhe-meta {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .projeto-detalhe-resumo,
+  .projeto-detalhe-tarefas {
+    padding: 16px;
+  }
 }
 
 .proj-col-acoes button {

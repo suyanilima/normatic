@@ -238,11 +238,16 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     w.fecharModalDetalheLista();
     const dadosFarol=JSON.parse(w.localStorage.getItem('farol:dados:v1'));
     if(dadosFarol?.projetos?.length){
+      const projAlvo=dadosFarol.projetos[0];
       w.go('projetos');
-      w.toggleProject(dadosFarol.projetos[0].id);
-      assert.ok(d.getElementById('detalhe-lista-modal-overlay').classList.contains('open'),'Clicar em um projeto abre suas tarefas vinculadas no modal centralizado');
-      w.fecharModalDetalheLista();
-      assert.ok(!d.getElementById('detalhe-lista-modal-overlay').classList.contains('open'),'Fechar modal limpa o estado de exibição');
+      w.abrirDetalheProjeto(projAlvo.id);
+      assert.ok(d.querySelector('.projeto-detalhe-view'),'Clicar em um projeto abre sua tela dedicada');
+      assert.ok(d.getElementById('crumb').textContent.includes(projAlvo.nome),'Breadcrumb exibe o nome do projeto aberto');
+      w.definirModoTarefasProjeto('quadro');
+      assert.ok(d.querySelector('.projeto-detalhe-tarefas .tarefas-kanban-grid'),'Alternar para Quadro exibe as tarefas do projeto em Kanban');
+      w.definirModoTarefasProjeto('lista');
+      w.fecharDetalheProjeto();
+      assert.equal(d.querySelector('.projeto-detalhe-view'),null,'Voltar retorna para a listagem de projetos');
       w.go('inventario');
     }
     const exclSwPromise=w.excluirSoftwareInventario(swId);

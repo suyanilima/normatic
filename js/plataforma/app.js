@@ -49,6 +49,7 @@ let abaTarefas = 'visualizacao';
 
 function trocarAbaProjetos(aba) {
   abaProjetos = aba === 'cadastro' ? 'cadastro' : 'visualizacao';
+  if (typeof projetoDetalheId !== 'undefined') projetoDetalheId = null;
   render();
 }
 
@@ -326,7 +327,10 @@ render = function() {
   areaDocumentos.hidden = !documental;
   document.getElementById('documental-titulo').hidden = true;
   content.hidden = reuniao || documental;
-  const temAbasPadrao = documental || historicoNormativos || page === 'projetos' || page === 'tarefas' || reuniao;
+  const projetoAbertoDetalhe = page === 'projetos' && abaProjetos === 'visualizacao' && typeof projetoDetalheId !== 'undefined' && projetoDetalheId
+    ? (DATA.projetos || []).find(x => x.id === projetoDetalheId) || null
+    : null;
+  const temAbasPadrao = documental || historicoNormativos || (page === 'projetos' && !projetoAbertoDetalhe) || page === 'tarefas' || reuniao;
   subnav.hidden = !temAbasPadrao;
   if(documental || historicoNormativos) {
     subnav.setAttribute('aria-label', 'Normativos');
@@ -398,6 +402,9 @@ render = function() {
     content.innerHTML = painelInventarioSoftware();
   } else {
     renderAtividades();
+    if(page === 'projetos' && projetoAbertoDetalhe) {
+      document.getElementById('crumb').textContent = `Projetos › ${projetoAbertoDetalhe.nome}`;
+    }
     if(page === 'projetos' && abaProjetos === 'cadastro') {
       content.innerHTML = renderFormularioProjetoInline();
     }
