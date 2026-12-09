@@ -1385,12 +1385,13 @@ function painelInventarioSoftware() {
 
   return `
     <div class="inventario-modulo">
-      <div class="auditoria-tabs" role="tablist" aria-label="Inventário de Software">
-        <button type="button" class="secondary ${abaInventario === 'visualizacao' ? 'active' : ''}" onclick="trocarAbaInventario('visualizacao')">Visualização</button>
-        ${podeEditar ? `<button type="button" class="secondary ${abaInventario === 'cadastro' ? 'active' : ''}" onclick="abrirCadastroNovoSoftware()">${inventarioEditandoId ? 'Editando software' : 'Cadastrar software'}</button>` : ''}
-        <button type="button" class="secondary ${abaInventario === 'historico' ? 'active' : ''}" onclick="trocarAbaInventario('historico')">Histórico de mudanças${inventarioHistoricoLista.length ? ` (${inventarioHistoricoLista.length})` : ''}</button>
-        ${abaInventario === 'visualizacao' && typeof renderToggleModoVisao === 'function' ? renderToggleModoVisao(inventarioViewMode, 'definirModoInventario', 'Modo de exibição do inventário') : ''}
-      </div>
+      ${abaInventario !== 'cadastro' ? `
+        <div class="auditoria-tabs" role="tablist" aria-label="Inventário de Software">
+          <button type="button" class="secondary ${abaInventario === 'visualizacao' ? 'active' : ''}" onclick="trocarAbaInventario('visualizacao')">Visualização</button>
+          <button type="button" class="secondary ${abaInventario === 'historico' ? 'active' : ''}" onclick="trocarAbaInventario('historico')">Histórico de mudanças${inventarioHistoricoLista.length ? ` (${inventarioHistoricoLista.length})` : ''}</button>
+          ${abaInventario === 'visualizacao' && typeof renderToggleModoVisao === 'function' ? renderToggleModoVisao(inventarioViewMode, 'definirModoInventario', 'Modo de exibição do inventário') : ''}
+        </div>
+      ` : ''}
       ${corpo}
     </div>
   `;

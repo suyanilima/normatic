@@ -1107,12 +1107,13 @@ function painelAcompanhamentoAuditoria() {
   const qtdHist = typeof lerMudancasLocal === 'function' ? lerMudancasLocal('auditorias').length : 0;
   return `
     <div class="auditoria-modulo">
-      <div class="auditoria-tabs" role="tablist" aria-label="Seções do acompanhamento de auditoria">
-        <button type="button" role="tab" aria-selected="${abaAuditoria === 'visualizacao'}" class="secondary ${abaAuditoria === 'visualizacao' ? 'active' : ''}" onclick="trocarAbaAuditoria('visualizacao')">Visualização</button>
-        ${podeEditar ? `<button type="button" role="tab" aria-selected="${abaAuditoria === 'cadastro'}" class="secondary ${abaAuditoria === 'cadastro' ? 'active' : ''}" onclick="trocarAbaAuditoria('cadastro')">${auditoriaEditandoId ? 'Editar auditoria' : 'Cadastrar auditoria'}</button>` : ''}
-        <button type="button" role="tab" aria-selected="${abaAuditoria === 'historico'}" class="secondary ${abaAuditoria === 'historico' ? 'active' : ''}" onclick="trocarAbaAuditoria('historico')">Histórico de mudanças${qtdHist ? ` (${qtdHist})` : ''}</button>
-        ${abaAuditoria === 'visualizacao' && typeof renderToggleModoVisao === 'function' ? renderToggleModoVisao(auditoriaViewMode, 'definirModoAuditoria', 'Modo de exibição das auditorias') : ''}
-      </div>
+      ${abaAuditoria !== 'cadastro' ? `
+        <div class="auditoria-tabs" role="tablist" aria-label="Seções do acompanhamento de auditoria">
+          <button type="button" role="tab" aria-selected="${abaAuditoria === 'visualizacao'}" class="secondary ${abaAuditoria === 'visualizacao' ? 'active' : ''}" onclick="trocarAbaAuditoria('visualizacao')">Visualização</button>
+          <button type="button" role="tab" aria-selected="${abaAuditoria === 'historico'}" class="secondary ${abaAuditoria === 'historico' ? 'active' : ''}" onclick="trocarAbaAuditoria('historico')">Histórico de mudanças${qtdHist ? ` (${qtdHist})` : ''}</button>
+          ${abaAuditoria === 'visualizacao' && typeof renderToggleModoVisao === 'function' ? renderToggleModoVisao(auditoriaViewMode, 'definirModoAuditoria', 'Modo de exibição das auditorias') : ''}
+        </div>
+      ` : ''}
       ${abaAuditoria === 'cadastro' ? renderFormularioAuditoria() : abaAuditoria === 'historico' ? renderHistoricoAuditorias() : renderVisualizacaoAuditorias()}
     </div>
   `;

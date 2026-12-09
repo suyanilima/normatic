@@ -330,41 +330,76 @@ render = function() {
   const projetoAbertoDetalhe = page === 'projetos' && abaProjetos === 'visualizacao' && typeof projetoDetalheId !== 'undefined' && projetoDetalheId
     ? (DATA.projetos || []).find(x => x.id === projetoDetalheId) || null
     : null;
-  const temAbasPadrao = documental || historicoNormativos || (page === 'projetos' && !projetoAbertoDetalhe) || page === 'tarefas' || reuniao;
+  const emCadastroNormativo = page === 'novo-normativo';
+  const emCadastroProjeto = page === 'projetos' && abaProjetos === 'cadastro';
+  const emCadastroTarefa = page === 'tarefas' && abaTarefas === 'cadastro';
+  const emCadastroAuditoria = page === 'auditorias' && typeof abaAuditoria !== 'undefined' && abaAuditoria === 'cadastro';
+  const emCadastroInventario = page === 'inventario' && typeof abaInventario !== 'undefined' && abaInventario === 'cadastro';
+  const iconeDownload = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+
+  const headerActions = document.getElementById('page-extra-actions');
+  if (headerActions) {
+    let acoesTopoHtml = '';
+    if (documental || historicoNormativos) {
+      if (emCadastroNormativo) {
+        acoesTopoHtml = `<button type="button" class="secondary page-action-btn" onclick="go('normativos')">← Voltar para Normativos</button>`;
+      } else {
+        const btnExportarTopo = page === 'normativos'
+          ? `<button type="button" class="secondary page-action-btn page-action-export" onclick="frameDocumentos?.contentWindow?.prepararRelatorioDocumentosFiltrados?.()">${iconeDownload} Exportar relatório</button>`
+          : '';
+        const btnNovoNormTopo = podeEditar
+          ? `<button type="button" class="primary page-action-btn" onclick="go('novo-normativo')">+ Novo normativo</button>`
+          : '';
+        acoesTopoHtml = `${btnExportarTopo}${btnNovoNormTopo}`;
+      }
+    } else if (page === 'auditorias') {
+      acoesTopoHtml = emCadastroAuditoria
+        ? `<button type="button" class="secondary page-action-btn" onclick="trocarAbaAuditoria('visualizacao')">← Voltar para Auditoria</button>`
+        : (podeEditar ? `<button type="button" class="primary page-action-btn" onclick="trocarAbaAuditoria('cadastro')">+ Nova auditoria</button>` : '');
+    } else if (page === 'inventario') {
+      acoesTopoHtml = emCadastroInventario
+        ? `<button type="button" class="secondary page-action-btn" onclick="trocarAbaInventario('visualizacao')">← Voltar para Inventário</button>`
+        : (podeEditar ? `<button type="button" class="primary page-action-btn" onclick="abrirCadastroNovoSoftware()">+ Novo software</button>` : '');
+    } else if (page === 'projetos' && !projetoAbertoDetalhe) {
+      acoesTopoHtml = emCadastroProjeto
+        ? `<button type="button" class="secondary page-action-btn" onclick="trocarAbaProjetos('visualizacao')">← Voltar para Projetos</button>`
+        : (podeEditar ? `<button type="button" class="primary page-action-btn" onclick="trocarAbaProjetos('cadastro')">+ Novo projeto</button>` : '');
+    } else if (page === 'tarefas') {
+      acoesTopoHtml = emCadastroTarefa
+        ? `<button type="button" class="secondary page-action-btn" onclick="trocarAbaTarefas('visualizacao')">← Voltar para Tarefas</button>`
+        : (podeEditar ? `<button type="button" class="primary page-action-btn" onclick="trocarAbaTarefas('cadastro')">+ Nova tarefa</button>` : '');
+    } else if (page === 'reunioes' || page === 'minutas') {
+      acoesTopoHtml = podeEditar
+        ? `<button type="button" id="aba-cadastrar-reuniao" class="primary page-action-btn" onclick="abrirEscolhaCadastroReuniao()">+ Nova reunião</button>`
+        : '';
+    } else if (page === 'cadastro-reuniao') {
+      acoesTopoHtml = `<button type="button" class="secondary page-action-btn" onclick="go('reunioes')">← Voltar para Reuniões</button>`;
+    }
+    headerActions.innerHTML = acoesTopoHtml;
+    headerActions.hidden = !acoesTopoHtml;
+  }
+
+  const temAbasPadrao = (page === 'normativos' || historicoNormativos)
+    || (page === 'projetos' && !projetoAbertoDetalhe && !emCadastroProjeto)
+    || (page === 'tarefas' && !emCadastroTarefa);
   subnav.hidden = !temAbasPadrao;
-  if(documental || historicoNormativos) {
+  if(page === 'normativos' || historicoNormativos) {
     subnav.setAttribute('aria-label', 'Normativos');
     const modoNormativos = typeof normativosViewMode !== 'undefined' ? normativosViewMode : 'lista';
-    const btnExportar = page === 'normativos'
-      ? `<button type="button" class="secondary btn-exportar-subnav" onclick="frameDocumentos?.contentWindow?.prepararRelatorioDocumentosFiltrados?.()">Exportar relatório</button>`
-      : '';
     const toggleNormativos = page === 'normativos' && typeof renderToggleModoVisao === 'function'
       ? renderToggleModoVisao(modoNormativos, 'definirModoNormativosPlataforma', 'Modo de exibição dos normativos')
       : '';
-    const btnNovoNorm = podeEditar ? `<button type="button" class="secondary ${page==='novo-normativo'?'active':''}" ${page==='novo-normativo'?'aria-current="page"':''} onclick="go('novo-normativo')">Cadastrar normativo</button>` : '';
-    subnav.innerHTML = `<button type="button" class="secondary ${page==='normativos'?'active':''}" ${page==='normativos'?'aria-current="page"':''} onclick="go('normativos')">Visualização</button>${btnNovoNorm}<button type="button" class="secondary ${historicoNormativos?'active':''}" ${historicoNormativos?'aria-current="page"':''} onclick="abrirHistoricoNormativos()">Histórico de mudanças</button>${btnExportar}${toggleNormativos}`;
-  } else if(page === 'projetos') {
+    subnav.innerHTML = `<button type="button" class="secondary ${page==='normativos'?'active':''}" ${page==='normativos'?'aria-current="page"':''} onclick="go('normativos')">Visualização</button><button type="button" class="secondary ${historicoNormativos?'active':''}" ${historicoNormativos?'aria-current="page"':''} onclick="abrirHistoricoNormativos()">Histórico de mudanças</button>${toggleNormativos}`;
+  } else if(page === 'projetos' && !projetoAbertoDetalhe && !emCadastroProjeto) {
     subnav.setAttribute('aria-label', 'Projetos');
-    const modoProj = abaProjetos === 'visualizacao' && typeof renderToggleModoVisao === 'function'
+    const modoProj = typeof renderToggleModoVisao === 'function'
       ? renderToggleModoVisao(typeof projectViewMode !== 'undefined' ? projectViewMode : 'lista', 'definirModoProjetos', 'Modo de exibição dos projetos')
       : '';
-    const btnNovoProj = podeEditar ? `<button type="button" class="secondary ${abaProjetos==='cadastro'?'active':''}" ${abaProjetos==='cadastro'?'aria-current="page"':''} onclick="trocarAbaProjetos('cadastro')">Cadastrar projeto</button>` : '';
-    subnav.innerHTML = `<button type="button" class="secondary ${abaProjetos==='visualizacao'?'active':''}" ${abaProjetos==='visualizacao'?'aria-current="page"':''} onclick="trocarAbaProjetos('visualizacao')">Visualização</button>${btnNovoProj}${modoProj}`;
-  } else if(page === 'tarefas') {
+    subnav.innerHTML = `<button type="button" class="secondary active" aria-current="page" onclick="trocarAbaProjetos('visualizacao')">Visualização</button>${modoProj}`;
+  } else if(page === 'tarefas' && !emCadastroTarefa) {
     subnav.setAttribute('aria-label', 'Tarefas');
-    const modoToggle = abaTarefas === 'visualizacao'
-      ? `<div class="tarefas-modo-toggle gestao-acao-direita" role="group" aria-label="Modo de exibição das tarefas"><button type="button" class="${taskViewMode==='lista'?'active':''}" onclick="definirModoTarefas('lista')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Lista</button><button type="button" class="${taskViewMode==='quadro'?'active':''}" onclick="definirModoTarefas('quadro')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>Quadro</button></div>`
-      : '';
-    const btnNovaTar = podeEditar ? `<button type="button" class="secondary ${abaTarefas==='cadastro'?'active':''}" ${abaTarefas==='cadastro'?'aria-current="page"':''} onclick="trocarAbaTarefas('cadastro')">Cadastrar tarefa</button>` : '';
-    subnav.innerHTML = `<button type="button" class="secondary ${abaTarefas==='visualizacao'?'active':''}" ${abaTarefas==='visualizacao'?'aria-current="page"':''} onclick="trocarAbaTarefas('visualizacao')">Visualização</button>${btnNovaTar}${modoToggle}`;
-  } else if(gestao) {
-    subnav.setAttribute('aria-label', 'Reuniões');
-    const btnNovaReu = podeEditar ? `<button type="button" id="aba-cadastrar-reuniao" class="secondary ${page==='cadastro-reuniao'?'active':''}" ${page==='cadastro-reuniao'?'aria-current="page"':''} onclick="abrirEscolhaCadastroReuniao()">Cadastrar reunião</button>` : '';
-    subnav.innerHTML = `<button type="button" class="secondary ${page==='reunioes'?'active':''}" ${page==='reunioes'?'aria-current="page"':''} onclick="go('reunioes')">Visualização</button>${btnNovaReu}`;
-  } else if(page === 'minutas') {
-    subnav.setAttribute('aria-label', 'Atas');
-    const btnNovaReuAta = podeEditar ? `<button type="button" class="secondary" onclick="abrirEscolhaCadastroReuniao()">Cadastrar reunião</button>` : '';
-    subnav.innerHTML = `<button type="button" class="secondary active" aria-current="page" onclick="go('minutas')">Visualização</button>${btnNovaReuAta}`;
+    const modoToggle = `<div class="tarefas-modo-toggle gestao-acao-direita" role="group" aria-label="Modo de exibição das tarefas"><button type="button" class="${taskViewMode==='lista'?'active':''}" onclick="definirModoTarefas('lista')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Lista</button><button type="button" class="${taskViewMode==='quadro'?'active':''}" onclick="definirModoTarefas('quadro')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>Quadro</button></div>`;
+    subnav.innerHTML = `<button type="button" class="secondary active" aria-current="page" onclick="trocarAbaTarefas('visualizacao')">Visualização</button>${modoToggle}`;
   } else {
     subnav.innerHTML = '';
   }
