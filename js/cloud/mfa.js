@@ -37,7 +37,7 @@
       const remaining = Math.max(0, 30 - elapsed);
       const sec = Math.max(1, Math.ceil(remaining));
       const frac = remaining / 30;
-      if (pieCircle) pieCircle.setAttribute('stroke-dashoffset', String((1 - frac) * PIE_CIRCUMFERENCE));
+      if (pieCircle) pieCircle.setAttribute('stroke-dashoffset', String(-(1 - frac) * PIE_CIRCUMFERENCE));
       if (secondsEl) secondsEl.textContent = `${sec}s`;
       if (timerBox) {
         timerBox.classList.toggle('is-warning', sec <= 8 && sec > 5);
