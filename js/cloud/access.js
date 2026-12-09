@@ -89,6 +89,21 @@
   function withTimeout(promise, ms) {
     return Promise.race([promise, new Promise((_,reject)=>{setTimeout(()=>reject(Object.assign(Error('Tempo limite excedido.'),{name:'TimeoutError'})),ms);})]);
   }
+  function mostrarTelaCarregamento(titulo, subtitulo) {
+    let tela = document.querySelector('.cloud-loading-screen');
+    if (!tela) {
+      tela = document.createElement('section');
+      tela.className = 'cloud-login cloud-loading-screen';
+      tela.innerHTML = '<div class="cloud-login-card cloud-loading-card" role="status" aria-live="polite"><img class="cloud-login-logo" src="assets/normatic-logo.png" alt="Normatic"><span class="cloud-login-line" aria-hidden="true"></span><div class="cloud-loading-spinner" aria-hidden="true"></div><h1 data-loading-title></h1><p data-loading-sub></p></div>';
+      document.body.appendChild(tela);
+    }
+    tela.querySelector('[data-loading-title]').textContent = titulo || 'Acesso verificado';
+    tela.querySelector('[data-loading-sub]').textContent = subtitulo || 'Carregando dados do sistema…';
+    return tela;
+  }
+  function removerTelaCarregamento() {
+    document.querySelector('.cloud-loading-screen')?.remove();
+  }
   async function authorize() {
     if(!cloud.enabled || cloud.ready) return;
     const client=cloud.database();
@@ -108,11 +123,16 @@
         try {
           await global.NormaticMFA.ensure(client, {forceChallenge: exigirMfaDiario});
           registrarSessaoAtiva(userId, hojeLocal());
+          mostrarTelaCarregamento('Acesso verificado', 'Carregando dados do sistema…');
           await withTimeout(cloud.reload(),AUTH_TIMEOUT);
           await withTimeout(cloud.registerAccess(),AUTH_TIMEOUT);
           iniciarMonitorSessao(client, userId);
+          removerTelaCarregamento();
           return;
-        } catch(_) { /* Exibe o formulário para trocar de conta ou tentar novamente. */ }
+        } catch(_) {
+          removerTelaCarregamento();
+          /* Exibe o formulário para trocar de conta ou tentar novamente. */
+        }
       }
     }
     document.documentElement.classList.add('cloud-locked');
@@ -137,12 +157,13 @@
           panel.hidden=true;
           await global.NormaticMFA.ensure(client);
           registrarSessaoAtiva(userId, hojeLocal());
-          panel.hidden=false;
-          status.textContent='Carregando os dados da equipe…';
+          mostrarTelaCarregamento('Acesso verificado', 'Carregando dados do sistema…');
           await withTimeout(cloud.reload(),AUTH_TIMEOUT);await withTimeout(cloud.registerAccess(),AUTH_TIMEOUT);
           iniciarMonitorSessao(client, userId);
+          removerTelaCarregamento();
           panel.remove();resolve();
         } catch(error) {
+          removerTelaCarregamento();
           panel.hidden=false;
           status.textContent=message(error);
           limparControleSessao();

@@ -96,6 +96,36 @@
   text-align: center;
 }
 
+.cloud-loading-card {
+  text-align: center;
+  padding: 40px 36px 38px;
+}
+
+.cloud-loading-card h1 {
+  font-size: 22px;
+  margin: 14px 0 6px;
+}
+
+.cloud-loading-card p {
+  margin: 0 !important;
+  font-size: 14px;
+  color: #60789e;
+}
+
+.cloud-loading-spinner {
+  width: 34px;
+  height: 34px;
+  margin: 4px auto 0;
+  border: 3px solid #dce7f8;
+  border-top-color: #1351b4;
+  border-radius: 50%;
+  animation: cloudSpin .75s linear infinite;
+}
+
+@keyframes cloudSpin {
+  to { transform: rotate(360deg); }
+}
+
 .cloud-login-card label {
   display: block;
   margin: 14px 0 6px;
