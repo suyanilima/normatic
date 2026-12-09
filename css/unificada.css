@@ -1446,7 +1446,17 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
 .reunioes-filtros-card,
 .ata-filtros-card {
   padding: 18px 20px !important;
-  margin-bottom: 16px !important;
+  margin: 0 !important;
+}
+
+.documentos-acompanhamento {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.documento-incorporado #view-dashboard {
+  display: none !important;
 }
 
 .documentos-lista-card,
