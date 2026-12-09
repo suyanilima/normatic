@@ -126,6 +126,106 @@
   to { transform: rotate(360deg); }
 }
 
+/* ===== RELÓGIO TOTP + 6 CAIXAS OTP (MFA) ===== */
+.cloud-otp-timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 4px auto 14px;
+}
+
+.cloud-otp-clock {
+  display: block;
+  transform: rotate(-90deg);
+}
+
+.cloud-otp-clock-ring {
+  fill: none;
+  stroke: #1351b4;
+  stroke-width: 3;
+  transition: stroke .2s ease;
+}
+
+.cloud-otp-clock-pie {
+  fill: none;
+  stroke: #1351b4;
+  stroke-width: 17;
+  transition: stroke-dashoffset .22s linear, stroke .2s ease;
+}
+
+.cloud-otp-seconds {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+}
+
+.cloud-otp-timer.is-warning .cloud-otp-clock-ring,
+.cloud-otp-timer.is-warning .cloud-otp-clock-pie {
+  stroke: #d97706;
+}
+
+.cloud-otp-timer.is-warning .cloud-otp-seconds {
+  color: #b45309;
+}
+
+.cloud-otp-timer.is-urgent .cloud-otp-clock-ring,
+.cloud-otp-timer.is-urgent .cloud-otp-clock-pie {
+  stroke: #dc2626;
+}
+
+.cloud-otp-timer.is-urgent .cloud-otp-seconds {
+  color: #dc2626;
+}
+
+.cloud-mfa .cloud-otp-label {
+  text-align: center;
+  margin: 0 0 10px;
+}
+
+.cloud-otp-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  max-width: 320px;
+  margin: 0 auto 6px;
+}
+
+.cloud-otp-digit {
+  width: 100% !important;
+  height: 50px !important;
+  padding: 0 !important;
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  text-align: center !important;
+  caret-color: #1351b4;
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+
+.cloud-otp-digit:focus {
+  outline: none !important;
+  border-color: #1351b4 !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 3px rgba(19, 81, 180, 0.14) !important;
+}
+
+@media (max-width: 420px) {
+  .cloud-otp-grid {
+    gap: 6px;
+  }
+
+  .cloud-otp-digit {
+    height: 46px !important;
+    font-size: 20px !important;
+  }
+}
+
 .cloud-login-card label {
   display: block;
   margin: 14px 0 6px;
