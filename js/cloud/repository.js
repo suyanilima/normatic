@@ -270,6 +270,100 @@
       throw error;
     }
   }
-  global.NormaticCloud=Object.freeze({enabled,database,reload,readCollection,writeCollection,activities,captureLocal,importLocal,audit,registerAccess,readAuditorias,writeAuditorias,readServidores,upsertServidor,deleteServidor,readInventarioSoftware,readInventarioHistorico,upsertInventarioSoftware,deleteInventarioSoftware,readMudancasHistorico,addMudancaHistorico,
-    get ready(){return !!snapshot;},get role(){return snapshot?.role;},get backup(){return backup?copy(backup):null;}});
+  let syncStarted=false, syncRunning=false, syncDebounceTimer=null, syncPendingScopes=null, syncSavingCount=0;
+  async function checkRevision() {
+    if(!enabled || !snapshot) return null;
+    try {
+      const db=database();
+      if(typeof db.from!=='function') return null;
+      const {data,error}=await db.from('normatic_revision').select('revision').eq('id',1).maybeSingle();
+      if(error || !data) return null;
+      return Number.isSafeInteger(data.revision)?data.revision:null;
+    } catch(_) { return null; }
+  }
+  async function executarSincronizacaoRemota(scopes) {
+    if(!enabled || !snapshot || syncRunning || syncSavingCount>0) return;
+    syncRunning=true;
+    try {
+      const atualizado={core:false,auditorias:!!scopes.auditorias,inventario:!!scopes.inventario,servidores:!!scopes.servidores,mudancas:!!scopes.mudancas};
+      if(scopes.core) {
+        const revRemota=await checkRevision();
+        if(revRemota===null || revRemota!==snapshot.revision) {
+          const revAnterior=snapshot.revision;
+          await reload();
+          if(snapshot.revision!==revAnterior) atualizado.core=true;
+        }
+      }
+      if(atualizado.core || atualizado.auditorias || atualizado.inventario || atualizado.servidores || atualizado.mudancas) {
+        global.dispatchEvent?.(new CustomEvent('normatic:cloud-synced',{detail:atualizado}));
+      }
+    } catch(_) {
+      // Oscilações temporárias de rede não interrompem o uso.
+    } finally {
+      syncRunning=false;
+    }
+  }
+  function agendarSincronizacaoRemota(scopes) {
+    syncPendingScopes={
+      core:Boolean(syncPendingScopes?.core || scopes?.core),
+      auditorias:Boolean(syncPendingScopes?.auditorias || scopes?.auditorias),
+      inventario:Boolean(syncPendingScopes?.inventario || scopes?.inventario),
+      servidores:Boolean(syncPendingScopes?.servidores || scopes?.servidores),
+      mudancas:Boolean(syncPendingScopes?.mudancas || scopes?.mudancas)
+    };
+    if(syncDebounceTimer) global.clearTimeout?.(syncDebounceTimer);
+    syncDebounceTimer=global.setTimeout?.(()=>{
+      const pendentes=syncPendingScopes;
+      syncPendingScopes=null;
+      syncDebounceTimer=null;
+      if(pendentes) executarSincronizacaoRemota(pendentes);
+    }, 450);
+  }
+  function startRealtimeSync() {
+    if(!enabled || !snapshot || syncStarted || global.parent!==global) return;
+    syncStarted=true;
+    global.addEventListener?.('normatic:cloud-saving', event=>{
+      syncSavingCount=event.detail ? syncSavingCount+1 : Math.max(0, syncSavingCount-1);
+    });
+    const db=database();
+    if(typeof db.channel==='function') {
+      try {
+        const canal=db.channel('normatic-sync-realtime');
+        const registrar=(tabela, escopo)=>{
+          canal.on('postgres_changes',{event:'*',schema:'public',table:tabela},()=>{
+            if(syncSavingCount>0) return;
+            agendarSincronizacaoRemota(escopo);
+          });
+        };
+        registrar('normatic_revision',{core:true});
+        registrar('normatic_auditorias',{auditorias:true});
+        registrar('normatic_inventario_software',{inventario:true});
+        registrar('normatic_inventario_historico',{inventario:true});
+        registrar('normatic_servidores_tre',{servidores:true});
+        registrar('normatic_historico_mudancas',{mudancas:true});
+        canal.subscribe();
+      } catch(_) { /* Continua com sincronização por verificação leve. */ }
+    }
+    let tickCount=0, ultimoFoco=0;
+    const verificarAoVoltar=()=>{
+      const agora=Date.now();
+      if(agora-ultimoFoco<5000) return;
+      ultimoFoco=agora;
+      if(global.document?.visibilityState==='hidden') return;
+      executarSincronizacaoRemota({core:true,auditorias:true,inventario:true,servidores:true,mudancas:true});
+    };
+    global.document?.addEventListener?.('visibilitychange',()=>{
+      if(global.document.visibilityState==='visible') verificarAoVoltar();
+    });
+    global.addEventListener?.('focus', verificarAoVoltar);
+    const timer=global.setInterval?.(()=>{
+      if(global.document?.visibilityState==='hidden' || syncSavingCount>0) return;
+      tickCount++;
+      const escopoExtra=tickCount%3===0;
+      executarSincronizacaoRemota({core:true,auditorias:escopoExtra,inventario:escopoExtra,servidores:false,mudancas:escopoExtra});
+    }, 15000);
+    if(timer && typeof timer.unref==='function') timer.unref();
+  }
+  global.NormaticCloud=Object.freeze({enabled,database,reload,checkRevision,startRealtimeSync,readCollection,writeCollection,activities,captureLocal,importLocal,audit,registerAccess,readAuditorias,writeAuditorias,readServidores,upsertServidor,deleteServidor,readInventarioSoftware,readInventarioHistorico,upsertInventarioSoftware,deleteInventarioSoftware,readMudancasHistorico,addMudancaHistorico,
+    get ready(){return !!snapshot;},get role(){return snapshot?.role;},get revision(){return snapshot?.revision ?? null;},get backup(){return backup?copy(backup):null;}});
 })(globalThis);

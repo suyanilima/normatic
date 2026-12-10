@@ -552,6 +552,52 @@ window.addEventListener('storage',event=>{
   if(event.key===FarolStorage.key) refresh();
   if(['igov:reunioes','igov:minutas','igov:unidades-reuniao'].includes(event.key)) {carregarUnidades();carregarHistoricoMinutas();carregarReunioes();}
 });
+function usuarioEstaEditandoTela() {
+  if (document.querySelector('dialog[open], [id$="modal-overlay"].open')) return true;
+  if (page === 'novo-normativo' || page === 'cadastro-reuniao') return true;
+  if (page === 'projetos' && abaProjetos === 'cadastro') return true;
+  if (page === 'tarefas' && abaTarefas === 'cadastro') return true;
+  if (page === 'auditorias' && typeof abaAuditoria !== 'undefined' && abaAuditoria === 'cadastro') return true;
+  if (page === 'inventario' && typeof abaInventario !== 'undefined' && abaInventario === 'cadastro') return true;
+  const ativo = document.activeElement;
+  if (ativo && ativo.matches?.('input, textarea, select')) return true;
+  return false;
+}
+window.addEventListener('normatic:cloud-synced', async event => {
+  const escopos = event.detail || {};
+  const editando = usuarioEstaEditandoTela();
+  try {
+    if (escopos.core) {
+      if (typeof FarolStorage?.api === 'function') {
+        const novosDados = await FarolStorage.api('getData');
+        if (novosDados && typeof novosDados === 'object') DATA = novosDados;
+      }
+      if (!editando) {
+        if (typeof carregarUnidades === 'function') carregarUnidades();
+        if (typeof carregarHistoricoMinutas === 'function') carregarHistoricoMinutas();
+        if (typeof carregarReunioes === 'function') carregarReunioes();
+      }
+      try {
+        const docIframe = frameDocumentos?.contentDocument;
+        const iframeModalAberto = Boolean(docIframe?.querySelector?.('[id$="modal-overlay"].open'));
+        const iframeEditando = page === 'novo-normativo' || iframeModalAberto || Boolean(docIframe?.activeElement?.matches?.('input, textarea, select'));
+        if (!iframeEditando && typeof frameDocumentos?.contentWindow?.carregar === 'function') {
+          frameDocumentos.contentWindow.carregar();
+        }
+      } catch (_) {}
+    }
+    if (escopos.auditorias && typeof carregarAuditorias === 'function') await carregarAuditorias();
+    if (escopos.inventario && typeof carregarInventarioSoftware === 'function') await carregarInventarioSoftware();
+    if (escopos.servidores && typeof carregarServidoresSistema === 'function') await carregarServidoresSistema();
+    if (escopos.mudancas && typeof carregarMudancasModulo === 'function') {
+      await Promise.allSettled([
+        carregarMudancasModulo('normativos'),
+        carregarMudancasModulo('auditorias')
+      ]);
+    }
+    if (!usuarioEstaEditandoTela()) render();
+  } catch (_) {}
+});
 go(location.hash.slice(1),{semHistorico:true});
 if (typeof navigator !== 'undefined' && !/jsdom/i.test(navigator.userAgent || '')) {
   const agendarPreloadNormativos = () => {

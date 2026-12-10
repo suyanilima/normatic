@@ -127,6 +127,7 @@
           await withTimeout(cloud.reload(),AUTH_TIMEOUT);
           await withTimeout(cloud.registerAccess(),AUTH_TIMEOUT);
           iniciarMonitorSessao(client, userId);
+          cloud.startRealtimeSync?.();
           removerTelaCarregamento();
           return;
         } catch(_) {
@@ -160,6 +161,7 @@
           mostrarTelaCarregamento('Acesso verificado', 'Carregando dados do sistema…');
           await withTimeout(cloud.reload(),AUTH_TIMEOUT);await withTimeout(cloud.registerAccess(),AUTH_TIMEOUT);
           iniciarMonitorSessao(client, userId);
+          cloud.startRealtimeSync?.();
           removerTelaCarregamento();
           panel.remove();resolve();
         } catch(error) {
