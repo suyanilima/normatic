@@ -17,12 +17,12 @@ subnav.className = 'gestao-navegacao'; subnav.setAttribute('aria-label','Reuniõ
 content.before(subnav);
 const areaDocumentos = document.createElement('section');
 areaDocumentos.className = 'documental-area'; areaDocumentos.hidden = true;
-areaDocumentos.innerHTML = '<h3 id="documental-titulo">Normativos</h3><div class="documental-carregando" role="status">Carregando dados e gráficos...</div>';
+areaDocumentos.innerHTML = '<h3 id="documental-titulo">Normativos</h3><div class="documental-carregando" role="status">Carregando normativos...</div>';
 content.before(areaDocumentos);
 let frameDocumentos = null;
 let modalDocumental = false;
 let scrollAntesDoModal = 0;
-let abaDocumental = 'dashboard';
+let abaDocumental = 'acompanhamento';
 let filtroAgenda = 'todos';
 const CHAVE_SIDEBAR_RECOLHIDA = 'normatic:sidebar-recolhida';
 
@@ -277,7 +277,7 @@ function abrirDocumentos(aba) {
 }
 function erroDocumental() {
   const aviso=areaDocumentos.querySelector('.documental-carregando');
-  if(aviso) aviso.textContent='Não foi possível carregar os gráficos. Atualize a página e tente novamente.';
+  if(aviso) aviso.textContent='Não foi possível carregar os normativos. Atualize a página e tente novamente.';
 }
 window.addEventListener('message', event => {
   if(event.source !== frameDocumentos?.contentWindow || event.origin !== location.origin || event.data?.canal !== 'normatic:documental') return;
@@ -553,3 +553,12 @@ window.addEventListener('storage',event=>{
   if(['igov:reunioes','igov:minutas','igov:unidades-reuniao'].includes(event.key)) {carregarUnidades();carregarHistoricoMinutas();carregarReunioes();}
 });
 go(location.hash.slice(1),{semHistorico:true});
+if (typeof navigator !== 'undefined' && !/jsdom/i.test(navigator.userAgent || '')) {
+  const agendarPreloadNormativos = () => {
+    const disparar = () => { if (!frameDocumentos) abrirDocumentos('acompanhamento'); };
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(disparar, { timeout: 1200 });
+    else setTimeout(disparar, 350);
+  };
+  if (window.NORMATIC_READY?.then) window.NORMATIC_READY.then(agendarPreloadNormativos).catch(() => {});
+  else window.addEventListener('load', agendarPreloadNormativos, { once: true });
+}
