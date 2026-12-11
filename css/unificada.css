@@ -1678,6 +1678,54 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
   }
 }
 
+/* ===== MODAIS DE NORMATIVOS NATIVOS (LARGURA E ACABAMENTO PADRONIZADOS) ===== */
+#resumo-modal-overlay .modal,
+#resumo-modal-overlay .resumo-modal {
+  width: min(640px, calc(100vw - 32px)) !important;
+  max-width: 640px !important;
+  max-height: min(86vh, calc(100dvh - 40px)) !important;
+  padding: 22px 24px !important;
+  border-radius: 16px !important;
+  box-shadow: 0 22px 50px rgba(15, 23, 42, 0.22) !important;
+}
+
+#edit-modal-overlay .modal {
+  width: min(720px, calc(100vw - 32px)) !important;
+  max-width: 720px !important;
+  border-radius: 16px !important;
+}
+
+#modal-overlay .modal,
+#notificar-modal-overlay .modal,
+#historico-modal-overlay .modal {
+  width: min(560px, calc(100vw - 32px)) !important;
+  max-width: 560px !important;
+  border-radius: 16px !important;
+}
+
+#resumo-modal-overlay .resumo-body {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+#resumo-modal-overlay .resumo-body::-webkit-scrollbar {
+  width: 4px;
+}
+
+#resumo-modal-overlay .resumo-body::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+#resumo-modal-overlay .modal-actions button,
+#edit-modal-overlay .modal-actions button,
+#modal-overlay .modal-actions button,
+#notificar-modal-overlay .modal-actions button {
+  border-radius: 9px !important;
+  min-height: 38px !important;
+  padding: 0 18px !important;
+}
+
 .proj-col-acoes button {
   width: auto;
   min-height: 30px;

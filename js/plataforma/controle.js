@@ -136,14 +136,27 @@ function renderizarNotificacoes() {
   const alvo = document.getElementById('notificacoes-lista');
   if (!alvo) return;
 
+  const rotulosTipo = {
+    documentos: 'Normativo',
+    tarefas: 'Tarefa',
+    auditorias: 'Auditoria',
+    reunioes: 'Reunião',
+    atas: 'Ata'
+  };
   alvo.innerHTML = visiveis.length
     ? visiveis.map(i => `
         <button type="button" class="notificacao-item ${lidas[i.chave] ? 'notificacao-lida' : ''}" onclick="abrirResultadoBusca(${argumentoJsHtml(i.tipo)},${argumentoJsHtml(i.id)})">
-          <strong>${escapeHtml(i.titulo)}</strong>
-          <small>${escapeHtml(i.texto)}${lidas[i.chave] ? ' · Lida' : ''}</small>
+          <span class="notificacao-dot" aria-hidden="true"></span>
+          <span class="notificacao-corpo">
+            <span class="notificacao-topo">
+              <strong>${escapeHtml(i.titulo)}</strong>
+              <span class="notificacao-tag tag-${escapeHtml(i.tipo)}">${escapeHtml(rotulosTipo[i.tipo] || 'Alerta')}</span>
+            </span>
+            <small>${escapeHtml(i.texto)}</small>
+          </span>
         </button>
       `).join('')
-    : '<p class="muted">Nenhuma pendência neste filtro.</p>';
+    : '<p class="muted" style="padding:18px 12px;text-align:center;margin:0">Nenhuma pendência neste filtro.</p>';
 
   document.querySelectorAll('.notificacoes-filtros button').forEach(b => {
     const filtroBtn = b.dataset.notifFiltro || b.textContent.toLocaleLowerCase('pt-BR');
