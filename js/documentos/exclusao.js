@@ -4,8 +4,11 @@ async function excluir(id){
   const doc = docs.find(d=>d.id===id);
   if(!doc) return;
   excluindoId = id;
-  if(window.parent && window.parent !== window && typeof window.parent.pedirConfirmacaoExclusao === 'function'){
-    const confirmado = await window.parent.pedirConfirmacaoExclusao({
+  const fnConfirmar = typeof pedirConfirmacaoExclusao === 'function'
+    ? pedirConfirmacaoExclusao
+    : (window.parent && window.parent !== window && typeof window.parent.pedirConfirmacaoExclusao === 'function' ? window.parent.pedirConfirmacaoExclusao : null);
+  if(fnConfirmar){
+    const confirmado = await fnConfirmar({
       titulo: 'Excluir documento?',
       mensagem: `Tem certeza que deseja excluir "${doc.nome}"? Essa ação não pode ser desfeita.`,
       textoBotao: 'Excluir'
@@ -45,7 +48,7 @@ async function confirmarExclusao(){
       referencia: seiFmt
     });
   }
-  render();
+  renderDocumentos();
   fecharModalExcluir();
   toast(`<b>${escapeHtml(doc.nome)}</b> foi excluído.`, 'vencido');
 }

@@ -1,3 +1,4 @@
+if (typeof render !== 'function' && typeof renderDocumentos === 'function') window.render = renderDocumentos;
 inicializarNavbar();
 inicializarInterfaceCompartilhada();
 tickClock();

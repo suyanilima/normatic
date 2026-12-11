@@ -218,8 +218,9 @@ async function cadastrar(){
   atualizarPreviewVencimento();
   selecionarModoCadastro(modoCadastro);
 
-  render();
-  setTab('cadastro');
+  renderDocumentos();
+  if (typeof page !== 'undefined' && page === 'novo-normativo' && typeof go === 'function') go('novo-normativo');
+  else if (typeof setTab === 'function') setTab('cadastro');
   toast(`<b>Cadastro salvo com sucesso.</b> O documento "${escapeHtml(doc.nome)}" foi registrado.`, 'valido');
 }
 

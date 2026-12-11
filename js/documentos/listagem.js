@@ -4,6 +4,11 @@
 let documentosViewMode = 'lista';
 
 function abrirHistoricoNormativoMenu(id){
+  fecharMenusAcoes();
+  if(typeof abrirHistoricoNormativos === 'function'){
+    abrirHistoricoNormativos(id);
+    return;
+  }
   try {
     if(window.parent && window.parent !== window && typeof window.parent.abrirHistoricoNormativos === 'function'){
       window.parent.abrirHistoricoNormativos(id);
@@ -15,7 +20,7 @@ function abrirHistoricoNormativoMenu(id){
 
 function definirModoDocumentos(modo){
   documentosViewMode = modo === 'quadro' ? 'quadro' : 'lista';
-  render();
+  renderDocumentos();
 }
 
 function renderKanbanDocumentos(visiveis){
@@ -68,7 +73,7 @@ function renderKanbanDocumentos(visiveis){
   }).join('')}</div>`;
 }
 
-function render(){
+function renderDocumentos(){
   if(typeof fecharMenusAcoes === 'function') fecharMenusAcoes();
   const withStatus = docs.map(d => ({...d, status: calcularStatus(d)}));
   if(typeof renderDashboard === 'function') renderDashboard();
@@ -228,7 +233,7 @@ function alterarItensPorPagina(valor){
   ITENS_POR_PAGINA = quantidade;
   paginaAtual = 1;
   try{ localStorage.setItem(PAGINACAO_KEY, String(quantidade)); }catch(e){}
-  render();
+  renderDocumentos();
 }
 
 function limparFiltrosDocumentos(){
@@ -250,7 +255,7 @@ function limparFiltrosDocumentos(){
   }
   paginaAtual=1;
   filtrosAnteriores='';
-  render();
+  renderDocumentos();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -266,7 +271,7 @@ function mudarPagina(direcao){
   if(novaPagina < 1 || novaPagina > totalPaginas) return;
 
   paginaAtual = novaPagina;
-  render();
+  renderDocumentos();
 
   const tabela = document.querySelector('.ledger');
   if(tabela){
@@ -303,7 +308,7 @@ function obterDocumentosVisiveis(){
 
 function irParaPagina(pagina){
   paginaAtual = pagina;
-  render();
+  renderDocumentos();
 
   const tabela = document.querySelector('.ledger');
   if(tabela) tabela.scrollIntoView({behavior:'smooth', block:'start'});

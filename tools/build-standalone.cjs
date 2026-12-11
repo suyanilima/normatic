@@ -71,10 +71,6 @@ if (/\b(?:href|src)="(?:assets|css|js)\//.test(html)) {
 html = html.replaceAll('href="farol.html', 'href="prototipo-farol.html').replaceAll('href="index.html', 'href="prototipo-normatic.html');
 html = html.replaceAll('`farol.html#', '`prototipo-farol.html#');
 html = html.replaceAll("'index.html#", "'prototipo-normatic.html#");
-if(source === 'index.html') {
-  const documento = fs.readFileSync(path.join(generated,'prototipo-documentos.html')).toString('base64');
-  html = html.replace('<template id="normativos-embutidos"></template>',`<template id="normativos-embutidos" data-srcdoc="${documento}"></template>`);
-}
 fs.writeFileSync(outputPath, html, 'utf8');
 console.log(`Arquivo com recursos embutidos criado: ${outputPath}`);
 }

@@ -15,13 +15,8 @@ content.after(areaReunioes);
 const subnav = document.createElement('nav');
 subnav.className = 'gestao-navegacao'; subnav.setAttribute('aria-label','Reuniões');
 content.before(subnav);
-const areaDocumentos = document.createElement('section');
-areaDocumentos.className = 'documental-area'; areaDocumentos.hidden = true;
-areaDocumentos.innerHTML = '<h3 id="documental-titulo">Normativos</h3><div class="documental-carregando" role="status">Carregando normativos...</div>';
-content.before(areaDocumentos);
-let frameDocumentos = null;
-let modalDocumental = false;
-let scrollAntesDoModal = 0;
+const areaDocumentos = document.getElementById('normativos-area');
+if (areaDocumentos) content.before(areaDocumentos);
 let abaDocumental = 'acompanhamento';
 let filtroAgenda = 'todos';
 const CHAVE_SIDEBAR_RECOLHIDA = 'normatic:sidebar-recolhida';
@@ -244,60 +239,33 @@ async function salvarProjetoInline(event) {
   }
 }
 let normativosViewMode = 'lista';
+let normativosCarregados = false;
 function definirModoNormativosPlataforma(modo) {
   normativosViewMode = modo === 'quadro' ? 'quadro' : 'lista';
-  frameDocumentos?.contentWindow?.definirModoDocumentos?.(normativosViewMode);
+  if (typeof definirModoDocumentos === 'function') definirModoDocumentos(normativosViewMode);
   render();
 }
 function abrirDocumentos(aba) {
-  abaDocumental = aba;
-  if(!frameDocumentos) {
-    frameDocumentos = document.createElement('iframe');
-    frameDocumentos.id = 'normativos-frame'; frameDocumentos.className = 'normativos-frame';
-    frameDocumentos.title = 'Gestão de normativos';
-    const embutido = document.getElementById('normativos-embutidos')?.dataset.srcdoc;
-    if(embutido) frameDocumentos.srcdoc = new TextDecoder().decode(Uint8Array.from(atob(embutido), c=>c.charCodeAt(0)));
-    else frameDocumentos.src = 'normativos.html#' + aba;
-    frameDocumentos.addEventListener('load', () => {
-      const pronto=()=>{
-        frameDocumentos.contentWindow?.setTab?.(abaDocumental,{semHistorico:true,plataforma:true});
-        frameDocumentos.contentWindow?.definirModoDocumentos?.(normativosViewMode);
-        areaDocumentos.classList.remove('documental-pendente');
-      };
-      const inicializacao=frameDocumentos.contentWindow?.NORMATIC_READY;
-      if(inicializacao?.then) inicializacao.then(pronto).catch(erroDocumental);
-      else frameDocumentos.contentWindow?.addEventListener('normatic:ready',pronto,{once:true});
-    });
-    areaDocumentos.classList.add('documental-pendente');
-    areaDocumentos.appendChild(frameDocumentos);
-  } else {
-    frameDocumentos.contentWindow?.setTab?.(aba,{semHistorico:true,plataforma:true});
-    frameDocumentos.contentWindow?.definirModoDocumentos?.(normativosViewMode);
+  abaDocumental = aba === 'cadastro' ? 'cadastro' : 'acompanhamento';
+  if (!normativosCarregados && typeof carregar === 'function') {
+    normativosCarregados = true;
+    carregar();
   }
+  const viewAcomp = document.getElementById('view-acompanhamento');
+  const viewCad = document.getElementById('view-cadastro-normativo');
+  if (viewAcomp) viewAcomp.classList.toggle('active', abaDocumental === 'acompanhamento');
+  if (viewCad) viewCad.classList.toggle('active', abaDocumental === 'cadastro');
+  if (abaDocumental === 'acompanhamento') {
+    if (typeof definirModoDocumentos === 'function') definirModoDocumentos(normativosViewMode);
+    else if (typeof renderDocumentos === 'function') renderDocumentos();
+  }
+  if (typeof inicializarSeletoresToolbar === 'function') inicializarSeletoresToolbar();
 }
-function erroDocumental() {
-  const aviso=areaDocumentos.querySelector('.documental-carregando');
-  if(aviso) aviso.textContent='Não foi possível carregar os normativos. Atualize a página e tente novamente.';
+function setTab(tab) {
+  if (tab === 'acompanhamento') { go('normativos'); return; }
+  if (tab === 'cadastro' && (page === 'normativos' || page === 'novo-normativo')) { go('novo-normativo'); return; }
+  go(tab === 'cadastro' ? 'cadastro-reuniao' : tab);
 }
-window.addEventListener('message', event => {
-  if(event.source !== frameDocumentos?.contentWindow || event.origin !== location.origin || event.data?.canal !== 'normatic:documental') return;
-  if(event.data.acao === 'altura' && Number.isFinite(event.data.altura)) {
-    const modal = event.data.modal === true;
-    frameDocumentos.style.height = (modal ? Math.max(360,innerHeight-100) : Math.min(20000,Math.max(160,event.data.altura))) + 'px';
-    if(modal && !modalDocumental) {
-      scrollAntesDoModal = scrollY;
-      if(!document.body.classList.contains('iframe-modal-aberto')) frameDocumentos.scrollIntoView({block:'start'});
-    }
-    if(!modal && modalDocumental && !document.body.classList.contains('iframe-modal-aberto')) window.scrollTo({top:scrollAntesDoModal});
-    modalDocumental = modal;
-  }
-  if(event.data.acao === 'navegar') {
-    const route = {dashboard:'dashboard',acompanhamento:'normativos',cadastro:'novo-normativo'}[event.data.tab];
-    if(route) go(route);
-  }
-});
-function selecionarModoCadastro() { document.getElementById('cadastro-reuniao-form').classList.remove('oculto'); }
-function setTab(tab) { go(tab === 'cadastro' ? 'cadastro-reuniao' : tab); }
 function cabecalho(titulo) {
   document.getElementById('title').textContent = titulo;
   document.getElementById('crumb').textContent = titulo;
@@ -324,8 +292,9 @@ render = function() {
   const historicoNormativos = page === 'historico-normativos';
   const gestao = ['reunioes','cadastro-reuniao'].includes(page);
   areaReunioes.hidden = !reuniao;
-  areaDocumentos.hidden = !documental;
-  document.getElementById('documental-titulo').hidden = true;
+  if (areaDocumentos) areaDocumentos.hidden = !documental;
+  const docTitEl = document.getElementById('documental-titulo');
+  if (docTitEl) docTitEl.hidden = true;
   content.hidden = reuniao || documental;
   const projetoAbertoDetalhe = page === 'projetos' && abaProjetos === 'visualizacao' && typeof projetoDetalheId !== 'undefined' && projetoDetalheId
     ? (DATA.projetos || []).find(x => x.id === projetoDetalheId) || null
@@ -345,7 +314,7 @@ render = function() {
         acoesTopoHtml = `<button type="button" class="secondary page-action-btn" onclick="go('normativos')">← Voltar para Normativos</button>`;
       } else {
         const btnExportarTopo = page === 'normativos'
-          ? `<button type="button" class="secondary page-action-btn page-action-export" onclick="frameDocumentos?.contentWindow?.prepararRelatorioDocumentosFiltrados?.()">${iconeDownload} Exportar relatório</button>`
+          ? `<button type="button" class="secondary page-action-btn page-action-export" onclick="prepararRelatorioDocumentosFiltrados()">${iconeDownload} Exportar relatório</button>`
           : '';
         const btnNovoNormTopo = podeEditar
           ? `<button type="button" class="primary page-action-btn" onclick="go('novo-normativo')">+ Novo normativo</button>`
@@ -521,7 +490,7 @@ function painelHistoricoNormativos() {
   });
 }
 go = function(target,options={}) {
-  frameDocumentos?.contentWindow?.fecharMenusAcoes?.();
+  if (typeof fecharMenusAcoes === 'function') fecharMenusAcoes();
   document.documentElement.classList.remove('iframe-modal-aberto');
   document.body.classList.remove('iframe-modal-aberto');
   const aliases={acompanhamento:'normativos',cadastro:'novo-normativo',sobre:'dashboard'};
@@ -546,7 +515,8 @@ calendarEvents = function(date) {
 viewCalendarRecord = function(table,id) { if(table==='reunioes') verResumoReuniao(id); else visualizarAtividade(table,id); };
 function renderDashboard() { if(['dashboard','agenda'].includes(page)) render(); }
 inicializarInterfaceCompartilhada(); inicializarSeletoresToolbar(); popularSetoresConvidados();
-if(typeof carregarServidoresSistema === 'function') carregarServidoresSistema();
+if (typeof carregar === 'function') { normativosCarregados = true; carregar(); }
+if (typeof carregarServidoresSistema === 'function') carregarServidoresSistema();
 document.addEventListener('click',event=>{ if(!event.target.closest?.('.toolbar-select-personalizado')) fecharSeletoresToolbar(); });
 window.addEventListener('popstate',()=>go(location.hash.slice(1),{semHistorico:true}));
 window.addEventListener('hashchange',()=>go(location.hash.slice(1),{semHistorico:true}));
@@ -558,6 +528,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 window.addEventListener('storage',event=>{
   if(event.key===FarolStorage.key) refresh();
+  if(typeof STORAGE_KEY !== 'undefined' && event.key === STORAGE_KEY && typeof carregar === 'function') carregar();
   if(['igov:reunioes','igov:minutas','igov:unidades-reuniao'].includes(event.key)) {carregarUnidades();carregarHistoricoMinutas();carregarReunioes();}
 });
 function usuarioEstaEditandoTela() {
@@ -584,15 +555,8 @@ window.addEventListener('normatic:cloud-synced', async event => {
         if (typeof carregarUnidades === 'function') carregarUnidades();
         if (typeof carregarHistoricoMinutas === 'function') carregarHistoricoMinutas();
         if (typeof carregarReunioes === 'function') carregarReunioes();
+        if (typeof carregar === 'function') carregar();
       }
-      try {
-        const docIframe = frameDocumentos?.contentDocument;
-        const iframeModalAberto = Boolean(docIframe?.querySelector?.('[id$="modal-overlay"].open'));
-        const iframeEditando = page === 'novo-normativo' || iframeModalAberto || Boolean(docIframe?.activeElement?.matches?.('input, textarea, select'));
-        if (!iframeEditando && typeof frameDocumentos?.contentWindow?.carregar === 'function') {
-          frameDocumentos.contentWindow.carregar();
-        }
-      } catch (_) {}
     }
     if (escopos.auditorias && typeof carregarAuditorias === 'function') await carregarAuditorias();
     if (escopos.inventario && typeof carregarInventarioSoftware === 'function') await carregarInventarioSoftware();
@@ -607,12 +571,3 @@ window.addEventListener('normatic:cloud-synced', async event => {
   } catch (_) {}
 });
 go(location.hash.slice(1),{semHistorico:true});
-if (typeof navigator !== 'undefined' && !/jsdom/i.test(navigator.userAgent || '')) {
-  const agendarPreloadNormativos = () => {
-    const disparar = () => { if (!frameDocumentos) abrirDocumentos('acompanhamento'); };
-    if (typeof requestIdleCallback === 'function') requestIdleCallback(disparar, { timeout: 1200 });
-    else setTimeout(disparar, 350);
-  };
-  if (window.NORMATIC_READY?.then) window.NORMATIC_READY.then(agendarPreloadNormativos).catch(() => {});
-  else window.addEventListener('load', agendarPreloadNormativos, { once: true });
-}

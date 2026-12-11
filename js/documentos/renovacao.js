@@ -104,7 +104,7 @@ async function confirmarRenovacao(){
       referencia: seiFmt
     });
   }
-  render();
+  renderDocumentos();
   fecharModal();
   verificarVencimento(doc);
 }

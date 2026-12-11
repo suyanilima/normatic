@@ -80,7 +80,8 @@ function atualizarSelecaoVisivelRelatorio(tipo,itens){
   if(mestre){mestre.checked=ids.length>0&&marcados===ids.length;mestre.indeterminate=marcados>0&&marcados<ids.length;}
 }
 function selecionarTodosDocumentosVisiveis(marcar){
-  relatorioVisiveis.documentos.forEach(id=>marcar?relatorioSelecao.documentos.add(id):relatorioSelecao.documentos.delete(id));render();
+  relatorioVisiveis.documentos.forEach(id=>marcar?relatorioSelecao.documentos.add(id):relatorioSelecao.documentos.delete(id));
+  if(typeof renderDocumentos==='function') renderDocumentos();
 }
 function selecionarTodasReunioesVisiveis(marcar){
   relatorioVisiveis.reunioes.forEach(id=>marcar?relatorioSelecao.reunioes.add(id):relatorioSelecao.reunioes.delete(id));renderReunioes();

@@ -226,7 +226,7 @@ function abrirUnidadeDocumentos(codigo){
   popularFiltroUnidadesDocumentos();
   paginaAtual=1;
   filtrosAnteriores='';
-  render();
+  renderDocumentos();
 }
 
 function abrirDocumentosComFiltros(status='todos',tipo=''){

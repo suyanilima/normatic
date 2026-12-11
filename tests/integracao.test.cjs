@@ -100,7 +100,7 @@ if(require.main === module) (async () => {
     assert.equal(d.querySelector('.modulo-link'), null);
     assert.ok(d.getElementById('view-reunioes').classList.contains('active'));
     assert.ok(d.getElementById('reunioes-lista').textContent.includes('Pauta preservada'));
-    assert.equal(d.getElementById('f-nome'), null, 'FAROL não duplica o cadastro de normativos');
+    assert.equal(d.getElementById('normativos-area').hidden, true, 'Área nativa de Normativos permanece oculta em Reuniões');
     w.go('responsaveis'); w.newRecord(); set(d, '[name=nome]', 'Pessoa de teste'); set(d, '[name=email]', 'pessoa@example.test');
     await submit(d);
     assert.ok(d.getElementById('content').textContent.includes('Pessoa de teste'));

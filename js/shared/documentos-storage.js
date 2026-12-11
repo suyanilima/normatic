@@ -47,5 +47,5 @@ async function carregar(){
     console.error('Erro ao carregar', e);
     docs = [];
   }
-  render();
+  renderDocumentos();
 }

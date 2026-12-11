@@ -221,7 +221,7 @@ function abrirResultadoBusca(tipo, id) {
   document.getElementById('painel-notificacoes').hidden = true;
   if (tipo === 'documentos') {
     go('normativos');
-    setTimeout(() => frameDocumentos?.contentWindow?.abrirDocumentoDashboard?.(id), 0);
+    setTimeout(() => { if (typeof verResumo === 'function') verResumo(id); }, 0);
     return;
   }
   if (tipo === 'auditorias') {

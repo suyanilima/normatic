@@ -202,7 +202,7 @@ async function confirmarEdicao(){
       referencia: seiFmt
     });
   }
-  render();
+  renderDocumentos();
   renderSetoresDocumentos();
   fecharModalEditar();
   verificarVencimento(doc);
