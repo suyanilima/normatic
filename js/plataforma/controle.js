@@ -146,17 +146,17 @@ function renderizarNotificacoes() {
   alvo.innerHTML = visiveis.length
     ? visiveis.map(i => `
         <button type="button" class="notificacao-item ${lidas[i.chave] ? 'notificacao-lida' : ''}" onclick="abrirResultadoBusca(${argumentoJsHtml(i.tipo)},${argumentoJsHtml(i.id)})">
-          <span class="notificacao-dot" aria-hidden="true"></span>
-          <span class="notificacao-corpo">
-            <span class="notificacao-topo">
+          <span class="notificacao-topo">
+            <span class="notificacao-titulo-wrap">
+              <span class="notificacao-dot" aria-hidden="true"></span>
               <strong>${escapeHtml(i.titulo)}</strong>
-              <span class="notificacao-tag tag-${escapeHtml(i.tipo)}">${escapeHtml(rotulosTipo[i.tipo] || 'Alerta')}</span>
             </span>
-            <small>${escapeHtml(i.texto)}</small>
+            <span class="notificacao-meta">${escapeHtml(rotulosTipo[i.tipo] || 'Alerta')}</span>
           </span>
+          <small>${escapeHtml(i.texto)}</small>
         </button>
       `).join('')
-    : '<p class="muted" style="padding:18px 12px;text-align:center;margin:0">Nenhuma pendência neste filtro.</p>';
+    : '<p class="muted" style="padding:24px 12px;text-align:center;margin:0;font-size:13px">Nenhuma pendência neste filtro.</p>';
 
   document.querySelectorAll('.notificacoes-filtros button').forEach(b => {
     const filtroBtn = b.dataset.notifFiltro || b.textContent.toLocaleLowerCase('pt-BR');
