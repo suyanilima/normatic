@@ -123,15 +123,15 @@ async function mudarSituacaoInventarioKanban(id, novaSituacao) {
 
 function renderKanbanInventario(lista, podeEditar) {
   const colunas = [
-    { id: 'dev', titulo: 'Em desenvolvimento', classe: 'col-pendente', match: s => s === 'Em desenvolvimento' },
-    { id: 'homol', titulo: 'Homologação', classe: 'col-andamento', match: s => s === 'Homologação' },
-    { id: 'prod', titulo: 'Produção', classe: 'col-concluida', match: s => s === 'Produção' },
-    { id: 'inativo', titulo: 'Suspenso / Descontinuado', classe: 'col-neutra', match: s => s === 'Suspenso' || s === 'Descontinuado' }
+    { id: 'dev', titulo: 'Em desenvolvimento', classe: 'col-pendente', statusDestino: 'Em desenvolvimento', match: s => s === 'Em desenvolvimento' },
+    { id: 'homol', titulo: 'Homologação', classe: 'col-andamento', statusDestino: 'Homologação', match: s => s === 'Homologação' },
+    { id: 'prod', titulo: 'Produção', classe: 'col-concluida', statusDestino: 'Produção', match: s => s === 'Produção' },
+    { id: 'inativo', titulo: 'Suspenso / Descontinuado', classe: 'col-neutra', statusDestino: 'Suspenso', match: s => s === 'Suspenso' || s === 'Descontinuado' }
   ];
   return `<div class="tarefas-kanban-grid cols-4" data-kanban-modulo="inventario">${colunas.map(col => {
     const itens = lista.filter(item => col.match(item.situacao));
     return `
-      <section class="tarefas-kanban-col ${col.classe}">
+      <section class="tarefas-kanban-col ${col.classe}" ${podeEditar ? `ondragover="kanbanDragOver(event)" ondragleave="kanbanDragLeave(event)" ondrop="kanbanDrop(event,'inventario',${argumentoJsHtml(col.statusDestino)})"` : ''}>
         <header class="tarefas-kanban-head">
           <h4>${col.titulo}</h4>
           <span class="tarefas-kanban-qtd">${itens.length}</span>
@@ -151,7 +151,7 @@ function renderKanbanInventario(lista, podeEditar) {
                     ? `<button type="button" class="tarefas-kbtn kbtn-neutro" onclick="abrirFichaSoftwareInventario(${argumentoJsHtml(item.id)})">Ver ficha</button><button type="button" class="tarefas-kbtn kbtn-critico" onclick="mudarSituacaoInventarioKanban(${argumentoJsHtml(item.id)},'Suspenso')">Suspender</button>`
                     : `<button type="button" class="tarefas-kbtn kbtn-neutro" onclick="abrirFichaSoftwareInventario(${argumentoJsHtml(item.id)})">Ver ficha</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="mudarSituacaoInventarioKanban(${argumentoJsHtml(item.id)},'Produção')">Reativar</button>`;
             return `
-              <article class="tarefas-kanban-card ${sit === 'Produção' ? 'is-done' : ''}">
+              <article class="tarefas-kanban-card ${sit === 'Produção' ? 'is-done' : ''}" ${podeEditar ? `draggable="true" ondragstart="kanbanDragStart(event,'inventario',${argumentoJsHtml(item.id)})" ondragend="kanbanDragEnd(event)"` : ''}>
                 <div class="tarefas-kanban-card-top">
                   <strong onclick="abrirFichaSoftwareInventario(${argumentoJsHtml(item.id)})" style="cursor:pointer" title="Ver ficha completa">${escapeHtml(item.codigo ? `${item.codigo} · ${item.nome}` : item.nome)}${item.sigla ? ` (${escapeHtml(item.sigla)})` : ''}</strong>
                   ${podeEditar ? `<button type="button" class="tarefas-kanban-edit-btn" onclick="editarSoftwareInventario(${argumentoJsHtml(item.id)})" title="Editar software" aria-label="Editar software">
@@ -885,7 +885,7 @@ function renderAbaVisualizacaoInventario() {
             </thead>
             <tbody>
               ${visiveis.map(item => `
-                <tr>
+                <tr class="proj-row-clicavel" onclick="abrirFichaSoftwareInventario(${argumentoJsHtml(item.id)})">
                   <td><span class="inventario-codigo-pill">${escapeHtml(item.codigo || '—')}</span></td>
                   <td>
                     <div class="proj-titulo-cel">
@@ -906,7 +906,7 @@ function renderAbaVisualizacaoInventario() {
                       <span>${escapeHtml([item.gestorTecnico ? `Téc.: ${item.gestorTecnico}` : '', item.gestorNegocio ? `Neg.: ${item.gestorNegocio}` : ''].filter(Boolean).join(' · ') || 'Gestores não informados')}</span>
                     </div>
                   </td>
-                  <td class="proj-col-acoes">
+                  <td class="proj-col-acoes" onclick="event.stopPropagation()">
                     <div class="actions">
                       <button type="button" class="actions-toggle" onclick="toggleAcoes(event,${argumentoJsHtml('inv-' + item.id)})" aria-label="Ações">⋮</button>
                       <div class="actions-dropdown" id="acoes-inv-${escapeHtml(item.id)}">
@@ -1366,6 +1366,76 @@ function renderAbaHistoricoInventario() {
       `}
     </section>
   `;
+}
+
+function obterInventarioFiltrado() {
+  const termo = textoControle(filtroInvBusca).trim();
+  return inventarioSoftwareLista.filter(item => {
+    if (filtroInvSituacao && item.situacao !== filtroInvSituacao) return false;
+    if (filtroInvCategoria && item.categoria !== filtroInvCategoria) return false;
+    if (filtroInvOrigem && item.origem !== filtroInvOrigem) return false;
+    if (filtroInvUnidade && item.unidadeResponsavel !== filtroInvUnidade) return false;
+    if (termo) {
+      const alvo = textoControle([
+        item.codigo, item.nome, item.sigla, item.descricao, item.categoria, item.origem,
+        item.unidadeResponsavel, item.unidadeUsuaria, item.gestorNegocio, item.gestorTecnico,
+        item.tecnologias, item.atoProcesso, item.processoAdministrativo
+      ].join(' '));
+      if (!alvo.includes(termo)) return false;
+    }
+    return true;
+  });
+}
+
+function exportarInventarioCsv() {
+  const lista = obterInventarioFiltrado();
+  const cab = ['Código', 'Nome', 'Sigla', 'Categoria', 'Origem', 'Situação', 'Unidade Responsável', 'Gestor de Negócio', 'Gestor Técnico', 'Tecnologias', 'Data Implantação'];
+  const linhas = lista.map(s => [
+    s.codigo, s.nome, s.sigla, s.categoria, s.origem, s.situacao,
+    s.unidadeResponsavel, s.gestorNegocio, s.gestorTecnico, s.tecnologias, s.dataImplantacao
+  ]);
+  const dataArq = new Date().toISOString().slice(0, 10);
+  baixarCsvRelatorio(`normatic-inventario-software-${dataArq}.csv`, cab, linhas);
+  fecharModalDetalheLista?.();
+  if (typeof notify === 'function') notify(`Planilha CSV gerada com ${lista.length} solução(ões).`);
+}
+
+function exportarInventarioPdf() {
+  const lista = obterInventarioFiltrado();
+  const cab = ['Código', 'Nome / Sigla', 'Categoria', 'Origem', 'Situação', 'Unidade Resp.', 'Gestor Técnico', 'Tecnologias'];
+  const linhas = lista.map(s => [
+    s.codigo, s.sigla ? `${s.nome} (${s.sigla})` : s.nome, s.categoria,
+    s.origem, s.situacao, s.unidadeResponsavel, s.gestorTecnico || '—', s.tecnologias || '—'
+  ]);
+  fecharModalDetalheLista?.();
+  imprimirHtmlRelatorio('Relatório do Inventário de Sistemas e Soluções de Software', `${lista.length} solução(ões) considerada(s) conforme filtros atuais`, cab, linhas);
+}
+
+function abrirExportacaoInventario() {
+  const lista = obterInventarioFiltrado();
+  if (!lista.length) {
+    if (typeof notify === 'function') notify('Nenhuma solução de software encontrada para exportar.');
+    return;
+  }
+  const prod = lista.filter(s => s.situacao === 'Produção').length;
+  const dev = lista.filter(s => s.situacao === 'Em desenvolvimento' || s.situacao === 'Homologação').length;
+  const desc = lista.filter(s => s.situacao === 'Descontinuado').length;
+  if (typeof abrirModalDetalheLista === 'function') {
+    abrirModalDetalheLista({
+      titulo: 'Exportar Inventário de Software',
+      subtitulo: `${lista.length} solução(ões) incluída(s) conforme os filtros atuais`,
+      corpoHtml: `
+        <div class="export-resumo-grid">
+          <div class="export-resumo-item"><span>Total</span><strong>${lista.length}</strong></div>
+          <div class="export-resumo-item"><span>Em produção</span><strong>${prod}</strong></div>
+          <div class="export-resumo-item"><span>Desenv. / Homolog.</span><strong>${dev}</strong></div>
+          <div class="export-resumo-item"><span>Descontinuados</span><strong>${desc}</strong></div>
+        </div>
+        <p class="muted" style="margin:14px 0 0;font-size:13px">Escolha o formato desejado para gerar o relatório do inventário de software:</p>
+      `,
+      acoesHtml: `<button type="button" class="secondary" onclick="exportarInventarioCsv()">Baixar Excel (CSV)</button><button type="button" class="primary" onclick="exportarInventarioPdf()">Gerar PDF / Imprimir</button>`
+    });
+  }
 }
 
 function painelInventarioSoftware() {

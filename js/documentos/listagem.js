@@ -143,7 +143,7 @@ function render(){
   const documentosPagina = visiveis.slice(inicio, inicio + ITENS_POR_PAGINA);
 
   lista.innerHTML = documentosPagina.map(d => `
-    <div class="row">
+    <div class="row doc-row-clicavel" onclick="verResumo(${argumentoJsHtml(d.id)})">
       <label class="selecao-registro" onclick="event.stopPropagation()"><input type="checkbox" ${typeof relatorioSelecao!=='undefined'&&relatorioSelecao.documentos.has(d.id)?'checked':''} onchange="selecionarRegistroParaRelatorio('documentos',${argumentoJsHtml(d.id)},this.checked)" aria-label="Selecionar ${escapeHtml(d.nome)}"></label>
       <div class="doc-name-wrap">
         <div class="type-icon">${TYPE_INITIALS[d.tipo] || '--'}</div>
@@ -159,7 +159,7 @@ function render(){
       <div class="doc-updated">${d.semNormativo || d.tipo === 'Sem normativo' ? '-' : d.ultimaAtualizacao ? fmtData(d.ultimaAtualizacao) : '-'}</div>
       <div class="doc-date">${d.data ? fmtData(d.data) : '-'}</div>
       <div>${d.semNormativo || d.tipo === 'Sem normativo' ? '-' : d.status ? `<span class="tag ${d.status==='Vigente'?'valido':d.status==='Alerta'?'alerta':'vencido'}">${statusLabel(d.status)}</span>` : '-'}</div>
-      <div class="actions">
+      <div class="actions" onclick="event.stopPropagation()">
         <button class="actions-toggle" onclick="toggleAcoes(event,${argumentoJsHtml(d.id)})" aria-label="Ações">⋮</button>
         <div class="actions-dropdown" id="acoes-${escapeHtml(d.id)}">
           <button onclick="verResumo(${argumentoJsHtml(d.id)})">Resumo</button>

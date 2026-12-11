@@ -211,3 +211,91 @@ function renderToggleModoVisao(modoAtual, fnNome, rotuloAria, classeExtra = 'ges
   const modo = modoAtual === 'quadro' ? 'quadro' : 'lista';
   return `<div class="tarefas-modo-toggle ${classeExtra}" role="group" aria-label="${escapeHtml(rotuloAria || 'Modo de exibição')}"><button type="button" class="${modo === 'lista' ? 'active' : ''}" onclick="${fnNome}('lista')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Lista</button><button type="button" class="${modo === 'quadro' ? 'active' : ''}" onclick="${fnNome}('quadro')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg>Quadro</button></div>`;
 }
+
+function baixarCsvRelatorio(nomeArquivo, cabecalhos, linhas) {
+  const escaparCelula = v => {
+    const s = String(v ?? '').replace(/\r?\n/g, ' ').trim();
+    return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const corpo = [cabecalhos.map(escaparCelula).join(';'), ...linhas.map(l => l.map(escaparCelula).join(';'))].join('\r\n');
+  const blob = new Blob(['\uFEFF' + corpo], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nomeArquivo;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function imprimirHtmlRelatorio(titulo, subtitulo, cabecalhos, linhas) {
+  const geradoEm = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${escapeHtml(titulo)}</title><style>
+    body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#0f172a;margin:24px;font-size:12px}
+    header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1351b4;padding-bottom:10px;margin-bottom:16px}
+    h1{margin:0;font-size:18px;color:#102e5a}
+    p{margin:3px 0 0;color:#475569;font-size:12px}
+    .meta{text-align:right;color:#64748b;font-size:11px}
+    table{width:100%;border-collapse:collapse;margin-top:8px}
+    th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top;word-break:break-word}
+    th{background:#f1f5f9;font-size:11px;text-transform:uppercase;color:#334155}
+    tr:nth-child(even) td{background:#f8fafc}
+    @media print{body{margin:10mm}@page{size:landscape;margin:10mm}}
+  </style></head><body>
+    <header><div><h1>${escapeHtml(titulo)}</h1><p>${escapeHtml(subtitulo || '')}</p></div><div class="meta">Normatic · TRE-AC<br>Gerado em ${escapeHtml(geradoEm)}</div></header>
+    <table><thead><tr>${cabecalhos.map(c => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead><tbody>${linhas.map(l => `<tr>${l.map(v => `<td>${escapeHtml(v ?? '—')}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  </body></html>`;
+  const w = window.open('', '_blank', 'width=1100,height=760');
+  if (!w) {
+    if (typeof notify === 'function') notify('Permita pop-ups no navegador para gerar o PDF.');
+    return;
+  }
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
+  w.focus();
+  setTimeout(() => w.print(), 250);
+}
+
+let _kanbanDragState = null;
+
+function kanbanDragStart(event, modulo, id) {
+  _kanbanDragState = { modulo, id };
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', `${modulo}:${id}`);
+  }
+  event.currentTarget?.classList?.add('is-dragging');
+}
+
+function kanbanDragEnd(event) {
+  event.currentTarget?.classList?.remove('is-dragging');
+  document.querySelectorAll('.tarefas-kanban-col.is-drag-over').forEach(el => el.classList.remove('is-drag-over'));
+  _kanbanDragState = null;
+}
+
+function kanbanDragOver(event) {
+  if (!_kanbanDragState) return;
+  event.preventDefault();
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+  event.currentTarget?.classList?.add('is-drag-over');
+}
+
+function kanbanDragLeave(event) {
+  if (!event.currentTarget?.contains?.(event.relatedTarget)) {
+    event.currentTarget?.classList?.remove('is-drag-over');
+  }
+}
+
+function kanbanDrop(event, modulo, novoStatus) {
+  event.preventDefault();
+  event.currentTarget?.classList?.remove('is-drag-over');
+  if (!_kanbanDragState || _kanbanDragState.modulo !== modulo) return;
+  const { id } = _kanbanDragState;
+  _kanbanDragState = null;
+  if (modulo === 'tarefas' && typeof changeStatus === 'function') changeStatus(id, novoStatus);
+  else if (modulo === 'projetos' && typeof mudarStatusProjetoKanban === 'function') mudarStatusProjetoKanban(id, novoStatus);
+  else if (modulo === 'auditorias' && typeof mudarStatusAuditoriaKanban === 'function') mudarStatusAuditoriaKanban(id, novoStatus);
+  else if (modulo === 'inventario' && typeof mudarSituacaoInventarioKanban === 'function') mudarSituacaoInventarioKanban(id, novoStatus);
+}

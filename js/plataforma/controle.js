@@ -85,6 +85,37 @@ function notificacoesAtuais() {
       id: r.id
     }));
 
+  const listaTarefas = dadosControle('tarefas');
+  const limite7d = new Date(`${hoje}T00:00:00`);
+  limite7d.setDate(limite7d.getDate() + 7);
+  const em7Dias = `${limite7d.getFullYear()}-${String(limite7d.getMonth() + 1).padStart(2, '0')}-${String(limite7d.getDate()).padStart(2, '0')}`;
+  listaTarefas
+    .filter(t => t && t.status !== 'Concluída' && t.prazo && t.prazo <= em7Dias)
+    .sort((a, b) => String(a.prazo).localeCompare(String(b.prazo)))
+    .slice(0, 10)
+    .forEach(t => itens.push({
+      tipo: 'tarefas',
+      titulo: t.titulo || 'Tarefa',
+      texto: t.prazo < hoje
+        ? `Tarefa atrasada (prazo ${t.prazo.split('-').reverse().join('/')})`
+        : `Prazo próximo (${t.prazo.split('-').reverse().join('/')})`,
+      id: t.id
+    }));
+
+  const listaAud = typeof auditoriasLista !== 'undefined' && Array.isArray(auditoriasLista)
+    ? auditoriasLista
+    : (typeof carregarAuditoriasLocal === 'function' ? carregarAuditoriasLocal() : []);
+  listaAud
+    .filter(a => a && a.status === 'Não implementada')
+    .sort((a, b) => String(a.inicioAcompanhamento || '9999').localeCompare(String(b.inicioAcompanhamento || '9999')))
+    .slice(0, 8)
+    .forEach(a => itens.push({
+      tipo: 'auditorias',
+      titulo: `${a.processoSei || 'Auditoria'} · Rec. ${a.numeroRecomendacao || '—'}`,
+      texto: `Não implementada · ${a.unidadeResponsavel || 'Sem unidade'}`,
+      id: a.id
+    }));
+
   return itens.map(item => ({ ...item, chave: idNotificacao(item) }));
 }
 
@@ -115,7 +146,8 @@ function renderizarNotificacoes() {
     : '<p class="muted">Nenhuma pendência neste filtro.</p>';
 
   document.querySelectorAll('.notificacoes-filtros button').forEach(b => {
-    const ativo = b.textContent.toLocaleLowerCase('pt-BR') === (filtroNotificacoes === 'todas' ? 'todas' : filtroNotificacoes);
+    const filtroBtn = b.dataset.notifFiltro || b.textContent.toLocaleLowerCase('pt-BR');
+    const ativo = filtroBtn === filtroNotificacoes;
     b.classList.toggle('ativo', ativo);
   });
 }

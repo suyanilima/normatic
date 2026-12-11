@@ -353,13 +353,21 @@ render = function() {
         acoesTopoHtml = `${btnExportarTopo}${btnNovoNormTopo}`;
       }
     } else if (page === 'auditorias') {
-      acoesTopoHtml = emCadastroAuditoria
-        ? `<button type="button" class="secondary page-action-btn" onclick="trocarAbaAuditoria('visualizacao')">← Voltar para Auditoria</button>`
-        : (podeEditar ? `<button type="button" class="primary page-action-btn" onclick="trocarAbaAuditoria('cadastro')">+ Nova auditoria</button>` : '');
+      if (emCadastroAuditoria) {
+        acoesTopoHtml = `<button type="button" class="secondary page-action-btn" onclick="trocarAbaAuditoria('visualizacao')">← Voltar para Auditoria</button>`;
+      } else {
+        const btnExpAud = `<button type="button" class="secondary page-action-btn page-action-export" onclick="abrirExportacaoAuditoria()">${iconeDownload} Exportar relatório</button>`;
+        const btnNovaAud = podeEditar ? `<button type="button" class="primary page-action-btn" onclick="trocarAbaAuditoria('cadastro')">+ Nova auditoria</button>` : '';
+        acoesTopoHtml = `${btnExpAud}${btnNovaAud}`;
+      }
     } else if (page === 'inventario') {
-      acoesTopoHtml = emCadastroInventario
-        ? `<button type="button" class="secondary page-action-btn" onclick="trocarAbaInventario('visualizacao')">← Voltar para Inventário</button>`
-        : (podeEditar ? `<button type="button" class="primary page-action-btn" onclick="abrirCadastroNovoSoftware()">+ Novo software</button>` : '');
+      if (emCadastroInventario) {
+        acoesTopoHtml = `<button type="button" class="secondary page-action-btn" onclick="trocarAbaInventario('visualizacao')">← Voltar para Inventário</button>`;
+      } else {
+        const btnExpInv = `<button type="button" class="secondary page-action-btn page-action-export" onclick="abrirExportacaoInventario()">${iconeDownload} Exportar relatório</button>`;
+        const btnNovoInv = podeEditar ? `<button type="button" class="primary page-action-btn" onclick="abrirCadastroNovoSoftware()">+ Novo software</button>` : '';
+        acoesTopoHtml = `${btnExpInv}${btnNovoInv}`;
+      }
     } else if (page === 'projetos' && !projetoAbertoDetalhe) {
       acoesTopoHtml = emCadastroProjeto
         ? `<button type="button" class="secondary page-action-btn" onclick="trocarAbaProjetos('visualizacao')">← Voltar para Projetos</button>`

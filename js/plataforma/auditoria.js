@@ -381,7 +381,7 @@ function renderKanbanAuditorias(lista) {
   return `<div class="tarefas-kanban-grid" data-kanban-modulo="auditorias">${colunas.map(col => {
     const itens = lista.filter(item => item.status === col.status);
     return `
-      <section class="tarefas-kanban-col ${col.classe}">
+      <section class="tarefas-kanban-col ${col.classe}" ${podeEditar ? `ondragover="kanbanDragOver(event)" ondragleave="kanbanDragLeave(event)" ondrop="kanbanDrop(event,'auditorias',${argumentoJsHtml(col.status)})"` : ''}>
         <header class="tarefas-kanban-head">
           <h4>${col.titulo}</h4>
           <span class="tarefas-kanban-qtd">${itens.length}</span>
@@ -400,7 +400,7 @@ function renderKanbanAuditorias(lista) {
                   ? `<button type="button" class="tarefas-kbtn kbtn-critico" onclick="mudarStatusAuditoriaKanban(${argumentoJsHtml(item.id)},'Não implementada')">Não implementada</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="mudarStatusAuditoriaKanban(${argumentoJsHtml(item.id)},'Implementada')">Implementar</button>`
                   : `<button type="button" class="tarefas-kbtn kbtn-andamento kbtn-full" onclick="mudarStatusAuditoriaKanban(${argumentoJsHtml(item.id)},'Em implementação')">Reabrir acompanhamento</button>`;
             return `
-              <article class="tarefas-kanban-card ${st === 'Implementada' ? 'is-done' : ''}">
+              <article class="tarefas-kanban-card ${st === 'Implementada' ? 'is-done' : ''}" ${podeEditar ? `draggable="true" ondragstart="kanbanDragStart(event,'auditorias',${argumentoJsHtml(item.id)})" ondragend="kanbanDragEnd(event)"` : ''}>
                 <div class="tarefas-kanban-card-top">
                   <strong onclick="visualizarDetalhesAuditoria(${argumentoJsHtml(item.id)})" style="cursor:pointer" title="Ver detalhes">Rec. ${escapeHtml(item.numeroRecomendacao)} · Achado ${escapeHtml(item.numeroAchado)}</strong>
                   ${podeEditar ? `<button type="button" class="tarefas-kanban-edit-btn" onclick="editarAuditoria(${argumentoJsHtml(item.id)})" title="Editar recomendação" aria-label="Editar recomendação">
@@ -1031,7 +1031,7 @@ function renderVisualizacaoAuditorias() {
             </thead>
             <tbody>
               ${paginaItens.map(item => `
-                <tr>
+                <tr class="proj-row-clicavel" onclick="visualizarDetalhesAuditoria(${argumentoJsHtml(item.id)})">
                   <td class="col-processo">
                     <strong>${escapeHtml(item.processoSei)}</strong>
                     <small title="${escapeHtml(item.assunto)}">${escapeHtml(item.assunto)}</small>
@@ -1050,7 +1050,7 @@ function renderVisualizacaoAuditorias() {
                   </td>
                   <td class="col-inicio">${escapeHtml(formatarDataAuditoria(item.inicioAcompanhamento))}</td>
                   <td class="col-tempo">${escapeHtml(calcularTempoAguardandoAuditoria(item.inicioAcompanhamento, item.status))}</td>
-                  <td class="col-acoes">
+                  <td class="col-acoes" onclick="event.stopPropagation()">
                     <div class="actions">
                       <button type="button" class="actions-toggle" onclick="toggleAcoes(event,${argumentoJsHtml('aud-' + item.id)})" aria-label="Ações">⋮</button>
                       <div class="actions-dropdown" id="acoes-aud-${escapeHtml(item.id)}">
@@ -1093,6 +1093,61 @@ function renderHistoricoAuditorias() {
     acoes: ['Cadastro', 'Edição', 'Exclusão'],
     registrosAtivos: ativos
   });
+}
+
+function exportarAuditoriaCsv() {
+  const lista = obterAuditoriasFiltradas();
+  const cab = ['Processo SEI', 'Assunto', 'Achado', 'Descrição do Achado', 'Recomendação', 'Descrição da Recomendação', 'Unidade Responsável', 'Status', 'Início', 'Tempo Aguardando'];
+  const linhas = lista.map(i => [
+    i.processoSei, i.assunto, i.numeroAchado, i.descricaoAchado,
+    i.numeroRecomendacao, i.descricaoRecomendacao, i.unidadeResponsavel,
+    i.status, formatarDataAuditoria(i.inicioAcompanhamento),
+    calcularTempoAguardandoAuditoria(i.inicioAcompanhamento, i.status)
+  ]);
+  const dataArq = new Date().toISOString().slice(0, 10);
+  baixarCsvRelatorio(`normatic-auditoria-${dataArq}.csv`, cab, linhas);
+  fecharModalDetalheLista?.();
+  if (typeof notify === 'function') notify(`Planilha CSV gerada com ${lista.length} recomendação(ões).`);
+}
+
+function exportarAuditoriaPdf() {
+  const lista = obterAuditoriasFiltradas();
+  const cab = ['Processo SEI', 'Assunto', 'Achado', 'Recomendação', 'Unidade Resp.', 'Status', 'Início', 'Tempo'];
+  const linhas = lista.map(i => [
+    i.processoSei, i.assunto, `Achado ${i.numeroAchado}: ${i.descricaoAchado}`,
+    `Rec. ${i.numeroRecomendacao}: ${i.descricaoRecomendacao}`, i.unidadeResponsavel,
+    i.status, formatarDataAuditoria(i.inicioAcompanhamento),
+    calcularTempoAguardandoAuditoria(i.inicioAcompanhamento, i.status)
+  ]);
+  fecharModalDetalheLista?.();
+  imprimirHtmlRelatorio('Relatório de Acompanhamento de Auditoria', `${lista.length} recomendação(ões) considerada(s) conforme filtros atuais`, cab, linhas);
+}
+
+function abrirExportacaoAuditoria() {
+  const lista = obterAuditoriasFiltradas();
+  if (!lista.length) {
+    if (typeof notify === 'function') notify('Nenhuma recomendação de auditoria encontrada para exportar.');
+    return;
+  }
+  const naoImpl = lista.filter(a => a.status === 'Não implementada').length;
+  const emImpl = lista.filter(a => a.status === 'Em implementação').length;
+  const impl = lista.filter(a => a.status === 'Implementada').length;
+  if (typeof abrirModalDetalheLista === 'function') {
+    abrirModalDetalheLista({
+      titulo: 'Exportar relatório de Auditoria',
+      subtitulo: `${lista.length} recomendação(ões) incluída(s) conforme os filtros atuais`,
+      corpoHtml: `
+        <div class="export-resumo-grid">
+          <div class="export-resumo-item"><span>Total</span><strong>${lista.length}</strong></div>
+          <div class="export-resumo-item"><span>Não implementadas</span><strong>${naoImpl}</strong></div>
+          <div class="export-resumo-item"><span>Em implementação</span><strong>${emImpl}</strong></div>
+          <div class="export-resumo-item"><span>Implementadas</span><strong>${impl}</strong></div>
+        </div>
+        <p class="muted" style="margin:14px 0 0;font-size:13px">Escolha o formato desejado para gerar o relatório de acompanhamento de auditoria:</p>
+      `,
+      acoesHtml: `<button type="button" class="secondary" onclick="exportarAuditoriaCsv()">Baixar Excel (CSV)</button><button type="button" class="primary" onclick="exportarAuditoriaPdf()">Gerar PDF / Imprimir</button>`
+    });
+  }
 }
 
 function painelAcompanhamentoAuditoria() {

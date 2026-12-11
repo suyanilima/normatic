@@ -1613,6 +1613,71 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
   gap: 16px !important;
 }
 
+/* ===== DRAG & DROP KANBAN + LINHAS CLICÁVEIS + RESUMO EXPORTAÇÃO ===== */
+.tarefas-kanban-card[draggable="true"] {
+  cursor: grab;
+}
+
+.tarefas-kanban-card.is-dragging {
+  opacity: .45;
+  transform: scale(.98);
+  cursor: grabbing;
+}
+
+.tarefas-kanban-col.is-drag-over {
+  border-color: var(--gov-blue) !important;
+  background: #EFF6FF !important;
+  box-shadow: inset 0 0 0 2px rgba(19, 81, 180, 0.18);
+  transition: background .12s ease, border-color .12s ease;
+}
+
+.auditoria-acompanhamento-tabela tbody tr.proj-row-clicavel,
+.documentos-lista-card .row.doc-row-clicavel {
+  cursor: pointer;
+}
+
+.auditoria-acompanhamento-tabela tbody tr.proj-row-clicavel:hover {
+  background: #F4F8FF;
+}
+
+.documentos-lista-card .row.doc-row-clicavel:hover .doc-name {
+  color: var(--gov-blue);
+}
+
+.export-resumo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.export-resumo-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid #E5ECF5;
+  border-radius: 10px;
+  background: #F8FAFC;
+}
+
+.export-resumo-item span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748B;
+}
+
+.export-resumo-item strong {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+@media (max-width: 600px) {
+  .export-resumo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .proj-col-acoes button {
   width: auto;
   min-height: 30px;

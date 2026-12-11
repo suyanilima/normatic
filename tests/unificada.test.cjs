@@ -250,6 +250,16 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
       assert.equal(d.querySelector('.projeto-detalhe-view'),null,'Voltar retorna para a listagem de projetos');
       w.go('inventario');
     }
+    w.abrirExportacaoInventario();
+    assert.ok(d.getElementById('detalhe-lista-modal-overlay').classList.contains('open'),'Exportar Inventário abre modal de escolha de formato');
+    w.fecharModalDetalheLista();
+    w.go('auditorias');
+    w.abrirExportacaoAuditoria();
+    assert.ok(d.getElementById('detalhe-lista-modal-overlay').classList.contains('open'),'Exportar Auditoria abre modal de escolha de formato');
+    w.fecharModalDetalheLista();
+    assert.ok(w.notificacoesAtuais().some(n=>n.tipo==='auditorias'),'Notificações incluem pendências de Auditoria');
+    assert.equal(d.querySelectorAll('.notificacoes-filtros button').length,6,'Painel de notificações possui 6 filtros incluindo Tarefas e Auditoria');
+    w.go('inventario');
     const exclSwPromise=w.excluirSoftwareInventario(swId);
     await wait();
     w.confirmarConfirmacaoExclusao();

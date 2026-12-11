@@ -154,7 +154,7 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
         return `<div class="tarefas-kanban-grid cols-4" data-kanban-modulo="projetos">${colunas.map(col => {
             const itens = ordenar(lista.filter(p => (p.status || 'Ativo') === col.status));
             return `
-                <section class="tarefas-kanban-col ${col.classe}">
+                <section class="tarefas-kanban-col ${col.classe}" ondragover="kanbanDragOver(event)" ondragleave="kanbanDragLeave(event)" ondrop="kanbanDrop(event,'projetos',${argumentoJsHtml(col.status)})">
                     <header class="tarefas-kanban-head">
                         <h4>${col.titulo}</h4>
                         <span class="tarefas-kanban-qtd">${itens.length}</span>
@@ -175,7 +175,7 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
                                         ? `<button type="button" class="tarefas-kbtn kbtn-andamento" onclick="event.stopPropagation();mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Em andamento')">Retomar</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="event.stopPropagation();mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Concluído')">Concluir</button>`
                                         : `<button type="button" class="tarefas-kbtn kbtn-pendente kbtn-full" onclick="event.stopPropagation();mudarStatusProjetoKanban(${argumentoJsHtml(p.id)},'Em andamento')">Reabrir</button>`;
                             return `
-                                <article class="tarefas-kanban-card proj-card-clicavel ${st === 'Concluído' ? 'is-done' : ''}" onclick="abrirDetalheProjeto(${argumentoJsHtml(p.id)})">
+                                <article class="tarefas-kanban-card proj-card-clicavel ${st === 'Concluído' ? 'is-done' : ''}" draggable="true" ondragstart="kanbanDragStart(event,'projetos',${argumentoJsHtml(p.id)})" ondragend="kanbanDragEnd(event)" onclick="abrirDetalheProjeto(${argumentoJsHtml(p.id)})">
                                     <div class="tarefas-kanban-card-top">
                                         <strong>${esc(p.nome)}</strong>
                                         <button type="button" class="tarefas-kanban-edit-btn" onclick="event.stopPropagation();edit('projetos',${argumentoJsHtml(p.id)})" title="Editar projeto" aria-label="Editar projeto">
@@ -588,7 +588,7 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
       return `<div class="tarefas-kanban-grid">${colunas.map(col => {
         const itens = ordenarTarefasPorPrioridade(ts.filter(t => taskStatus(t) === col.status));
         return `
-          <section class="tarefas-kanban-col ${col.classe}">
+          <section class="tarefas-kanban-col ${col.classe}" ondragover="kanbanDragOver(event)" ondragleave="kanbanDragLeave(event)" ondrop="kanbanDrop(event,'tarefas',${argumentoJsHtml(col.status)})">
             <header class="tarefas-kanban-head">
               <h4>${col.titulo}</h4>
               <span class="tarefas-kanban-qtd">${itens.length}</span>
@@ -605,7 +605,7 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
                     ? `<button type="button" class="tarefas-kbtn kbtn-pendente" onclick="changeStatus(${argumentoJsHtml(t.id)},'A fazer')">Pendente</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="changeStatus(${argumentoJsHtml(t.id)},'Concluída')">Concluir</button>`
                     : `<button type="button" class="tarefas-kbtn kbtn-pendente kbtn-full" onclick="changeStatus(${argumentoJsHtml(t.id)},'A fazer')">Reabrir</button>`;
                 return `
-                  <article class="tarefas-kanban-card ${st === 'Concluída' ? 'is-done' : ''}">
+                  <article class="tarefas-kanban-card ${st === 'Concluída' ? 'is-done' : ''}" draggable="true" ondragstart="kanbanDragStart(event,'tarefas',${argumentoJsHtml(t.id)})" ondragend="kanbanDragEnd(event)">
                     <div class="tarefas-kanban-card-top">
                       <strong>${esc(t.titulo)}</strong>
                       <button type="button" class="tarefas-kanban-edit-btn" onclick="edit('tarefas',${argumentoJsHtml(t.id)})" title="Editar tarefa" aria-label="Editar tarefa">
