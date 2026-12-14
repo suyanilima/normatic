@@ -674,15 +674,21 @@ function abrirFichaSoftwareInventario(id) {
   const podeEditar = !window.NormaticCloud?.enabled || ['admin', 'editor'].includes(window.NormaticCloud?.role);
 
   if (titulo) titulo.textContent = item.sigla ? `${item.nome} (${item.sigla})` : item.nome;
-  if (sub) sub.textContent = `${item.codigo || 'Sem código'} · ${item.categoria} · ${item.origem} · ${item.situacao}`;
+  if (sub) {
+    sub.innerHTML = `<span class="inventario-codigo-pill">${escapeHtml(item.codigo || 'Sem código')}</span><span>${escapeHtml(item.categoria)} · ${escapeHtml(item.origem)}</span><span class="dash-status-pill ${classeSituacaoSoftware(item.situacao)}">${escapeHtml(item.situacao)}</span>`;
+  }
   if (btnEditar) btnEditar.hidden = !podeEditar;
 
-  const campo = (rotulo, valor, full = false) => `
-    <div class="inventario-ficha-item ${full ? 'full' : ''}">
-      <span>${escapeHtml(rotulo)}</span>
-      <p>${escapeHtml(valor || 'Não informado')}</p>
-    </div>
-  `;
+  const campo = (rotulo, valor, full = false) => {
+    const texto = String(valor ?? '').trim();
+    const vazio = !texto || texto === '—' || /^n[aã]o informad[oa]s?$/i.test(texto);
+    return `
+      <div class="inventario-ficha-item ${full ? 'full' : ''}">
+        <span>${escapeHtml(rotulo)}</span>
+        <p class="${vazio ? 'valor-vazio' : ''}">${escapeHtml(vazio ? 'Não informado' : texto)}</p>
+      </div>
+    `;
+  };
   const setorRotulo = (sigla) => sigla
     ? (typeof formatarRotuloSetor === 'function' ? formatarRotuloSetor(sigla) : sigla)
     : 'Não informada';

@@ -1806,16 +1806,100 @@ dialog .modal-actions button.danger:hover {
   border-color: #b91c1c !important;
 }
 
-/* Rodapé de detalhes: Excluir compacto isolado à esquerda · Fechar + Editar à direita */
-#details .modal-actions.modal-actions-detalhe {
+/* Rodapé com ação secundária/destrutiva isolada à esquerda · Fechar + Ação principal à direita */
+.modal .modal-actions.modal-actions-detalhe,
+dialog .modal-actions.modal-actions-detalhe {
   justify-content: space-between !important;
 }
 
-#details .modal-actions-detalhe .modal-actions-direita {
+.modal .modal-actions-detalhe .modal-actions-direita,
+dialog .modal-actions-detalhe .modal-actions-direita {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   margin-left: auto;
+}
+
+/* ===== ACABAMENTO PADRONIZADO DE TODOS OS MODAIS DE VISUALIZAÇÃO ===== */
+#inventario-ficha-modal-overlay .modal-head,
+#resumo-modal-overlay .modal-head,
+#resumo-reuniao-modal-overlay .modal-head,
+#agenda-dia-reuniao-modal-overlay .modal-head,
+#detalhe-lista-modal-overlay .modal-head,
+#historico-modal-overlay .modal-head {
+  padding-bottom: 14px;
+  margin-bottom: 0;
+  border-bottom: 1px solid #eef2f7;
+}
+
+#details #detailsTitle {
+  padding-bottom: 12px;
+  margin: 0 0 14px;
+  border-bottom: 1px solid #eef2f7;
+}
+
+#inventario-ficha-modal-overlay .modal-actions,
+#resumo-modal-overlay .modal-actions,
+#resumo-reuniao-modal-overlay .modal-actions,
+#agenda-dia-reuniao-modal-overlay .modal-actions,
+#detalhe-lista-modal-overlay .modal-actions,
+#historico-modal-overlay .modal-actions,
+#details .modal-actions {
+  margin-top: 16px !important;
+  padding-top: 14px !important;
+  border-top: 1px solid #eef2f7 !important;
+}
+
+#inventario-ficha-subtitulo {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.inventario-ficha-corpo {
+  margin-top: 14px;
+  padding-right: 6px;
+}
+
+.inventario-ficha-item p.valor-vazio {
+  color: #94a3b8 !important;
+  font-weight: 400 !important;
+}
+
+/* Barra de rolagem fina (4px) em todos os modais de visualização */
+.inventario-ficha-corpo,
+#resumo-modal-overlay .resumo-body,
+.detalhe-lista-corpo,
+#detailsBody,
+#resumo-reuniao-modal-overlay .resumo-reuniao-corpo,
+#agenda-dia-reuniao-modal-overlay .agenda-dia-reuniao-lista,
+#historico-modal-overlay .historico-lista {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.inventario-ficha-corpo::-webkit-scrollbar,
+#resumo-modal-overlay .resumo-body::-webkit-scrollbar,
+.detalhe-lista-corpo::-webkit-scrollbar,
+#detailsBody::-webkit-scrollbar,
+#resumo-reuniao-modal-overlay .resumo-reuniao-corpo::-webkit-scrollbar,
+#agenda-dia-reuniao-modal-overlay .agenda-dia-reuniao-lista::-webkit-scrollbar,
+#historico-modal-overlay .historico-lista::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.inventario-ficha-corpo::-webkit-scrollbar-thumb,
+#resumo-modal-overlay .resumo-body::-webkit-scrollbar-thumb,
+.detalhe-lista-corpo::-webkit-scrollbar-thumb,
+#detailsBody::-webkit-scrollbar-thumb,
+#resumo-reuniao-modal-overlay .resumo-reuniao-corpo::-webkit-scrollbar-thumb,
+#agenda-dia-reuniao-modal-overlay .agenda-dia-reuniao-lista::-webkit-scrollbar-thumb,
+#historico-modal-overlay .historico-lista::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
 }
 
 .proj-col-acoes button {

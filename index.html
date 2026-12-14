@@ -1015,11 +1015,13 @@
       </div>
       <button class="modal-close" type="button" onclick="fecharFichaSoftwareInventario()" aria-label="Fechar">✕</button>
     </div>
-    <div id="inventario-ficha-corpo" class="inventario-ficha-corpo" style="margin-top:16px"></div>
-    <div class="modal-actions">
-      <button type="button" class="secondary" onclick="fecharFichaSoftwareInventario()">Fechar</button>
+    <div id="inventario-ficha-corpo" class="inventario-ficha-corpo"></div>
+    <div class="modal-actions modal-actions-detalhe">
       <button type="button" class="secondary" onclick="abrirHistoricoDoSoftware(inventarioFichaAtualId)">Ver histórico</button>
-      <button type="button" class="confirm" id="btn-inv-ficha-editar" onclick="editarSoftwareInventario(inventarioFichaAtualId)">Editar ficha</button>
+      <div class="modal-actions-direita">
+        <button type="button" class="secondary" onclick="fecharFichaSoftwareInventario()">Fechar</button>
+        <button type="button" class="confirm" id="btn-inv-ficha-editar" onclick="editarSoftwareInventario(inventarioFichaAtualId)">Editar ficha</button>
+      </div>
     </div>
   </div>
 </div>
