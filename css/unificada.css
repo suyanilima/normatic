@@ -1717,22 +1717,98 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
   border-radius: 999px;
 }
 
-#resumo-modal-overlay .modal-actions button,
-#edit-modal-overlay .modal-actions button,
-#modal-overlay .modal-actions button,
-#notificar-modal-overlay .modal-actions button {
-  border-radius: 9px !important;
-  min-height: 38px !important;
-  padding: 0 18px !important;
+/* ===== PADRONIZAÇÃO GLOBAL DE BOTÕES NOS RODAPÉS DE MODAIS ===== */
+.modal .modal-actions,
+dialog .modal-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
 }
 
-/* ===== RODAPÉ PADRONIZADO DE MODAIS DE DETALHE (EXCLUIR À ESQ · FECHAR + EDITAR À DIR) ===== */
+.modal .modal-actions > button,
+.modal .modal-actions .modal-actions-direita > button,
+dialog .modal-actions > button,
+dialog .modal-actions .modal-actions-direita > button {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 38px !important;
+  height: 38px !important;
+  padding: 0 18px !important;
+  margin: 0 !important;
+  border-radius: 9px !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+  transition: background .14s ease, border-color .14s ease, color .14s ease;
+}
+
+/* Variante neutra (Fechar, Cancelar, Ver histórico, Voltar) */
+.modal .modal-actions button:not(.primary):not(.confirm):not(.danger):not(.export-excel):not(.export-pdf):not(.export-docs),
+dialog .modal-actions button:not(.primary):not(.confirm):not(.danger) {
+  background: #fff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+.modal .modal-actions button:not(.primary):not(.confirm):not(.danger):not(.export-excel):not(.export-pdf):not(.export-docs):hover,
+dialog .modal-actions button:not(.primary):not(.confirm):not(.danger):hover {
+  background: #f8fafc !important;
+  border-color: #94a3b8 !important;
+  color: #0f172a !important;
+}
+
+/* Variante principal (Editar, Salvar, Confirmar, Notificar gestor) */
+.modal .modal-actions button.primary,
+.modal .modal-actions button.confirm:not(.danger),
+dialog .modal-actions button.primary,
+dialog .modal-actions button.confirm:not(.danger) {
+  background: var(--gov-blue) !important;
+  border: 1px solid var(--gov-blue) !important;
+  color: #fff !important;
+}
+
+.modal .modal-actions button.primary:hover,
+.modal .modal-actions button.confirm:not(.danger):hover,
+dialog .modal-actions button.primary:hover,
+dialog .modal-actions button.confirm:not(.danger):hover {
+  background: #0c3d8a !important;
+  border-color: #0c3d8a !important;
+}
+
+/* Variante destrutiva (Excluir) */
+.modal .modal-actions button.danger,
+dialog .modal-actions button.danger {
+  background: #fef2f2 !important;
+  border: 1px solid #fecaca !important;
+  color: #dc2626 !important;
+}
+
+.modal .modal-actions button.danger:hover,
+dialog .modal-actions button.danger:hover {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #fff !important;
+}
+
+/* Confirmação final de exclusão em alertdialog: vermelho sólido de destaque */
+.modal[role="alertdialog"] .modal-actions button.confirm.danger {
+  background: #dc2626 !important;
+  border: 1px solid #dc2626 !important;
+  color: #fff !important;
+}
+
+.modal[role="alertdialog"] .modal-actions button.confirm.danger:hover {
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
+}
+
+/* Rodapé de detalhes: Excluir compacto isolado à esquerda · Fechar + Editar à direita */
 #details .modal-actions.modal-actions-detalhe {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+  justify-content: space-between !important;
 }
 
 #details .modal-actions-detalhe .modal-actions-direita {
@@ -1740,51 +1816,6 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
   align-items: center;
   gap: 8px;
   margin-left: auto;
-}
-
-#details .modal-actions-detalhe button {
-  width: auto !important;
-  min-height: 38px !important;
-  padding: 0 16px !important;
-  margin: 0 !important;
-  border-radius: 9px !important;
-  font-size: 13.5px !important;
-  font-weight: 600 !important;
-}
-
-#details .modal-actions-detalhe #detailsDelete {
-  background: #fef2f2 !important;
-  border: 1px solid #fecaca !important;
-  color: #dc2626 !important;
-}
-
-#details .modal-actions-detalhe #detailsDelete:hover {
-  background: #dc2626 !important;
-  border-color: #dc2626 !important;
-  color: #fff !important;
-}
-
-#details .modal-actions-detalhe .modal-actions-direita .secondary {
-  background: #fff !important;
-  border: 1px solid #cbd5e1 !important;
-  color: #334155 !important;
-}
-
-#details .modal-actions-detalhe .modal-actions-direita .secondary:hover {
-  background: #f8fafc !important;
-  border-color: #94a3b8 !important;
-  color: #0f172a !important;
-}
-
-#details .modal-actions-detalhe #detailsEdit.primary {
-  background: var(--gov-blue) !important;
-  border: 1px solid var(--gov-blue) !important;
-  color: #fff !important;
-}
-
-#details .modal-actions-detalhe #detailsEdit.primary:hover {
-  background: #0c3d8a !important;
-  border-color: #0c3d8a !important;
 }
 
 .proj-col-acoes button {
