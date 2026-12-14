@@ -1315,12 +1315,14 @@
    </h3>
    <div id="detailsBody">
    </div>
-   <div class="modal-actions">
-    <button id="detailsEdit" class="secondary" type="button" hidden>Editar</button>
-    <button id="detailsDelete" class="secondary danger" type="button" hidden>Excluir</button>
-    <button class="secondary" onclick="document.getElementById('details').close()">
-     Fechar
-    </button>
+   <div class="modal-actions modal-actions-detalhe">
+    <button id="detailsDelete" class="secondary danger modal-btn-excluir-esq" type="button" hidden>Excluir</button>
+    <div class="modal-actions-direita">
+     <button class="secondary" type="button" onclick="document.getElementById('details').close()">
+      Fechar
+     </button>
+     <button id="detailsEdit" class="primary" type="button" hidden>Editar</button>
+    </div>
    </div>
   </dialog>
   <div id="notice">
