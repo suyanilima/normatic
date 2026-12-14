@@ -1860,7 +1860,6 @@ dialog .modal-actions-detalhe .modal-actions-direita {
 
 .inventario-ficha-corpo {
   margin-top: 14px;
-  padding-right: 6px;
 }
 
 .inventario-ficha-item p.valor-vazio {
@@ -1868,14 +1867,18 @@ dialog .modal-actions-detalhe .modal-actions-direita {
   font-weight: 400 !important;
 }
 
-/* Barra de rolagem fina (4px) em todos os modais de visualização */
+/* Barra de rolagem fina (4px) com respiro confortável em todos os modais do sistema */
 .inventario-ficha-corpo,
 #resumo-modal-overlay .resumo-body,
 .detalhe-lista-corpo,
 #detailsBody,
+#modal #fields,
+#edit-modal-overlay .modal-body,
 #resumo-reuniao-modal-overlay .resumo-reuniao-corpo,
 #agenda-dia-reuniao-modal-overlay .agenda-dia-reuniao-lista,
 #historico-modal-overlay .historico-lista {
+  padding-right: 14px !important;
+  margin-right: -10px !important;
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 transparent;
 }
@@ -1884,6 +1887,8 @@ dialog .modal-actions-detalhe .modal-actions-direita {
 #resumo-modal-overlay .resumo-body::-webkit-scrollbar,
 .detalhe-lista-corpo::-webkit-scrollbar,
 #detailsBody::-webkit-scrollbar,
+#modal #fields::-webkit-scrollbar,
+#edit-modal-overlay .modal-body::-webkit-scrollbar,
 #resumo-reuniao-modal-overlay .resumo-reuniao-corpo::-webkit-scrollbar,
 #agenda-dia-reuniao-modal-overlay .agenda-dia-reuniao-lista::-webkit-scrollbar,
 #historico-modal-overlay .historico-lista::-webkit-scrollbar {
@@ -1895,6 +1900,8 @@ dialog .modal-actions-detalhe .modal-actions-direita {
 #resumo-modal-overlay .resumo-body::-webkit-scrollbar-thumb,
 .detalhe-lista-corpo::-webkit-scrollbar-thumb,
 #detailsBody::-webkit-scrollbar-thumb,
+#modal #fields::-webkit-scrollbar-thumb,
+#edit-modal-overlay .modal-body::-webkit-scrollbar-thumb,
 #resumo-reuniao-modal-overlay .resumo-reuniao-corpo::-webkit-scrollbar-thumb,
 #agenda-dia-reuniao-modal-overlay .agenda-dia-reuniao-lista::-webkit-scrollbar-thumb,
 #historico-modal-overlay .historico-lista::-webkit-scrollbar-thumb {
