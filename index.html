@@ -788,21 +788,23 @@
       <div><div class="resumo-tabhead">Resumo da reunião</div><h3 id="resumo-reuniao-titulo">—</h3></div>
       <button class="modal-close" type="button" onclick="fecharResumoReuniao()" aria-label="Fechar">✕</button>
     </div>
-    <div class="resumo-reuniao-meta">
-      <div><span class="resumo-label">Data e horário</span><strong id="resumo-reuniao-data">—</strong></div>
-      <div><span class="resumo-label">Unidade</span><strong id="resumo-reuniao-unidade">—</strong></div>
-      <div><span class="resumo-label">Número do Evento no SEI</span><strong id="resumo-reuniao-numero-evento-sei">—</strong></div>
-      <div><span class="resumo-label">Formato</span><strong id="resumo-reuniao-formato">—</strong></div>
-      <div><span class="resumo-label">Situação</span><strong id="resumo-reuniao-situacao">—</strong></div>
-      <div><span class="resumo-label">Acesso</span><strong id="resumo-reuniao-link">—</strong></div>
-      <div><span class="resumo-label">Participação</span><strong id="resumo-reuniao-participantes-total">—</strong></div>
+    <div class="resumo-reuniao-corpo">
+      <div class="resumo-reuniao-meta">
+        <div><span class="resumo-label">Data e horário</span><strong id="resumo-reuniao-data">—</strong></div>
+        <div><span class="resumo-label">Unidade</span><strong id="resumo-reuniao-unidade">—</strong></div>
+        <div><span class="resumo-label">Número do Evento no SEI</span><strong id="resumo-reuniao-numero-evento-sei">—</strong></div>
+        <div><span class="resumo-label">Formato</span><strong id="resumo-reuniao-formato">—</strong></div>
+        <div><span class="resumo-label">Situação</span><strong id="resumo-reuniao-situacao">—</strong></div>
+        <div><span class="resumo-label">Acesso</span><strong id="resumo-reuniao-link">—</strong></div>
+        <div><span class="resumo-label">Participação</span><strong id="resumo-reuniao-participantes-total">—</strong></div>
+      </div>
+      <div class="resumo-reuniao-secoes">
+        <section><span class="resumo-label">Pauta</span><p id="resumo-reuniao-pauta">—</p></section>
+        <section><span class="resumo-label">Membros da unidade</span><p id="resumo-reuniao-membros">—</p></section>
+        <section><span class="resumo-label">Convidados</span><p id="resumo-reuniao-convidados">—</p></section>
+      </div>
     </div>
-    <div class="resumo-reuniao-secoes">
-      <section><span class="resumo-label">Pauta</span><p id="resumo-reuniao-pauta">—</p></section>
-      <section><span class="resumo-label">Membros da unidade</span><p id="resumo-reuniao-membros">—</p></section>
-      <section><span class="resumo-label">Convidados</span><p id="resumo-reuniao-convidados">—</p></section>
-    </div>
-    <div class="modal-actions"><button class="confirm" type="button" onclick="fecharResumoReuniao()">Fechar</button></div>
+    <div class="modal-actions"><button class="secondary" type="button" onclick="fecharResumoReuniao()">Fechar</button></div>
   </div>
 </div>
 <div id="unidade-modal-overlay" aria-hidden="true">

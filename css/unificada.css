@@ -1707,31 +1707,32 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
 
 #resumo-reuniao-modal-overlay .modal,
 #resumo-reuniao-modal-overlay .resumo-reuniao-modal {
+  display: flex !important;
+  flex-direction: column !important;
   width: min(700px, calc(100vw - 32px)) !important;
   max-width: 700px !important;
-  max-height: min(88vh, calc(100dvh - 36px)) !important;
+  max-height: min(86vh, calc(100dvh - 40px)) !important;
   padding: 22px 24px !important;
   border-radius: 16px !important;
+  overflow: hidden !important;
   box-shadow: 0 22px 50px rgba(15, 23, 42, 0.22) !important;
-  scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
 }
 
-#resumo-reuniao-modal-overlay .modal::-webkit-scrollbar {
-  width: 4px;
-}
-
-#resumo-reuniao-modal-overlay .modal::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 999px;
+#resumo-reuniao-modal-overlay .resumo-reuniao-corpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin-top: 14px;
 }
 
 #resumo-reuniao-modal-overlay .resumo-reuniao-meta {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 10px !important;
+  margin-top: 0 !important;
 }
 
 #resumo-reuniao-modal-overlay .resumo-reuniao-meta > div {
+  grid-column: auto !important;
   word-break: normal !important;
   overflow-wrap: break-word !important;
 }
