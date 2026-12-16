@@ -33,7 +33,10 @@ function selecionarModoCadastro(modo){
   document.getElementById('modo-sem-normativo')?.setAttribute('aria-pressed', String(semNormativo));
   document.getElementById('modo-reuniao')?.classList.toggle('active', reuniao);
   document.getElementById('cadastro-documento-form')?.classList.toggle('oculto', !documentoAtivo);
-  document.getElementById('cadastro-reuniao-form')?.classList.toggle('oculto', !reuniao);
+  const formReuniao = document.getElementById('cadastro-reuniao-form');
+  if (formReuniao && !formReuniao.closest?.('#farol-reunioes')) {
+    formReuniao.classList.toggle('oculto', !reuniao);
+  }
   document.getElementById('documento-form-blocks')?.classList.toggle('sem-normativo-layout', semNormativo);
 
   camposPrazo?.classList.toggle('oculto', semNormativo);

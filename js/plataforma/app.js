@@ -401,7 +401,10 @@ render = function() {
   }
   else if(reuniao) {
     cabecalho(page === 'minutas' ? 'Atas' : page === 'cadastro-reuniao' ? 'Reunião de unidade demandante' : 'Reuniões');
-    if(page === 'cadastro-reuniao') document.getElementById('crumb').textContent = 'Reuniões › Unidade demandante';
+    if(page === 'cadastro-reuniao') {
+      document.getElementById('crumb').textContent = 'Reuniões › Unidade demandante';
+      document.getElementById('cadastro-reuniao-form')?.classList.remove('oculto');
+    }
     document.querySelectorAll('#farol-reunioes > .view').forEach(view => {
       const active = view.id === `view-${page === 'cadastro-reuniao' ? 'cadastro' : page}`;
       view.classList.toggle('active',active); view.setAttribute('aria-hidden',String(!active));

@@ -50,6 +50,7 @@ function set(w,selector,value){const field=w.document.querySelector(selector);as
     assert.equal(JSON.parse(w.localStorage.getItem('igov:reunioes')).length,2);
     d.getElementById('aba-cadastrar-reuniao').click();
     d.getElementById('btn-escolher-reuniao-unidade').click();
+    assert.ok(!d.getElementById('cadastro-reuniao-form').classList.contains('oculto'),'Formulário de seleção de unidade demandante fica visível');
     w.abrirCadastroUnidade();
     set(w,'#unidade-nome','Unidade de teste');w.selecionarPeriodicidadeUnidade('Mensal');
     set(w,'#unidade-cargo-0','Coordenador');set(w,'#unidade-membros-lista input[placeholder="Nome do membro"]','Pessoa de teste');
