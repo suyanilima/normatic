@@ -507,8 +507,8 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
 .tarefas-kanban-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  align-items: start;
+  gap: 16px;
+  align-items: stretch;
 }
 
 .tarefas-kanban-grid.cols-4 {
@@ -517,7 +517,7 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
 }
 
 .tarefas-kanban-grid.cols-4 .tarefas-kanban-col {
-  padding: 14px 13px 16px;
+  padding: 12px 11px 14px;
 }
 
 .tarefas-kanban-grid.cols-4 .tarefas-kanban-card {
@@ -526,48 +526,55 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
 
 .tarefas-kanban-grid.cols-4 .tarefas-kbtn {
   padding: 0 6px !important;
-  font-size: 12px !important;
+  font-size: 11.5px !important;
 }
 
 .tarefas-kanban-col {
-  background: #fff;
-  border: 1px solid #E5ECF5;
-  border-top: 3px solid #CBD5E1;
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
   border-radius: 14px;
-  padding: 16px 18px 20px;
-  min-height: 360px;
+  padding: 14px 14px 16px;
+  min-height: 450px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  box-shadow: none;
 }
-
-.tarefas-kanban-col.col-pendente { border-top-color: #2563EB; }
-.tarefas-kanban-col.col-andamento { border-top-color: #D97706; }
-.tarefas-kanban-col.col-concluida { border-top-color: #16A34A; }
-.tarefas-kanban-col.col-critica { border-top-color: #DC2626; }
-.tarefas-kanban-col.col-neutra { border-top-color: #64748B; }
 
 .tarefas-kanban-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-bottom: 12px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid #F1F5F9;
+  padding: 2px 4px 12px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #E2E8F0;
 }
 
 .tarefas-kanban-head h4 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 700;
+  color: #0F172A !important;
+  letter-spacing: -0.01em;
 }
 
-.tarefas-kanban-col.col-pendente .tarefas-kanban-head h4 { color: #2563EB !important; }
-.tarefas-kanban-col.col-andamento .tarefas-kanban-head h4 { color: #D97706 !important; }
-.tarefas-kanban-col.col-concluida .tarefas-kanban-head h4 { color: #16A34A !important; }
-.tarefas-kanban-col.col-critica .tarefas-kanban-head h4 { color: #DC2626 !important; }
-.tarefas-kanban-col.col-neutra .tarefas-kanban-head h4 { color: #475569 !important; }
+.tarefas-kanban-head h4::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #64748B;
+  flex-shrink: 0;
+}
+
+.tarefas-kanban-col.col-pendente .tarefas-kanban-head h4::before { background: #2563EB; }
+.tarefas-kanban-col.col-andamento .tarefas-kanban-head h4::before { background: #D97706; }
+.tarefas-kanban-col.col-concluida .tarefas-kanban-head h4::before { background: #16A34A; }
+.tarefas-kanban-col.col-critica .tarefas-kanban-head h4::before { background: #DC2626; }
+.tarefas-kanban-col.col-neutra .tarefas-kanban-head h4::before { background: #64748B; }
 
 .tarefas-kanban-qtd {
   display: inline-flex;
@@ -577,17 +584,13 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
   height: 22px;
   padding: 0 8px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
-  background: #F1F5F9;
+  background: #fff;
+  border: 1px solid #E2E8F0;
   color: #475569;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
-
-.tarefas-kanban-col.col-pendente .tarefas-kanban-qtd { background: #EFF6FF; color: #1D4ED8; }
-.tarefas-kanban-col.col-andamento .tarefas-kanban-qtd { background: #FFFBEB; color: #B45309; }
-.tarefas-kanban-col.col-concluida .tarefas-kanban-qtd { background: #F0FDF4; color: #15803D; }
-.tarefas-kanban-col.col-critica .tarefas-kanban-qtd { background: #FEF2F2; color: #B91C1C; }
-.tarefas-kanban-col.col-neutra .tarefas-kanban-qtd { background: #F1F5F9; color: #475569; }
 
 .tarefas-kanban-body {
   display: flex;
@@ -598,10 +601,10 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
   max-height: 410px;
   overflow-y: auto;
   overflow-x: hidden;
-  padding-right: 4px;
+  padding: 2px 4px 4px 0;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+  scrollbar-color: rgba(148, 163, 184, 0.5) transparent;
 }
 
 .tarefas-kanban-body::-webkit-scrollbar {
@@ -619,12 +622,12 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
 }
 
 .tarefas-kanban-body::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.45);
+  background: rgba(148, 163, 184, 0.5);
   border-radius: 999px;
 }
 
 .tarefas-kanban-body::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.7);
+  background: rgba(100, 116, 139, 0.75);
 }
 
 .tarefas-kanban-vazio {
@@ -633,109 +636,77 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
   align-items: center;
   justify-content: center;
   text-align: center;
-  color: #94A3B8;
-  font-size: 13px;
-  padding: 40px 12px;
+  color: #64748B;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 36px 14px;
+  border: 1.5px dashed #CBD5E1;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.55);
 }
 
 .tarefas-kanban-card {
   flex: 0 0 auto;
-  border: 1px solid #E5ECF5;
-  border-radius: 12px;
-  padding: 14px 16px;
+  border: 1px solid #E2E8F0;
+  border-left: 3px solid #CBD5E1;
+  border-radius: 11px;
+  padding: 13px 14px;
   background: #fff;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-  transition: background .14s, border-color .14s, box-shadow .14s;
+  gap: 8px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  transition: transform .14s ease, border-color .14s ease, box-shadow .14s ease;
 }
 
 .tarefas-kanban-card:hover {
+  transform: translateY(-2px);
   border-color: #CBD5E1;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
 }
 
-/* Cores dos cards conforme a coluna do quadro */
-.tarefas-kanban-col.col-pendente .tarefas-kanban-card {
-  background: #EFF6FF;
-  border-color: #BFDBFE;
-}
-.tarefas-kanban-col.col-pendente .tarefas-kanban-card:hover {
-  background: #E8F1FF;
-  border-color: #93C5FD;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
-}
-.tarefas-kanban-col.col-pendente .tarefas-kanban-card-info {
-  border-top-color: rgba(37, 99, 235, 0.14);
-}
-
-.tarefas-kanban-col.col-andamento .tarefas-kanban-card {
-  background: #FFF7ED;
-  border-color: #FED7AA;
-}
-.tarefas-kanban-col.col-andamento .tarefas-kanban-card:hover {
-  background: #FFEDD5;
-  border-color: #FDBA74;
-  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.1);
-}
-.tarefas-kanban-col.col-andamento .tarefas-kanban-card-info {
-  border-top-color: rgba(217, 119, 6, 0.16);
-}
-
+.tarefas-kanban-col.col-pendente .tarefas-kanban-card { border-left-color: #2563EB; }
+.tarefas-kanban-col.col-andamento .tarefas-kanban-card { border-left-color: #D97706; }
 .tarefas-kanban-col.col-concluida .tarefas-kanban-card,
-.tarefas-kanban-card.is-done {
-  background: #F0FDF4;
-  border-color: #BBF7D0;
-  opacity: 0.95;
-}
-.tarefas-kanban-col.col-concluida .tarefas-kanban-card:hover {
-  background: #DCFCE7;
-  border-color: #86EFAC;
-  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.1);
-}
-.tarefas-kanban-col.col-concluida .tarefas-kanban-card-info {
-  border-top-color: rgba(22, 163, 74, 0.16);
+.tarefas-kanban-card.is-done { border-left-color: #16A34A; }
+.tarefas-kanban-col.col-critica .tarefas-kanban-card { border-left-color: #DC2626; }
+.tarefas-kanban-col.col-neutra .tarefas-kanban-card { border-left-color: #64748B; }
+
+.tarefas-kanban-card-tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
-.tarefas-kanban-col.col-critica .tarefas-kanban-card {
-  background: #FEF2F2;
-  border-color: #FECACA;
-}
-.tarefas-kanban-col.col-critica .tarefas-kanban-card:hover {
-  background: #FEE2E2;
-  border-color: #FCA5A5;
-  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.1);
-}
-.tarefas-kanban-col.col-critica .tarefas-kanban-card-info {
-  border-top-color: rgba(220, 38, 38, 0.15);
-}
-
-.tarefas-kanban-col.col-neutra .tarefas-kanban-card {
+.kanban-proj-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
   background: #F8FAFC;
-  border-color: #CBD5E1;
-}
-.tarefas-kanban-col.col-neutra .tarefas-kanban-card:hover {
-  background: #F1F5F9;
-  border-color: #94A3B8;
-  box-shadow: 0 4px 12px rgba(71, 85, 105, 0.08);
-}
-.tarefas-kanban-col.col-neutra .tarefas-kanban-card-info {
-  border-top-color: rgba(100, 116, 139, 0.16);
+  border: 1px solid #E2E8F0;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tarefas-kanban-card-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .tarefas-kanban-card-top strong {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   color: #0F172A;
-  line-height: 1.35;
+  line-height: 1.38;
   word-break: break-word;
 }
 
@@ -754,7 +725,12 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
   background: transparent !important;
   color: #94A3B8 !important;
   cursor: pointer;
-  transition: background .12s, color .12s;
+  opacity: .75;
+  transition: background .12s, color .12s, opacity .12s;
+}
+
+.tarefas-kanban-card:hover .tarefas-kanban-edit-btn {
+  opacity: 1;
 }
 
 .tarefas-kanban-edit-btn:hover {
@@ -763,7 +739,7 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
 }
 
 .tarefas-kanban-card-sub {
-  font-size: 12.5px;
+  font-size: 12px;
   color: #64748B;
   line-height: 1.4;
 }
@@ -772,32 +748,80 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-top: 6px;
-  padding-top: 10px;
+  gap: 8px;
+  margin-top: 2px;
+  padding-top: 9px;
   border-top: 1px solid #F1F5F9;
-  font-size: 12.5px;
+  font-size: 12px;
+}
+
+.kanban-resp-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.kanban-resp-wrap span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kanban-avatar {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #EFF6FF;
+  border: 1px solid #DBEAFE;
+  color: #1351B4;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .tarefas-kanban-prio {
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #F1F5F9;
+  color: #475569;
 }
 
-.tarefas-kanban-prio.prio-urgente { color: #B91C1C; font-weight: 700; }
-.tarefas-kanban-prio.prio-alta { color: #DC2626; }
-.tarefas-kanban-prio.prio-media { color: #B45309; }
-.tarefas-kanban-prio.prio-baixa { color: #475569; }
+.tarefas-kanban-prio.prio-urgente { background: #FEF2F2; color: #B91C1C; }
+.tarefas-kanban-prio.prio-alta { background: #FFF1F2; color: #BE123C; }
+.tarefas-kanban-prio.prio-media { background: #FFFBEB; color: #B45309; }
+.tarefas-kanban-prio.prio-baixa { background: #F1F5F9; color: #475569; }
 
 .tarefas-kanban-prazo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: #64748B;
+  font-size: 11.5px;
+  font-weight: 500;
   white-space: nowrap;
+}
+
+.tarefas-kanban-prazo.is-late {
+  color: #DC2626;
+  font-weight: 600;
 }
 
 .tarefas-kanban-card-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 6px;
+  gap: 6px;
+  margin-top: 2px;
 }
 
 .tarefas-kbtn {
@@ -805,9 +829,9 @@ html.em-iframe-plataforma.modal-aberto [id$="modal-overlay"].open {
   align-items: center;
   justify-content: center;
   width: 100% !important;
-  height: 34px !important;
-  min-height: 34px !important;
-  padding: 0 10px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 8px !important;
   margin: 0 !important;
   border: 1px solid #E2E8F0 !important;
   border-radius: 8px !important;

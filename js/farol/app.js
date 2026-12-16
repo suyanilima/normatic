@@ -579,12 +579,20 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
         return String(a?.titulo || '').localeCompare(String(b?.titulo || ''), 'pt-BR');
       });
     }
+    function iniciaisPessoa(nome) {
+      const partes = String(nome || '').trim().split(/\s+/).filter(Boolean);
+      if (!partes.length) return '—';
+      if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+      return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+    }
     function renderKanbanTarefas(ts) {
       const colunas = [
         { status: 'A fazer', titulo: 'Pendente', classe: 'col-pendente' },
         { status: 'Em andamento', titulo: 'Em andamento', classe: 'col-andamento' },
         { status: 'Concluída', titulo: 'Concluída', classe: 'col-concluida' }
       ];
+      const hoje = today();
+      const iconeCal = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
       return `<div class="tarefas-kanban-grid">${colunas.map(col => {
         const itens = ordenarTarefasPorPrioridade(ts.filter(t => taskStatus(t) === col.status));
         return `
@@ -599,6 +607,8 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
                 const st = taskStatus(t);
                 const prio = t.prioridade || 'Média';
                 const prioClasse = prio === 'Urgente' ? 'prio-urgente' : prio === 'Alta' ? 'prio-alta' : prio === 'Baixa' ? 'prio-baixa' : 'prio-media';
+                const atrasada = Boolean(t.prazo && t.prazo < hoje && st !== 'Concluída');
+                const respNome = t.responsavel || 'Sem responsável';
                 const botoesEtapa = st === 'A fazer'
                   ? `<button type="button" class="tarefas-kbtn kbtn-andamento" onclick="changeStatus(${argumentoJsHtml(t.id)},'Em andamento')">Em andamento</button><button type="button" class="tarefas-kbtn kbtn-concluir" onclick="changeStatus(${argumentoJsHtml(t.id)},'Concluída')">Concluir</button>`
                   : st === 'Em andamento'
@@ -606,21 +616,24 @@ const MENU = [['dashboard', 'Visão geral'], ['projetos', 'Projetos'], ['tarefas
                     : `<button type="button" class="tarefas-kbtn kbtn-pendente kbtn-full" onclick="changeStatus(${argumentoJsHtml(t.id)},'A fazer')">Reabrir</button>`;
                 return `
                   <article class="tarefas-kanban-card ${st === 'Concluída' ? 'is-done' : ''}" draggable="true" ondragstart="kanbanDragStart(event,'tarefas',${argumentoJsHtml(t.id)})" ondragend="kanbanDragEnd(event)">
+                    <div class="tarefas-kanban-card-tags">
+                      <span class="tarefas-kanban-prio ${prioClasse}">${esc(prio)}</span>
+                      ${proj?.nome ? `<span class="kanban-proj-tag" title="${esc(proj.nome)}">${esc(proj.nome)}</span>` : ''}
+                    </div>
                     <div class="tarefas-kanban-card-top">
                       <strong>${esc(t.titulo)}</strong>
                       <button type="button" class="tarefas-kanban-edit-btn" onclick="edit('tarefas',${argumentoJsHtml(t.id)})" title="Editar tarefa" aria-label="Editar tarefa">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
                       </button>
                     </div>
-                    <div class="tarefas-kanban-card-sub">${esc(proj?.nome || 'Sem projeto')} · ${esc(t.responsavel || 'Sem responsável')}</div>
                     <div class="tarefas-kanban-card-info">
-                      <span class="tarefas-kanban-prio ${prioClasse}">Prioridade ${esc(prio)}</span>
-                      <span class="tarefas-kanban-prazo">${t.prazo ? dt(t.prazo) : 'Sem prazo'}</span>
+                      <span class="kanban-resp-wrap" title="${esc(respNome)}"><span class="kanban-avatar" aria-hidden="true">${esc(iniciaisPessoa(t.responsavel))}</span><span>${esc(respNome)}</span></span>
+                      <span class="tarefas-kanban-prazo ${atrasada ? 'is-late' : ''}">${t.prazo ? `${iconeCal} ${dt(t.prazo)}` : 'Sem prazo'}</span>
                     </div>
                     <div class="tarefas-kanban-card-actions">${botoesEtapa}</div>
                   </article>
                 `;
-              }).join('') : '<div class="tarefas-kanban-vazio">Nenhuma tarefa nesta etapa.</div>'}
+              }).join('') : '<div class="tarefas-kanban-vazio">Arraste uma tarefa para cá</div>'}
             </div>
           </section>
         `;
