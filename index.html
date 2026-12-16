@@ -889,72 +889,83 @@
       </div>
       <button class="modal-close" type="button" onclick="fecharModalNovaReuniao()" aria-label="Fechar">✕</button>
     </div>
-    <form id="form-nova-reuniao" onsubmit="event.preventDefault(); salvarNovaReuniao();">
-      <div class="form-grid-duplo">
-        <div class="campo-grupo">
-          <label for="nr-titulo">Assunto / Título da reunião <span class="required-mark">*</span></label>
-          <input id="nr-titulo" type="text" maxlength="150" placeholder="Ex.: Alinhamento quinzenal de entregas" required>
-        </div>
-        <div class="campo-grupo">
-          <label for="nr-codigo">Evento SEI</label>
-          <input id="nr-codigo" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="50" placeholder="Informe o número do evento" oninput="this.value=this.value.replace(/\D/g,'')">
-        </div>
-      </div>
-
-      <div class="form-grid-triplo">
-        <div class="campo-grupo">
-          <label for="nr-tipo">Tipo de reunião</label>
-          <input id="nr-tipo" type="text" maxlength="50" placeholder="Ex.: Alinhamento de Documentos">
-        </div>
-        <div class="campo-grupo">
-          <label for="nr-data">Data e horário <span class="required-mark">*</span></label>
-          <div class="campo-data-hora-duplo">
-            <input id="nr-data" type="date" required min="1900-01-01" max="9999-12-31">
-            <input id="nr-horario" type="time" required>
+    <form id="form-nova-reuniao" class="nr-form-organizado" onsubmit="event.preventDefault(); salvarNovaReuniao();">
+      <div class="nr-modal-corpo">
+        <fieldset class="nr-secao">
+          <legend>1. Identificação e agendamento</legend>
+          <div class="nr-grid-titulo">
+            <div class="campo-grupo">
+              <label for="nr-titulo">Assunto / Título da reunião <span class="required-mark">*</span></label>
+              <input id="nr-titulo" type="text" maxlength="150" placeholder="Ex.: Alinhamento quinzenal de entregas" required>
+            </div>
+            <div class="campo-grupo">
+              <label for="nr-codigo">Evento SEI</label>
+              <input id="nr-codigo" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="50" placeholder="Número do evento" oninput="this.value=this.value.replace(/\D/g,'')">
+            </div>
           </div>
-        </div>
-        <div class="campo-grupo">
-          <label for="nr-situacao">Situação da reunião</label>
-          <select id="nr-situacao">
-            <option value="">Selecione a situação</option>
-            <option value="Agendada">Agendada</option>
-            <option value="Realizada">Realizada</option>
-            <option value="Cancelada">Cancelada</option>
-            <option value="Remarcada">Remarcada</option>
-          </select>
-        </div>
-      </div>
 
-      <div class="form-grid-igual">
-        <div class="campo-grupo">
-          <label for="nr-documento">Documento vinculado</label>
-          <select id="nr-documento">
-            <option value="">Selecione o documento (opcional)</option>
-          </select>
-        </div>
-        <div class="campo-grupo">
-          <label for="nr-setor">Setor responsável</label>
-          <select id="nr-setor">
-            <option value="">Selecione o setor (opcional)</option>
-          </select>
-        </div>
-      </div>
+          <div class="nr-grid-agenda">
+            <div class="campo-grupo">
+              <label for="nr-data">Data <span class="required-mark">*</span></label>
+              <input id="nr-data" type="date" required min="1900-01-01" max="9999-12-31">
+            </div>
+            <div class="campo-grupo">
+              <label for="nr-horario">Horário <span class="required-mark">*</span></label>
+              <input id="nr-horario" type="time" required>
+            </div>
+            <div class="campo-grupo">
+              <label for="nr-tipo">Tipo de reunião</label>
+              <input id="nr-tipo" type="text" maxlength="50" placeholder="Ex.: Alinhamento">
+            </div>
+            <div class="campo-grupo">
+              <label for="nr-situacao">Situação</label>
+              <select id="nr-situacao">
+                <option value="">Selecione</option>
+                <option value="Agendada">Agendada</option>
+                <option value="Realizada">Realizada</option>
+                <option value="Cancelada">Cancelada</option>
+                <option value="Remarcada">Remarcada</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
 
-      <div class="campo-grupo">
-        <label for="nr-link">Link da reunião (opcional)</label>
-        <input id="nr-link" type="url" maxlength="500" placeholder="https://meet.google.com/...">
-      </div>
+        <fieldset class="nr-secao">
+          <legend>2. Vinculação e acesso</legend>
+          <div class="nr-grid-igual">
+            <div class="campo-grupo">
+              <label for="nr-setor">Setor responsável</label>
+              <select id="nr-setor">
+                <option value="">Selecione o setor (opcional)</option>
+              </select>
+            </div>
+            <div class="campo-grupo">
+              <label for="nr-documento">Documento vinculado</label>
+              <select id="nr-documento">
+                <option value="">Selecione o documento (opcional)</option>
+              </select>
+            </div>
+          </div>
+          <div class="campo-grupo">
+            <label for="nr-link">Link da reunião (opcional)</label>
+            <input id="nr-link" type="url" maxlength="500" placeholder="https://meet.google.com/...">
+          </div>
+        </fieldset>
 
-      <div class="form-grid-igual">
-        <div class="campo-grupo">
-          <label for="nr-participantes">Participantes (busque ou digite um por linha)</label>
-          <input id="nr-busca-servidor" type="text" maxlength="100" placeholder="Buscar servidor ou membro para adicionar..." style="margin-bottom:6px">
-          <textarea id="nr-participantes" rows="3" placeholder="Ex.:&#10;Camila Ferreira - STI&#10;Rafael Monteiro - COAUDI"></textarea>
-        </div>
-        <div class="campo-grupo">
-          <label for="nr-pauta">Pauta da reunião</label>
-          <textarea id="nr-pauta" rows="4" placeholder="Tópicos previstos para discussão..."></textarea>
-        </div>
+        <fieldset class="nr-secao">
+          <legend>3. Participantes e pauta</legend>
+          <div class="nr-grid-igual nr-grid-textareas">
+            <div class="campo-grupo nr-col-flex">
+              <label for="nr-participantes">Participantes</label>
+              <input id="nr-busca-servidor" type="text" maxlength="100" placeholder="Buscar servidor ou membro para adicionar...">
+              <textarea id="nr-participantes" rows="3" placeholder="Um por linha. Ex.:&#10;Camila Ferreira - STI&#10;Rafael Monteiro - COAUDI"></textarea>
+            </div>
+            <div class="campo-grupo nr-col-flex">
+              <label for="nr-pauta">Pauta da reunião</label>
+              <textarea id="nr-pauta" rows="5" placeholder="Tópicos previstos para discussão..."></textarea>
+            </div>
+          </div>
+        </fieldset>
       </div>
 
       <div class="modal-actions">
